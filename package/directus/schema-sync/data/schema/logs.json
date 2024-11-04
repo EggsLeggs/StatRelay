@@ -41,8 +41,8 @@
         "note": null,
         "options": null,
         "readonly": true,
-        "required": true,
-        "sort": 5,
+        "required": false,
+        "sort": 9,
         "special": null,
         "translations": null,
         "validation": null,
@@ -57,7 +57,7 @@
         "max_length": 255,
         "numeric_precision": null,
         "numeric_scale": null,
-        "is_nullable": false,
+        "is_nullable": true,
         "is_unique": false,
         "is_indexed": false,
         "is_primary_key": false,
@@ -66,6 +66,36 @@
         "has_auto_increment": false,
         "foreign_key_table": "bots",
         "foreign_key_column": "bot_id"
+      }
+    },
+    {
+      "field": "child_logs",
+      "type": "alias",
+      "meta": {
+        "collection": "logs",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "child_logs",
+        "group": null,
+        "hidden": false,
+        "interface": "list-o2m",
+        "note": null,
+        "options": {
+          "enableCreate": false,
+          "enableSelect": false,
+          "layout": "table"
+        },
+        "readonly": false,
+        "required": false,
+        "sort": 11,
+        "special": [
+          "o2m"
+        ],
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "full"
       }
     },
     {
@@ -86,7 +116,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 9,
+        "sort": 7,
         "special": [
           "date-created"
         ],
@@ -312,7 +342,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 7,
+        "sort": 8,
         "special": null,
         "translations": null,
         "validation": null,
@@ -357,7 +387,7 @@
         },
         "readonly": false,
         "required": false,
-        "sort": 6,
+        "sort": 5,
         "special": [
           "alias",
           "no-data"
@@ -366,6 +396,48 @@
         "validation": null,
         "validation_message": null,
         "width": "full"
+      }
+    },
+    {
+      "field": "parent_log_id",
+      "type": "integer",
+      "meta": {
+        "collection": "logs",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "parent_log_id",
+        "group": null,
+        "hidden": false,
+        "interface": "input",
+        "note": null,
+        "options": null,
+        "readonly": false,
+        "required": false,
+        "sort": 10,
+        "special": null,
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "full"
+      },
+      "schema": {
+        "name": "parent_log_id",
+        "table": "logs",
+        "data_type": "integer",
+        "default_value": null,
+        "max_length": null,
+        "numeric_precision": 32,
+        "numeric_scale": 0,
+        "is_nullable": true,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "is_generated": false,
+        "generation_expression": null,
+        "has_auto_increment": false,
+        "foreign_key_table": "logs",
+        "foreign_key_column": "id"
       }
     },
     {
@@ -428,7 +500,7 @@
         },
         "readonly": true,
         "required": false,
-        "sort": 8,
+        "sort": 6,
         "special": [
           "user-created"
         ],
@@ -502,6 +574,30 @@
         "foreign_key_table": "directus_users",
         "foreign_key_column": "id",
         "constraint_name": "logs_user_created_foreign",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      }
+    },
+    {
+      "field": "parent_log_id",
+      "related_collection": "logs",
+      "meta": {
+        "junction_field": null,
+        "many_collection": "logs",
+        "many_field": "parent_log_id",
+        "one_allowed_collections": null,
+        "one_collection": "logs",
+        "one_collection_field": null,
+        "one_deselect_action": "nullify",
+        "one_field": "child_logs",
+        "sort_field": null
+      },
+      "schema": {
+        "table": "logs",
+        "column": "parent_log_id",
+        "foreign_key_table": "logs",
+        "foreign_key_column": "id",
+        "constraint_name": "logs_parent_log_id_foreign",
         "on_update": "NO ACTION",
         "on_delete": "NO ACTION"
       }

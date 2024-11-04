@@ -218,34 +218,6 @@
       }
     },
     {
-      "field": "body_options",
-      "type": "alias",
-      "meta": {
-        "collection": "supported_connections",
-        "conditions": null,
-        "display": null,
-        "display_options": null,
-        "field": "body_options",
-        "group": "post_stats",
-        "hidden": false,
-        "interface": "group-raw",
-        "note": null,
-        "options": null,
-        "readonly": false,
-        "required": false,
-        "sort": 5,
-        "special": [
-          "alias",
-          "no-data",
-          "group"
-        ],
-        "translations": null,
-        "validation": null,
-        "validation_message": null,
-        "width": "full"
-      }
-    },
-    {
       "field": "branding",
       "type": "alias",
       "meta": {
@@ -435,11 +407,11 @@
         "note": null,
         "options": {
           "color": "warning",
-          "text": "TODO: make this a many to one to many field with a data type, body value and body field"
+          "text": "TODO: make this a many to one field as changes across connections should be independant"
         },
         "readonly": false,
         "required": false,
-        "sort": 3,
+        "sort": 4,
         "special": [
           "alias",
           "no-data"
@@ -466,36 +438,6 @@
         "options": {
           "color": "info",
           "text": "The following values will be substituted: :token-> Connection Token"
-        },
-        "readonly": false,
-        "required": false,
-        "sort": 1,
-        "special": [
-          "alias",
-          "no-data"
-        ],
-        "translations": null,
-        "validation": null,
-        "validation_message": null,
-        "width": "full"
-      }
-    },
-    {
-      "field": "notice-zq_dpa",
-      "type": "alias",
-      "meta": {
-        "collection": "supported_connections",
-        "conditions": null,
-        "display": null,
-        "display_options": null,
-        "field": "notice-zq_dpa",
-        "group": "body_options",
-        "hidden": false,
-        "interface": "presentation-notice",
-        "note": null,
-        "options": {
-          "color": "info",
-          "text": "Leave fields blank to disable option"
         },
         "readonly": false,
         "required": false,
@@ -565,7 +507,7 @@
         },
         "readonly": false,
         "required": false,
-        "sort": 4,
+        "sort": 3,
         "special": [
           "o2m"
         ],
@@ -573,90 +515,6 @@
         "validation": null,
         "validation_message": null,
         "width": "full"
-      }
-    },
-    {
-      "field": "stat_post_body_server_count_key",
-      "type": "string",
-      "meta": {
-        "collection": "supported_connections",
-        "conditions": null,
-        "display": null,
-        "display_options": null,
-        "field": "stat_post_body_server_count_key",
-        "group": "body_options",
-        "hidden": false,
-        "interface": "input",
-        "note": null,
-        "options": null,
-        "readonly": false,
-        "required": true,
-        "sort": 2,
-        "special": null,
-        "translations": null,
-        "validation": null,
-        "validation_message": null,
-        "width": "half"
-      },
-      "schema": {
-        "name": "stat_post_body_server_count_key",
-        "table": "supported_connections",
-        "data_type": "character varying",
-        "default_value": null,
-        "max_length": 255,
-        "numeric_precision": null,
-        "numeric_scale": null,
-        "is_nullable": false,
-        "is_unique": false,
-        "is_indexed": false,
-        "is_primary_key": false,
-        "is_generated": false,
-        "generation_expression": null,
-        "has_auto_increment": false,
-        "foreign_key_table": null,
-        "foreign_key_column": null
-      }
-    },
-    {
-      "field": "stat_post_body_user_count_key",
-      "type": "string",
-      "meta": {
-        "collection": "supported_connections",
-        "conditions": null,
-        "display": null,
-        "display_options": null,
-        "field": "stat_post_body_user_count_key",
-        "group": "body_options",
-        "hidden": false,
-        "interface": "input",
-        "note": null,
-        "options": null,
-        "readonly": false,
-        "required": false,
-        "sort": 3,
-        "special": null,
-        "translations": null,
-        "validation": null,
-        "validation_message": null,
-        "width": "half"
-      },
-      "schema": {
-        "name": "stat_post_body_user_count_key",
-        "table": "supported_connections",
-        "data_type": "character varying",
-        "default_value": null,
-        "max_length": 255,
-        "numeric_precision": null,
-        "numeric_scale": null,
-        "is_nullable": true,
-        "is_unique": false,
-        "is_indexed": false,
-        "is_primary_key": false,
-        "is_generated": false,
-        "generation_expression": null,
-        "has_auto_increment": false,
-        "foreign_key_table": null,
-        "foreign_key_column": null
       }
     },
     {
@@ -683,7 +541,7 @@
         },
         "readonly": false,
         "required": false,
-        "sort": 6,
+        "sort": 5,
         "special": [
           "m2m"
         ],

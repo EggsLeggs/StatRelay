@@ -28,6 +28,15 @@ https://docs.directus.io/guides/extensions/endpoints-api-proxy-twilio.html
     //         "authentication_header_key": "Authorization",
     //         "authentication_header_value": ":token",
     //         "stat_post_body_server_count_key": "server_count",
+    //				 "stat_post_body_options": [
+    //					 {
+    //                         body_key: string;
+    //                         body_type: string;
+    //                         data_type: string;
+    //                         id: number;
+    //                         is_required: boolean;
+    //					 }
+    //					]
     //				 "stat_post_headers": [
     //					 {
     //							"supported_connections_headers_id": {

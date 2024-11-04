@@ -13,6 +13,7 @@ export type Connections = {
   bot_id: string | Bots;
   date_created?: string | null;
   date_updated?: string | null;
+  enabled: boolean;
   id: number;
   type: number | SupportedConnections;
   user_created?: string | DirectusUsers | null;
@@ -449,10 +450,20 @@ export type SupportedConnections = {
   id: number;
   misc: string;
   post_stats: string;
+  stat_post_body_options: any[] | SupportedConnectionsBodyOptions[];
   stat_post_body_server_count_key: string;
   stat_post_body_user_count_key?: string | null;
   stat_post_headers: any[] | SupportedConnectionsSupportedConnectionsHeaders[];
   stat_post_path: string;
+};
+
+export type SupportedConnectionsBodyOptions = {
+  body_key: string;
+  body_type: string;
+  data_type: string;
+  id: number;
+  is_required: boolean;
+  supported_connections_id: number | SupportedConnections;
 };
 
 export type SupportedConnectionsHeaders = {
@@ -500,6 +511,7 @@ export type CustomDirectusTypes = {
   directus_webhooks: DirectusWebhooks[];
   logs: Logs[];
   supported_connections: SupportedConnections[];
+  supported_connections_body_options: SupportedConnectionsBodyOptions[];
   supported_connections_headers: SupportedConnectionsHeaders[];
   supported_connections_supported_connections_headers: SupportedConnectionsSupportedConnectionsHeaders[];
 };

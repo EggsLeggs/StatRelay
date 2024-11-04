@@ -44,7 +44,7 @@
         },
         "readonly": false,
         "required": false,
-        "sort": 3,
+        "sort": 4,
         "special": null,
         "translations": null,
         "validation": null,
@@ -132,7 +132,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 6,
+        "sort": 7,
         "special": [
           "date-created"
         ],
@@ -178,7 +178,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 8,
+        "sort": 9,
         "special": [
           "date-updated"
         ],
@@ -207,6 +207,50 @@
       }
     },
     {
+      "field": "enabled",
+      "type": "boolean",
+      "meta": {
+        "collection": "connections",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "enabled",
+        "group": null,
+        "hidden": false,
+        "interface": "boolean",
+        "note": null,
+        "options": null,
+        "readonly": false,
+        "required": true,
+        "sort": 2,
+        "special": [
+          "cast-boolean"
+        ],
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "full"
+      },
+      "schema": {
+        "name": "enabled",
+        "table": "connections",
+        "data_type": "boolean",
+        "default_value": true,
+        "max_length": null,
+        "numeric_precision": null,
+        "numeric_scale": null,
+        "is_nullable": false,
+        "is_unique": false,
+        "is_indexed": false,
+        "is_primary_key": false,
+        "is_generated": false,
+        "generation_expression": null,
+        "has_auto_increment": false,
+        "foreign_key_table": null,
+        "foreign_key_column": null
+      }
+    },
+    {
       "field": "id",
       "type": "integer",
       "meta": {
@@ -222,7 +266,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 4,
+        "sort": 5,
         "special": null,
         "translations": null,
         "validation": null,
@@ -267,7 +311,7 @@
         },
         "readonly": false,
         "required": true,
-        "sort": 2,
+        "sort": 3,
         "special": [
           "m2o"
         ],
@@ -313,7 +357,7 @@
         },
         "readonly": true,
         "required": false,
-        "sort": 5,
+        "sort": 6,
         "special": [
           "user-created"
         ],
@@ -359,7 +403,7 @@
         },
         "readonly": true,
         "required": false,
-        "sort": 7,
+        "sort": 8,
         "special": [
           "user-updated"
         ],
