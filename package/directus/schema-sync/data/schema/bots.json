@@ -208,6 +208,14 @@
           "enableLink": true,
           "enableSearchFilter": true,
           "enableSelect": false,
+          "fields": [
+            "http_status_code",
+            "http_method",
+            "pathname",
+            "child_logs.http_status_code",
+            "duration",
+            "date_created"
+          ],
           "layout": "table",
           "limit": 10,
           "tableSpacing": "compact"

@@ -379,6 +379,12 @@
         "options": {
           "enableCreate": false,
           "enableSelect": false,
+          "fields": [
+            "http_status_code",
+            "http_body",
+            "duration",
+            "time_finished"
+          ],
           "layout": "table"
         },
         "readonly": false,
