@@ -27,6 +27,37 @@
   },
   "fields": [
     {
+      "field": "all_logs",
+      "type": "alias",
+      "meta": {
+        "collection": "supported_connections",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "all_logs",
+        "group": null,
+        "hidden": false,
+        "interface": "group-detail",
+        "note": null,
+        "options": {
+          "headerColor": "#2ECDA7",
+          "headerIcon": "lab_profile"
+        },
+        "readonly": false,
+        "required": false,
+        "sort": 3,
+        "special": [
+          "alias",
+          "no-data",
+          "group"
+        ],
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "full"
+      }
+    },
+    {
       "field": "api",
       "type": "alias",
       "meta": {
@@ -306,7 +337,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 2,
+        "sort": 1,
         "special": null,
         "translations": null,
         "validation": null,
@@ -333,6 +364,36 @@
       }
     },
     {
+      "field": "logs",
+      "type": "alias",
+      "meta": {
+        "collection": "supported_connections",
+        "conditions": null,
+        "display": null,
+        "display_options": null,
+        "field": "logs",
+        "group": "all_logs",
+        "hidden": false,
+        "interface": "list-o2m",
+        "note": null,
+        "options": {
+          "enableCreate": false,
+          "enableSelect": false,
+          "layout": "table"
+        },
+        "readonly": false,
+        "required": false,
+        "sort": 1,
+        "special": [
+          "o2m"
+        ],
+        "translations": null,
+        "validation": null,
+        "validation_message": null,
+        "width": "full"
+      }
+    },
+    {
       "field": "misc",
       "type": "alias",
       "meta": {
@@ -350,7 +411,7 @@
         },
         "readonly": false,
         "required": false,
-        "sort": 3,
+        "sort": 4,
         "special": [
           "alias",
           "no-data",

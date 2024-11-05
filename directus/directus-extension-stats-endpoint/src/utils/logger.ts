@@ -1,4 +1,6 @@
 import { Request, Response, NextFunction } from "express";
+import type { Logs } from "../types/generated-directus";
+import { Query } from "@directus/types";
 
 export const logResponses = (
   req: Request,
@@ -6,24 +8,41 @@ export const logResponses = (
   next: NextFunction,
   itemServices: any
 ) => {
-  console.log("testing response, response code is ", res.statusCode);
-  // TODO add logger here
-  // Response body for post is just:
-  //   botId,
-  //   duration,
-  //   timestamp,
-  //   responses: {
-  //     duration: number;
-  //     timestamp: number;
-  //     status: number;
-  //     body: any;
-  //     connectionId: number;
-  // }[]
-  // Reponse body for get test is just:
-  // the body saying : "Hello World"
+  interface LogService {
+    readOne(id: string, query?: Query): Promise<Logs>;
+  }
 
-  // make this universal for all responses
-  // worth considering how to handle different data from different
-  // inputs as itll have to be handled differently
+  const logService: LogService = new itemServices("logs", {
+    schema: req.schema,
+    accountability: req.accountability,
+  });
+
+  const { bot_id } = req.params as { bot_id: string };
+
+  let send = res.send;
+  res.send = (c) => {
+    const responses = Object.keys(c.responses).map((key) => {
+      return {
+        duration: c.responses[key].duration,
+        time_finished: new Date(c.responses[key].timestamp).toISOString(),
+        http_status_code: c.responses[key].status,
+        http_body: c.responses[key].body,
+        connection_id: parseInt(key),
+      };
+    });
+
+    logService.createOne({
+      http_method: req.method,
+      pathname: req.path,
+      http_status_code: res.statusCode,
+      // TODO: add duration of request
+      // duration: rt,
+      bot_id: bot_id,
+      child_logs: responses,
+    });
+
+    res.send = send;
+    return res.send(c);
+  };
   next();
 };

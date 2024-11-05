@@ -42,7 +42,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 9,
+        "sort": 10,
         "special": null,
         "translations": null,
         "validation": null,
@@ -82,13 +82,18 @@
         "interface": "list-o2m",
         "note": null,
         "options": {
-          "enableCreate": false,
-          "enableSelect": false,
+          "fields": [
+            "connection_id.display_name",
+            "http_status_code",
+            "duration",
+            "http_body",
+            "time_finished"
+          ],
           "layout": "table"
         },
         "readonly": false,
         "required": false,
-        "sort": 11,
+        "sort": 5,
         "special": [
           "o2m"
         ],
@@ -116,7 +121,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 7,
+        "sort": 8,
         "special": [
           "date-created"
         ],
@@ -163,7 +168,7 @@
           "iconLeft": "timer"
         },
         "readonly": false,
-        "required": true,
+        "required": false,
         "sort": 4,
         "special": null,
         "translations": null,
@@ -179,7 +184,7 @@
         "max_length": null,
         "numeric_precision": 32,
         "numeric_scale": 0,
-        "is_nullable": false,
+        "is_nullable": true,
         "is_unique": false,
         "is_indexed": false,
         "is_primary_key": false,
@@ -217,7 +222,7 @@
           ]
         },
         "readonly": false,
-        "required": true,
+        "required": false,
         "sort": 1,
         "special": null,
         "translations": null,
@@ -233,7 +238,7 @@
         "max_length": 255,
         "numeric_precision": null,
         "numeric_scale": null,
-        "is_nullable": false,
+        "is_nullable": true,
         "is_unique": false,
         "is_indexed": false,
         "is_primary_key": false,
@@ -299,7 +304,7 @@
           "icon": "http"
         },
         "readonly": false,
-        "required": true,
+        "required": false,
         "sort": 3,
         "special": null,
         "translations": null,
@@ -315,7 +320,7 @@
         "max_length": null,
         "numeric_precision": 32,
         "numeric_scale": 0,
-        "is_nullable": false,
+        "is_nullable": true,
         "is_unique": false,
         "is_indexed": false,
         "is_primary_key": false,
@@ -342,7 +347,7 @@
         "options": null,
         "readonly": true,
         "required": false,
-        "sort": 8,
+        "sort": 9,
         "special": null,
         "translations": null,
         "validation": null,
@@ -369,78 +374,6 @@
       }
     },
     {
-      "field": "notice-_4a79c",
-      "type": "alias",
-      "meta": {
-        "collection": "logs",
-        "conditions": null,
-        "display": null,
-        "display_options": null,
-        "field": "notice-_4a79c",
-        "group": null,
-        "hidden": false,
-        "interface": "presentation-notice",
-        "note": null,
-        "options": {
-          "color": "info",
-          "text": "Note, this is for incoming connections. for sub requests make a many to one relation"
-        },
-        "readonly": false,
-        "required": false,
-        "sort": 5,
-        "special": [
-          "alias",
-          "no-data"
-        ],
-        "translations": null,
-        "validation": null,
-        "validation_message": null,
-        "width": "full"
-      }
-    },
-    {
-      "field": "parent_log_id",
-      "type": "integer",
-      "meta": {
-        "collection": "logs",
-        "conditions": null,
-        "display": null,
-        "display_options": null,
-        "field": "parent_log_id",
-        "group": null,
-        "hidden": false,
-        "interface": "input",
-        "note": null,
-        "options": null,
-        "readonly": false,
-        "required": false,
-        "sort": 10,
-        "special": null,
-        "translations": null,
-        "validation": null,
-        "validation_message": null,
-        "width": "full"
-      },
-      "schema": {
-        "name": "parent_log_id",
-        "table": "logs",
-        "data_type": "integer",
-        "default_value": null,
-        "max_length": null,
-        "numeric_precision": 32,
-        "numeric_scale": 0,
-        "is_nullable": true,
-        "is_unique": false,
-        "is_indexed": false,
-        "is_primary_key": false,
-        "is_generated": false,
-        "generation_expression": null,
-        "has_auto_increment": false,
-        "foreign_key_table": "logs",
-        "foreign_key_column": "id"
-      }
-    },
-    {
       "field": "pathname",
       "type": "string",
       "meta": {
@@ -455,7 +388,7 @@
         "note": null,
         "options": null,
         "readonly": false,
-        "required": true,
+        "required": false,
         "sort": 2,
         "special": null,
         "translations": null,
@@ -471,7 +404,7 @@
         "max_length": 255,
         "numeric_precision": null,
         "numeric_scale": null,
-        "is_nullable": false,
+        "is_nullable": true,
         "is_unique": false,
         "is_indexed": false,
         "is_primary_key": false,
@@ -500,7 +433,7 @@
         },
         "readonly": true,
         "required": false,
-        "sort": 6,
+        "sort": 7,
         "special": [
           "user-created"
         ],
@@ -574,30 +507,6 @@
         "foreign_key_table": "directus_users",
         "foreign_key_column": "id",
         "constraint_name": "logs_user_created_foreign",
-        "on_update": "NO ACTION",
-        "on_delete": "NO ACTION"
-      }
-    },
-    {
-      "field": "parent_log_id",
-      "related_collection": "logs",
-      "meta": {
-        "junction_field": null,
-        "many_collection": "logs",
-        "many_field": "parent_log_id",
-        "one_allowed_collections": null,
-        "one_collection": "logs",
-        "one_collection_field": null,
-        "one_deselect_action": "nullify",
-        "one_field": "child_logs",
-        "sort_field": null
-      },
-      "schema": {
-        "table": "logs",
-        "column": "parent_log_id",
-        "foreign_key_table": "logs",
-        "foreign_key_column": "id",
-        "constraint_name": "logs_parent_log_id_foreign",
         "on_update": "NO ACTION",
         "on_delete": "NO ACTION"
       }

@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "color": null,
+    "dashboard": "d910c2e9-0cdc-4de4-a996-c2435a2caa09",
+    "date_created": "2024-11-05T01:06:16.062Z",
+    "height": 18,
+    "icon": null,
+    "id": "70a09716-4e3c-43ce-992e-d324e6b8102c",
+    "name": null,
+    "note": null,
+    "options": {
+      "collection": "connection_logs",
+      "dateField": "time_finished",
+      "xAxis": "time_finished",
+      "yAxis": "parent_log_id"
+    },
+    "position_x": 1,
+    "position_y": 1,
+    "show_header": false,
+    "type": "time-series",
+    "width": 34
+  }
+]

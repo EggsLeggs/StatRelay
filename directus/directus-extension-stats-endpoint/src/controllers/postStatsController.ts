@@ -104,9 +104,9 @@ export const postBotStats = async (
       }
 
       // ! This is a test
-      console.log("URL:", url);
-      console.log("Headers:", headers);
-      console.log("Body:", JSON.stringify(body));
+      // console.log("URL:", url);
+      // console.log("Headers:", headers);
+      // console.log("Body:", JSON.stringify(body));
 
       const resp = await fetch(url, {
         method: "POST",
@@ -129,5 +129,17 @@ export const postBotStats = async (
     (val, _i, arr) => val === arr[0]
   );
   const responseStatus = allStatusesAreEqual ? statusCodes[0] ?? 500 : 207;
-  return res.status(responseStatus).send(responses);
+
+  const body = {
+    responses: responses.reduce((acc: Record<number, any>, response) => {
+      acc[response.connectionId] = {
+        duration: response.duration,
+        timestamp: response.timestamp,
+        status: response.status,
+        body: response.body,
+      };
+      return acc;
+    }, {}),
+  };
+  return res.status(responseStatus).send(body);
 };
