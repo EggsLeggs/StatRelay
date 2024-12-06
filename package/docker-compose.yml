@@ -1,4 +1,18 @@
 services:
+  site:
+    build:
+      context: ../site/my-app
+      dockerfile: ../docker/Dockerfile
+      target: dev
+    ports:
+      - 3000:3000
+    environment:
+      - API_URL
+    volumes:
+      - ../site/my-app/src:/usr/src/app/src:ro
+      - ../site/my-app/static:/usr/src/app/static:ro
+      - ../site/my-app/.svelte-kit:/usr/src/app/.svelte-kit
+
   database:
     image: postgis/postgis:17-3.5
     # Required when running on platform other than amd64, like Apple M1/M2:
@@ -42,20 +56,20 @@ services:
       cache:
         condition: service_healthy
     environment:
-      SECRET: "replace-with-secure-random-value"
-      DB_CLIENT: "pg"
-      DB_HOST: "database"
-      DB_PORT: "5432"
-      DB_DATABASE: "directus"
-      DB_USER: "directus"
-      DB_PASSWORD: "directus"
-      CACHE_ENABLED: "true"
-      CACHE_AUTO_PURGE: "true"
-      CACHE_STORE: "redis"
-      REDIS: "redis://cache:6379"
-      ADMIN_EMAIL: "admin@example.com"
-      ADMIN_PASSWORD: "admin@example.com"
-      SCHEMA_SYNC: "BOTH"
+      - SECRET=replace-with-secure-random-value
+      - DB_CLIENT=pg
+      - DB_HOST=database
+      - DB_PORT=5432
+      - DB_DATABASE=directus
+      - DB_USER=directus
+      - DB_PASSWORD=directus
+      - CACHE_ENABLED=true
+      - CACHE_AUTO_PURGE=true
+      - CACHE_STORE=redis
+      - REDIS=redis://cache:6379
+      - ADMIN_EMAIL
+      - ADMIN_PASSWORD
+      - SCHEMA_SYNC=BOTH
       # Make sure to set this in production
       # (see https://docs.directus.io/self-hosted/config-options#general)
       # PUBLIC_URL: "https://directus.example.com"
@@ -72,3 +86,4 @@ services:
 volumes:
   database:
   directusUploads:
+  node_modules:
