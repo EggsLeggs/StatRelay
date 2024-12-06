@@ -31,6 +31,8 @@ export const logResponses = (
       };
     });
 
+    // TODO: add stats to logs
+
     logService.createOne({
       http_method: req.method,
       pathname: req.path,

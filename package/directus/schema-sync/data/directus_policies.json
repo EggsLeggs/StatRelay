@@ -15,6 +15,16 @@
     "description": "$t:admin_description",
     "enforce_tfa": false,
     "icon": "verified",
+    "id": "c0cd3b11-d470-4344-9d72-517498a2e170",
+    "ip_access": null,
+    "name": "Administrator"
+  },
+  {
+    "admin_access": true,
+    "app_access": true,
+    "description": "$t:admin_description",
+    "enforce_tfa": false,
+    "icon": "verified",
     "id": "085865ca-aa22-4ce7-9dca-88bebc4929b4",
     "ip_access": null,
     "name": "Administrator"

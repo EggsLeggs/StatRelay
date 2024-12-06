@@ -1,7 +1,7 @@
 {
-  "hash": "ddf997e7444bde2c3f9d6134594387bc9462f416",
+  "hash": "ec755f137432c1407fb5499d3a8ff8eef533720c",
   "partial": true,
   "version": 1,
-  "directus": "11.1.2",
+  "directus": "11.2.1",
   "vendor": "postgres"
 }
