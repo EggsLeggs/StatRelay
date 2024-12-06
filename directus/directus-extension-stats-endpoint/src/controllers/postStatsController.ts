@@ -37,6 +37,13 @@ export const postBotStats = async (
       "connections.type.stat_post_headers.supported_connections_headers_id.*",
       "connections.type.stat_post_body_options.*",
     ],
+    filter: {
+      connections: {
+        enabled: {
+          _eq: true,
+        },
+      },
+    },
   };
   type postStatsBotQueryResponse = {
     bot_id: string;
@@ -56,6 +63,7 @@ export const postBotStats = async (
       query
     )) as postStatsBotQueryResponse;
     // TODO: Authenticate request so that only the bot owner can access this endpoint
+    // ! FIXME having no enabled connections crashes the server
   } catch (error) {
     console.error(error);
     return res.status(500).send("Internal Server Error");
@@ -102,11 +110,6 @@ export const postBotStats = async (
           };
         }
       }
-
-      // ! This is a test
-      // console.log("URL:", url);
-      // console.log("Headers:", headers);
-      // console.log("Body:", JSON.stringify(body));
 
       const resp = await fetch(url, {
         method: "POST",

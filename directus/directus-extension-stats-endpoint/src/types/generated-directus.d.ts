@@ -8,6 +8,18 @@ export type Bots = {
   user_updated?: string | DirectusUsers | null;
 };
 
+export type ConnectionLogs = {
+  connection_id?: number | SupportedConnections | null;
+  date_created?: string | null;
+  duration?: string | null;
+  http_body?: string | null;
+  http_status_code?: string | null;
+  id: number;
+  parent_log_id?: number | Logs | null;
+  time_finished?: string | null;
+  user_created?: string | DirectusUsers | null;
+};
+
 export type Connections = {
   api_token?: string | null;
   bot_id: string | Bots;
@@ -428,31 +440,31 @@ export type DirectusWebhooks = {
 };
 
 export type Logs = {
-  bot_id: string | Bots;
+  bot_id?: string | Bots | null;
+  child_logs: any[] | ConnectionLogs[];
   date_created?: string | null;
-  duration: number;
-  http_method: string;
-  http_status_code: number;
+  duration?: number | null;
+  http_method?: string | null;
+  http_status_code?: number | null;
   id: number;
-  pathname: string;
+  pathname?: string | null;
   user_created?: string | DirectusUsers | null;
 };
 
 export type SupportedConnections = {
+  all_logs: string;
   api: string;
   authentication: string;
   authentication_header_key: string;
   authentication_header_value: string;
   base_url: string;
-  body_options: string;
   branding: string;
   display_name: string;
   id: number;
+  logs: any[] | ConnectionLogs[];
   misc: string;
   post_stats: string;
   stat_post_body_options: any[] | SupportedConnectionsBodyOptions[];
-  stat_post_body_server_count_key: string;
-  stat_post_body_user_count_key?: string | null;
   stat_post_headers: any[] | SupportedConnectionsSupportedConnectionsHeaders[];
   stat_post_path: string;
 };
@@ -481,6 +493,7 @@ export type SupportedConnectionsSupportedConnectionsHeaders = {
 
 export type CustomDirectusTypes = {
   bots: Bots[];
+  connection_logs: ConnectionLogs[];
   connections: Connections[];
   directus_access: DirectusAccess[];
   directus_activity: DirectusActivity[];
