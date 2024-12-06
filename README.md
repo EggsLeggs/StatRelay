@@ -3,6 +3,7 @@
 # Make sure perms for config is correct
 
 docker compose exec -it --user root directus chown -R node:node /directus/schema-sync
+docker compose exec -it --user root directus chown -R node:node /directus/uploads
 
 # Due to windows, volumes for database and directus images are mounted to named volumes
 
