@@ -1,17 +1,17 @@
 services:
-  site:
-    build:
-      context: ../site/my-app
-      dockerfile: ../docker/Dockerfile
-      target: dev
-    ports:
-      - 3000:3000
-    environment:
-      - API_URL
-    volumes:
-      - ../site/my-app/src:/usr/src/app/src:ro
-      - ../site/my-app/static:/usr/src/app/static:ro
-      - ../site/my-app/.svelte-kit:/usr/src/app/.svelte-kit
+  # site:
+  #   build:
+  #     context: ../site/my-app
+  #     dockerfile: ../docker/Dockerfile
+  #     target: dev
+  #   ports:
+  #     - 3000:3000
+  #   environment:
+  #     - API_URL
+  #   volumes:
+  #     - ../site/my-app/src:/usr/src/app/src:ro
+  #     - ../site/my-app/static:/usr/src/app/static:ro
+  #     - ../site/my-app/.svelte-kit:/usr/src/app/.svelte-kit
 
   database:
     image: postgis/postgis:17-3.5
@@ -55,7 +55,25 @@ services:
       cache:
         condition: service_healthy
     environment:
-      - SECRET=replace-with-secure-random-value
+      - SECRET=$DIRECTUS_SECRET
+      - ADMIN_EMAIL=$DIRECTUS_ADMIN_EMAIL
+      - ADMIN_PASSWORD=$DIRECTUS_ADMIN_PASSWORD
+      - SCHEMA_SYNC=$DIRECTUS_SCHEMA_SYNC
+      - PUBLIC_URL=$DIRECTUS_PUBLIC_URL
+      - AUTH_DISCORD_CLIENT_ID=$DIRECTUS_AUTH_DISCORD_CLIENT_ID
+      - AUTH_DISCORD_CLIENT_SECRET=$DIRECTUS_AUTH_DISCORD_CLIENT_SECRET
+      # - AUTH_DISABLE_DEFAULT=true
+      - AUTH_PROVIDERS=discord
+      - AUTH_DISCORD_ICON=discord
+      - AUTH_DISCORD_DRIVER=oauth2
+      - AUTH_DISCORD_FIRST_NAME_KEY=username
+      - AUTH_DISCORD_SYNC_USER_INFO=true
+      - AUTH_DISCORD_SCOPE=identify email
+      - AUTH_DISCORD_ALLOW_PUBLIC_REGISTRATION=true
+      - AUTH_DISCORD_DEFAULT_ROLE_ID="e67e7857-6323-43fe-962b-bdff0636f01d"
+      - AUTH_DISCORD_AUTHORIZE_URL=https://discord.com/api/oauth2/authorize
+      - AUTH_DISCORD_ACCESS_URL=https://discord.com/api/oauth2/token
+      - AUTH_DISCORD_PROFILE_URL=https://discord.com/api/users/@me
       - DB_CLIENT=pg
       - DB_HOST=database
       - DB_PORT=5432
@@ -66,12 +84,6 @@ services:
       - CACHE_AUTO_PURGE=true
       - CACHE_STORE=redis
       - REDIS=redis://cache:6379
-      - ADMIN_EMAIL
-      - ADMIN_PASSWORD
-      - SCHEMA_SYNC=BOTH
-      # Make sure to set this in production
-      # (see https://docs.directus.io/self-hosted/config-options#general)
-      # PUBLIC_URL: "https://directus.example.com"
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://directus:8055/server/health || exit 1
       start_period: 15s
