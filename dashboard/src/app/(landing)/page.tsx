@@ -5,7 +5,7 @@ export default function HomePage() {
         <h1 className="text-5xl font-extrabold tracking-tight text-white sm:text-[5rem]">
           StatRelay
         </h1>
-        <p className="text-lg text-center">
+        <p className="text-center text-lg">
           A stat disemination platform for Discord bots.
         </p>
       </div>

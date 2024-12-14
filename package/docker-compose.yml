@@ -1,54 +1,40 @@
+# This is the development docker-compose file for the package service
+# For production use the production-docker-compose.yml file or the release in GitHub
 services:
-  # site:
-  #   build:
-  #     context: ../site/my-app
-  #     dockerfile: ../docker/Dockerfile
-  #     target: dev
-  #   ports:
-  #     - 3000:3000
-  #   environment:
-  #     - API_URL
-  #   volumes:
-  #     - ../site/my-app/src:/usr/src/app/src:ro
-  #     - ../site/my-app/static:/usr/src/app/static:ro
-  #     - ../site/my-app/.svelte-kit:/usr/src/app/.svelte-kit
-
-  database:
-    image: postgis/postgis:17-3.5
-    platform: linux/amd64
+  traefik:
+    image: traefik:v2.5
+    command:
+      - "--api.dashboard=true" # Enables traefik dashboard
+      - "--api.insecure=true" # Enables insecure api
+      - "--providers.docker=true" # Enables docker as a provider
+      - "--providers.docker.exposedbydefault=false" # Don't expose every container
+      # - "--providers.docker.network=frontend" # Use the frontend network
+      - "--entrypoints.web.address=:80" # HTTP (to be redirected)
+      - "--entrypoints.websecure.address=:443" # HTTPS
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure" # Redirect HTTP to HTTPS
+      - "--entryPoints.web.http.redirections.entrypoint.scheme=https" # Redirect HTTP to HTTPS
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    # networks:
+    #   - frontend
     volumes:
-      - ./data/database:/var/lib/postgresql/data
-    environment:
-      POSTGRES_USER: "directus"
-      POSTGRES_PASSWORD: "directus"
-      POSTGRES_DB: "directus"
-    healthcheck:
-      test: ["CMD", "pg_isready", "--host=localhost", "--username=directus"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_interval: 5s
-      start_period: 30s
-
-  cache:
-    image: redis:6
-    healthcheck:
-      test: ["CMD-SHELL", "[ $$(redis-cli ping) = 'PONG' ]"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_interval: 5s
-      start_period: 30s
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc/localtime:/etc/localtime:ro
+    security_opt:
+      - no-new-privileges:true
 
   directus:
     build:
       context: ../directus
       target: runner
-    ports:
-      - 8055:8055
     volumes:
       - ./data/directus/uploads:/directus/uploads
       - ./directus/schema-sync:/directus/schema-sync
+    # networks:
+    #   - frontend
+    #   - database
     depends_on:
       database:
         condition: service_healthy
@@ -59,7 +45,7 @@ services:
       - ADMIN_EMAIL=$DIRECTUS_ADMIN_EMAIL
       - ADMIN_PASSWORD=$DIRECTUS_ADMIN_PASSWORD
       - SCHEMA_SYNC=$DIRECTUS_SCHEMA_SYNC
-      - PUBLIC_URL=$DIRECTUS_PUBLIC_URL
+      - PUBLIC_URL=https://$HOSTNAME
       - AUTH_DISCORD_CLIENT_ID=$DIRECTUS_AUTH_DISCORD_CLIENT_ID
       - AUTH_DISCORD_CLIENT_SECRET=$DIRECTUS_AUTH_DISCORD_CLIENT_SECRET
       # - AUTH_DISABLE_DEFAULT=true
@@ -90,5 +76,74 @@ services:
       interval: 15s
       timeout: 15s
       retries: 3
-# Add traefik so that directus and other services can be accessed via the same domain and port
-# Have the api accessible at api.example.com
+    ports:
+      - "8055:8055"
+    expose:
+      - "8055"
+    labels:
+      - "traefik.enable=true" # Enable traefik
+      # - "traefik.docker.network=frontend" # Use the frontend network
+      - "traefik.http.routers.directus.rule=Host(`$HOSTNAME`) && (PathPrefix(`/admin`) || PathPrefix(`/auth`) || PathPrefix(`/server`) || PathPrefix(`/extensions`) || PathPrefix(`/translations`) || PathPrefix(`/users`) || PathPrefix(`/policies`) || PathPrefix(`/roles`) || PathPrefix(`/fields`) || PathPrefix(`/permissions`) || PathPrefix(`/collections`) || PathPrefix(`/panels`) || PathPrefix(`/settings`) || PathPrefix(`/presets`) || PathPrefix(`/relations`) || PathPrefix(`/dashboards`) || PathPrefix(`/notifications`) || PathPrefix(`/flows`) || PathPrefix(`/items`) || PathPrefix(`/files`) || PathPrefix(`/folders`) || PathPrefix(`/access`) || PathPrefix(`/revisions`) || PathPrefix(`/comments`))" # Set the host to localhost and the path to the admin panel
+      - "traefik.http.routers.directus.entrypoints=websecure" # Set the entrypoint to websecure
+      - "traefik.http.routers.directus.tls=true" # Enable tls
+
+  dashboard:
+    build:
+      context: ../dashboard
+      dockerfile: ./docker/development/Dockerfile
+      target: dev
+    # networks:
+    #   - frontend
+    expose:
+      - "3000"
+    depends_on:
+      - traefik
+      # - directus
+    env_file:
+      - ../dashboard/.env
+    volumes:
+      - ../dashboard/src:/app/src:ro
+      - ../dashboard/public:/app/public:ro
+    labels:
+      - "traefik.enable=true" # Enable traefik
+      # - "traefik.docker.network=frontend" # Use the frontend network
+      - "traefik.http.routers.webapp.rule=Host(`$HOSTNAME`) && PathPrefix(`/`)" # Set the host to localhost
+      - "traefik.http.routers.webapp.entrypoints=websecure" # Set the entrypoint to websecure
+      # - "traefik.http.services.webapp.loadbalancer.server.port=3000" # Set the port to 3000
+      - "traefik.http.routers.webapp.tls=true" # Enable tls
+
+  database:
+    image: postgis/postgis:17-3.5
+    platform: linux/amd64
+    volumes:
+      - ./data/database:/var/lib/postgresql/data
+    # networks:
+    #   - database
+    environment:
+      POSTGRES_USER: "directus"
+      POSTGRES_PASSWORD: "directus"
+      POSTGRES_DB: "directus"
+    healthcheck:
+      test: ["CMD", "pg_isready", "--host=localhost", "--username=directus"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_interval: 5s
+      start_period: 30s
+
+  cache:
+    image: redis:6
+    # networks:
+    #   - database
+    healthcheck:
+      test: ["CMD-SHELL", "[ $$(redis-cli ping) = 'PONG' ]"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_interval: 5s
+      start_period: 30s
+# networks:
+#   frontend:
+#     driver: bridge
+#   database:
+#     driver: bridge
