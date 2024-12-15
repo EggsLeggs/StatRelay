@@ -2,9 +2,12 @@
 	import TrendingUp from 'lucide-svelte/icons/trending-up';
 	import TrendingDown from 'lucide-svelte/icons/trending-down';
 	import Users from 'lucide-svelte/icons/users';
+	import type { SvelteComponent } from 'svelte';
 
 	export let statValue: number;
 	export let percentageChange: number;
+	export let statTitle: string;
+	export let icon: any;
 
 	const isPositive = percentageChange >= 0;
 	const formattedPercentage = `${isPositive ? '+' : ''}${percentageChange.toFixed(2)}%`;
@@ -18,8 +21,8 @@
 	class="hidden space-y-2 rounded-2xl p-6 odd:bg-[#e8f0fc] even:bg-[#EEEEFC] md:block odd:dark:bg-[#1e355d] even:dark:bg-[#141f37]"
 >
 	<div class="flex justify-between">
-		<p>Total Guilds</p>
-		<Users />
+		<p>{statTitle}</p>
+		<svelte:component this={icon} class="h-6 w-6" />
 	</div>
 	<div class="flex items-end justify-between">
 		<p class="text-2xl font-semibold lg:hidden">{formattedStatValueShort}</p>

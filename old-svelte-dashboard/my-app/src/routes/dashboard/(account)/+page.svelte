@@ -1,6 +1,9 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import Plus from 'lucide-svelte/icons/plus';
+	import Users from 'lucide-svelte/icons/users';
+	import Server from 'lucide-svelte/icons/server';
+	import HardDrive from 'lucide-svelte/icons/hard-drive';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import StatCard from './stat-card.svelte';
 	import BotCard from './bot-card.svelte';
@@ -18,9 +21,9 @@
 		</Button>
 	</div>
 	<!-- Stats bar -->
-	<StatCard statValue={1000} percentageChange={10.02} />
-	<StatCard statValue={100000} percentageChange={10.02} />
-	<StatCard statValue={100000000} percentageChange={-10.02} />
+	<StatCard statValue={1000} percentageChange={10.02} statTitle="Total Servers" icon={Server} />
+	<StatCard statValue={100000} percentageChange={10.02} statTitle="Total Users" icon={Users} />
+	<StatCard statValue={100000000} percentageChange={-10.02} statTitle="Total Shards" icon={HardDrive} />
 	<!-- empty spacing card -->
 	<div class="hidden xl:block"></div>
 	<!-- Demo Bot Card -->
