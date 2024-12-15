@@ -1,6 +1,6 @@
 "use client";
 
-import { createItem, deleteItem, readItems, readMe } from "@directus/sdk";
+import { createItem, deleteItem, readItems } from "@directus/sdk";
 import {
   createContext,
   useContext,
