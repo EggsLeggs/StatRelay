@@ -4,9 +4,9 @@ import { GeistSans } from "geist/font/sans";
 import { type Metadata, type Viewport } from "next";
 import { siteConfig } from "~/config/site";
 import { cn } from "~/lib/utils";
-import { ThemeProvider } from "~/components/theme-provider";
-import { Toaster } from "~/components/ui/toaster";
-import { AuthProvider } from "~/components/auth-provider";
+import { ThemeProvider } from "~/components/providers/theme-provider";
+import { AuthProvider } from "~/components/providers/auth-provider";
+import ToastManager from "~/components/toast-from-cookie";
 
 export const metadata: Metadata = {
   title: siteConfig.name,
@@ -54,7 +54,7 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -63,13 +63,13 @@ export default function RootLayout({
       <body
         className={cn(
           GeistSans.variable,
-          "bg-background text-foreground min-h-screen font-sans antialiased",
+          "min-h-screen bg-background font-sans text-foreground antialiased",
         )}
       >
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <AuthProvider>
             {children}
-            <Toaster />
+            <ToastManager />
           </AuthProvider>
         </ThemeProvider>
       </body>

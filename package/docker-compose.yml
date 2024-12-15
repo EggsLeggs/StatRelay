@@ -53,6 +53,7 @@ services:
       - AUTH_DISCORD_ICON=discord
       - AUTH_DISCORD_DRIVER=oauth2
       - AUTH_DISCORD_FIRST_NAME_KEY=username
+      - AUTH_DISCORD_IDENTIFIER_KEY=id
       - AUTH_DISCORD_SYNC_USER_INFO=true
       - AUTH_DISCORD_SCOPE=identify email
       - AUTH_DISCORD_ALLOW_PUBLIC_REGISTRATION=true
@@ -83,7 +84,7 @@ services:
     labels:
       - "traefik.enable=true" # Enable traefik
       # - "traefik.docker.network=frontend" # Use the frontend network
-      - "traefik.http.routers.directus.rule=Host(`$HOSTNAME`) && (PathPrefix(`/admin`) || PathPrefix(`/auth`) || PathPrefix(`/server`) || PathPrefix(`/extensions`) || PathPrefix(`/translations`) || PathPrefix(`/users`) || PathPrefix(`/policies`) || PathPrefix(`/roles`) || PathPrefix(`/fields`) || PathPrefix(`/permissions`) || PathPrefix(`/collections`) || PathPrefix(`/panels`) || PathPrefix(`/settings`) || PathPrefix(`/presets`) || PathPrefix(`/relations`) || PathPrefix(`/dashboards`) || PathPrefix(`/notifications`) || PathPrefix(`/flows`) || PathPrefix(`/items`) || PathPrefix(`/files`) || PathPrefix(`/folders`) || PathPrefix(`/access`) || PathPrefix(`/revisions`) || PathPrefix(`/comments`))" # Set the host to localhost and the path to the admin panel
+      - "traefik.http.routers.directus.rule=Host(`$HOSTNAME`) && (PathPrefix(`/admin`) || PathPrefix(`/auth`) || PathPrefix(`/server`) || PathPrefix(`/extensions`) || PathPrefix(`/translations`) || PathPrefix(`/users`) || PathPrefix(`/policies`) || PathPrefix(`/roles`) || PathPrefix(`/fields`) || PathPrefix(`/permissions`) || PathPrefix(`/collections`) || PathPrefix(`/panels`) || PathPrefix(`/settings`) || PathPrefix(`/presets`) || PathPrefix(`/relations`) || PathPrefix(`/dashboards`) || PathPrefix(`/notifications`) || PathPrefix(`/flows`) || PathPrefix(`/items`) || PathPrefix(`/files`) || PathPrefix(`/folders`) || PathPrefix(`/access`) || PathPrefix(`/revisions`) || PathPrefix(`/shares`) || PathPrefix(`/comments`)) || PathPrefix(`/versions`)" # Set the host to localhost and the path to the admin panel
       - "traefik.http.routers.directus.entrypoints=websecure" # Set the entrypoint to websecure
       - "traefik.http.routers.directus.tls=true" # Enable tls
 

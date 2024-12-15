@@ -17,3 +17,7 @@ export type MainNavItem = NavItem;
 export type LandingConfig = {
   mainNav: MainNavItem[];
 };
+
+export type DashboardConfig = {
+  mainNav: MainNavItem[];
+};

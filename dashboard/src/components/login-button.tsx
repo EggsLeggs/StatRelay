@@ -2,21 +2,25 @@
 
 import { buttonVariants } from "./ui/button";
 import { cn } from "~/lib/utils";
-import { useSession } from "next-auth/react";
-import Link from "next/link";
+import { useAuth } from "./providers/auth-provider";
 
 export function LoginButton() {
-  const { status } = useSession();
+  const { user, login } = useAuth();
   return (
-    // TODO: This isn't going to redirect to dashboard, instead it will use oauth via directus
-    <Link
-      href="/login"
+    <button
+      onClick={() => {
+        if (user) {
+          window.location.href = "/dashboard";
+        } else {
+          login();
+        }
+      }}
       className={cn(
         buttonVariants({ variant: "secondary", size: "sm" }),
         "px-4",
       )}
     >
-      {status === "authenticated" ? "Dashboard" : "Login with Discord"}
-    </Link>
+      {user ? "Dashboard" : "Login with Discord"}
+    </button>
   );
 }
