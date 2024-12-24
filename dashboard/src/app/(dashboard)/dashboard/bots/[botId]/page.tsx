@@ -1,14 +1,14 @@
+"use client";
 import { AddConnectionButton } from "~/components/add-connection-button";
+import { useBots } from "~/components/providers/bots-provider";
 
-export default async function Page({
-  params,
-}: {
-  params: Promise<{ botId: string }>;
-}) {
-  const botId = (await params).botId;
+export default function Page() {
+  const { activeBot } = useBots();
   return (
     <div>
-      <h1>Bot: {botId}</h1>
+      <h1>Bot: {activeBot?.bot_id}</h1>
+      {/* neatly display activebot json */}
+      <pre>{JSON.stringify(activeBot, null, 2)}</pre>
       <AddConnectionButton />
     </div>
   );

@@ -24,7 +24,7 @@ import {
 } from "~/components/ui/popover";
 import { DrawerDialogCombo } from "./drawer-dialog-combo";
 import directus from "~/lib/directus";
-import { readItems } from "@directus/sdk";
+import { readItems, updateItem } from "@directus/sdk";
 import type { SupportedConnections } from "~/types/directus";
 
 export function AddConnectionButton() {
@@ -41,15 +41,21 @@ export function AddConnectionButton() {
       headerTitle="Add a new connection"
       isOpen={open}
       setOpen={setOpen}
-      content={<ProfileForm setOpen={setOpen} />}
+      content={<AddConnectionForm setOpen={setOpen} />}
       drawerCancelText="Cancel"
     />
   );
 }
 
-export function ComboboxDemo() {
+// TODO: Implement the Combobox component in a separate file
+export function Combobox({
+  value,
+  setValue,
+}: {
+  value: string;
+  setValue: (value: string) => void;
+}) {
   const [open, setOpen] = React.useState(false);
-  const [value, setValue] = React.useState("");
   const [supportedConnections, setSupportedConnections] = React.useState<
     SupportedConnections[]
   >([]);
@@ -86,7 +92,7 @@ export function ComboboxDemo() {
           {value
             ? supportedConnections.find(
                 (supportedConnection) =>
-                  supportedConnection.display_name === value,
+                  supportedConnection.id.toString() === value,
               )?.display_name
             : "Select connection..."}
           <ChevronsUpDown className="opacity-50" />
@@ -101,7 +107,7 @@ export function ComboboxDemo() {
               {supportedConnections.map((supportedConnection) => (
                 <CommandItem
                   key={supportedConnection.display_name}
-                  value={supportedConnection.display_name}
+                  value={supportedConnection.id.toString()}
                   onSelect={(currentValue) => {
                     setValue(currentValue === value ? "" : currentValue);
                     setOpen(false);
@@ -126,20 +132,47 @@ export function ComboboxDemo() {
   );
 }
 
-function ProfileForm({
+function AddConnectionForm({
   className,
   setOpen,
 }: React.ComponentProps<"form"> & { setOpen: (open: boolean) => void }) {
   const [loading, setLoading] = React.useState(false);
-  const { addBot } = useBots();
+  const [connectionId, setConnectionId] = React.useState("");
+  const { activeBot } = useBots();
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     const formData = new FormData(e.currentTarget);
-    const botId = formData.get("botId");
-    if (!botId) toast({ title: "Bot ID is required", variant: "destructive" });
-    await addBot(botId as string);
+    formData.set("connectionId", connectionId);
+    console.log(formData.get("connectionToken"));
+    console.log(formData.get("connectionId"));
+    if (!activeBot)
+      return toast({
+        title: "Active bot not detected",
+        description: "Try refreshing the page.",
+        variant: "destructive",
+      });
+    try {
+      await directus.request(
+        updateItem("bots", activeBot?.bot_id, {
+          connections: [
+            ...(activeBot.connections || []),
+            {
+              type: connectionId,
+              api_token: formData.get("connectionToken") as string,
+              enabled: true,
+            },
+          ],
+        }),
+      );
+      toast({ title: "Connection added" });
+      // !FIXME: Refresh the bot connections after adding a new connection
+      // !FIXME: Stop users from making multiple connections of the same type
+    } catch (error) {
+      console.error("Failed to add bot:", error);
+      toast({ title: "Failed to add connection", variant: "destructive" });
+    }
     setLoading(false);
     setOpen(false);
   };
@@ -150,11 +183,11 @@ function ProfileForm({
       onSubmit={onSubmit}
     >
       <div className="grid gap-2">
-        <Label htmlFor="connection-name">Select connection</Label>
-        <ComboboxDemo />
+        <Label htmlFor="connection-id">Select connection</Label>
+        <Combobox value={connectionId} setValue={setConnectionId} />
         <Label htmlFor="connection-token">Enter Token</Label>
         <Input
-          type="number"
+          type="text"
           id="connection-token"
           required
           autoComplete="off"
