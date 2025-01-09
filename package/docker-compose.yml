@@ -1,27 +1,18 @@
 # This is the development docker-compose file for the package service
 # For production use the production-docker-compose.yml file or the release in GitHub
 services:
-  traefik:
-    image: traefik:v2.5
-    command:
-      - "--api.dashboard=true" # Enables traefik dashboard
-      - "--api.insecure=true" # Enables insecure api
-      - "--providers.docker=true" # Enables docker as a provider
-      - "--providers.docker.exposedbydefault=false" # Don't expose every container
-      # - "--providers.docker.network=frontend" # Use the frontend network
-      - "--entrypoints.web.address=:80" # HTTP (to be redirected)
-      - "--entrypoints.websecure.address=:443" # HTTPS
-      - "--entrypoints.web.http.redirections.entrypoint.to=websecure" # Redirect HTTP to HTTPS
-      - "--entryPoints.web.http.redirections.entrypoint.scheme=https" # Redirect HTTP to HTTPS
+  caddy:
+    image: caddy:2.9.1
     ports:
       - "80:80"
       - "443:443"
-      - "8080:8080"
-    # networks:
-    #   - frontend
+      - "443:443/udp"
+    cap_add:
+      - NET_ADMIN
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /etc/localtime:/etc/localtime:ro
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+    networks:
+      - frontend
     security_opt:
       - no-new-privileges:true
 
@@ -32,9 +23,9 @@ services:
     volumes:
       - ./data/directus/uploads:/directus/uploads
       - ./directus/schema-sync:/directus/schema-sync
-    # networks:
-    #   - frontend
-    #   - database
+    networks:
+      - frontend
+      - database
     depends_on:
       database:
         condition: service_healthy
@@ -81,45 +72,32 @@ services:
       - "8055:8055"
     expose:
       - "8055"
-    labels:
-      - "traefik.enable=true" # Enable traefik
-      # - "traefik.docker.network=frontend" # Use the frontend network
-      - "traefik.http.routers.directus.rule=Host(`$HOSTNAME`) && (PathPrefix(`/admin`) || PathPrefix(`/auth`) || PathPrefix(`/server`) || PathPrefix(`/extensions`) || PathPrefix(`/translations`) || PathPrefix(`/users`) || PathPrefix(`/policies`) || PathPrefix(`/roles`) || PathPrefix(`/fields`) || PathPrefix(`/permissions`) || PathPrefix(`/collections`) || PathPrefix(`/panels`) || PathPrefix(`/settings`) || PathPrefix(`/presets`) || PathPrefix(`/relations`) || PathPrefix(`/dashboards`) || PathPrefix(`/notifications`) || PathPrefix(`/flows`) || PathPrefix(`/items`) || PathPrefix(`/files`) || PathPrefix(`/folders`) || PathPrefix(`/access`) || PathPrefix(`/revisions`) || PathPrefix(`/shares`) || PathPrefix(`/comments`)) || PathPrefix(`/versions`)" # Set the host to localhost and the path to the admin panel
-      - "traefik.http.routers.directus.entrypoints=websecure" # Set the entrypoint to websecure
-      - "traefik.http.routers.directus.tls=true" # Enable tls
 
   dashboard:
     build:
       context: ../dashboard
       dockerfile: ./docker/development/Dockerfile
       target: dev
-    # networks:
-    #   - frontend
+    networks:
+      - frontend
     expose:
       - "3000"
     depends_on:
-      - traefik
-      # - directus
+      - caddy
+      - directus
     env_file:
       - ../dashboard/.env
     volumes:
       - ../dashboard/src:/app/src:ro
       - ../dashboard/public:/app/public:ro
-    labels:
-      - "traefik.enable=true" # Enable traefik
-      # - "traefik.docker.network=frontend" # Use the frontend network
-      - "traefik.http.routers.webapp.rule=Host(`$HOSTNAME`) && PathPrefix(`/`)" # Set the host to localhost
-      - "traefik.http.routers.webapp.entrypoints=websecure" # Set the entrypoint to websecure
-      # - "traefik.http.services.webapp.loadbalancer.server.port=3000" # Set the port to 3000
-      - "traefik.http.routers.webapp.tls=true" # Enable tls
 
   database:
     image: postgis/postgis:17-3.5
     platform: linux/amd64
     volumes:
       - ./data/database:/var/lib/postgresql/data
-    # networks:
-    #   - database
+    networks:
+      - database
     environment:
       POSTGRES_USER: "directus"
       POSTGRES_PASSWORD: "directus"
@@ -134,8 +112,8 @@ services:
 
   cache:
     image: redis:6
-    # networks:
-    #   - database
+    networks:
+      - database
     healthcheck:
       test: ["CMD-SHELL", "[ $$(redis-cli ping) = 'PONG' ]"]
       interval: 10s
@@ -143,8 +121,8 @@ services:
       retries: 5
       start_interval: 5s
       start_period: 30s
-# networks:
-#   frontend:
-#     driver: bridge
-#   database:
-#     driver: bridge
+networks:
+  frontend:
+    driver: bridge
+  database:
+    driver: bridge
