@@ -67,6 +67,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    supportedConnections: SupportedConnection;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -75,6 +76,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    supportedConnections: SupportedConnectionsSelect<false> | SupportedConnectionsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -150,6 +152,46 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "supportedConnections".
+ */
+export interface SupportedConnection {
+  id: string;
+  displayName: string;
+  branding: {
+    /**
+     * Try to use a square image for best results.
+     */
+    logo: string | Media;
+    logoBackgroundColor: string;
+    pageUrl: string;
+  };
+  apiConfiguration: {
+    apiBaseUrl: string;
+    postStats: {
+      /**
+       * The string ":bot_id" will be replaced with the bot's ID.
+       */
+      endpoint: string;
+      headers: {
+        key: string;
+        /**
+         * The string ":token" will be replaced with the bot's token.
+         */
+        value: string;
+        id?: string | null;
+      }[];
+      bodyOptions: {
+        key: string;
+        value: ':serverCount' | ':shardCount' | ':userCount';
+        id?: string | null;
+      }[];
+    };
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
@@ -162,6 +204,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'supportedConnections';
+        value: string | SupportedConnection;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -238,6 +284,46 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "supportedConnections_select".
+ */
+export interface SupportedConnectionsSelect<T extends boolean = true> {
+  displayName?: T;
+  branding?:
+    | T
+    | {
+        logo?: T;
+        logoBackgroundColor?: T;
+        pageUrl?: T;
+      };
+  apiConfiguration?:
+    | T
+    | {
+        apiBaseUrl?: T;
+        postStats?:
+          | T
+          | {
+              endpoint?: T;
+              headers?:
+                | T
+                | {
+                    key?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              bodyOptions?:
+                | T
+                | {
+                    key?: T;
+                    value?: T;
+                    id?: T;
+                  };
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

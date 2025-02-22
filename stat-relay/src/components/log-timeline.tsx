@@ -12,7 +12,7 @@ export function LogTimeline({ status }: TimelineProps) {
   ]
 
   return (
-    <div className="flex items-center w-48">
+    <div className="flex items-center">
       {steps.map((step, stepIdx) => (
         <div key={step.id} className="flex items-center">
           <div

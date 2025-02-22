@@ -70,11 +70,11 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
               Billing
             </Button>
           </Link>
-          <Link href="/integrationRequest">
+          <Link href="/dashboard/integration-request">
             <Button
-              variant={currentPath === '/integrationRequest' ? 'secondary' : 'ghost'}
+              variant={currentPath === '/dashboard/integration-request' ? 'secondary' : 'ghost'}
               className="w-full justify-start data-[selected=false]:text-secondary-foreground/50"
-              data-selected={currentPath === '/integrationRequest'}
+              data-selected={currentPath === '/dashboard/integration-request'}
             >
               Integration Request
             </Button>
