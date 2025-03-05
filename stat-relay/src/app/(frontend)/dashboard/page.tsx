@@ -1,5 +1,5 @@
-import { LogTable } from '@/components/log-table'
-import { Button } from '@/components/ui/button'
+import { LogTable } from '@/app/(frontend)/_components/log-table'
+import { Button } from '@/app/(frontend)/_components/ui/button'
 
 export default function ShipmentDashboard() {
   return (

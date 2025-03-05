@@ -1,16 +1,17 @@
 // storage-adapter-import-placeholder
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { payloadCloudPlugin } from '@payloadcms/payload-cloud'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
-import { Users } from './collections/Users'
-import { Media } from './collections/Media'
-import { SupportedConnections } from './collections/SupportedConnections'
-import { Bots } from './collections/Bots'
+import { Users } from './app/(payload)/_collections/Users'
+import { Media } from './app/(payload)/_collections/Media'
+import { SupportedConnections } from './app/(payload)/_collections/SupportedConnections'
+import { ConnectionRequests } from './app/(payload)/_collections/ConnectionRequests'
+import { discordOAuth } from './app/(payload)/_oauth/discord'
+import { env } from './env'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -21,19 +22,25 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      afterLogin: [
+        'src/app/(payload)/_components/discord-oauth-login-button#DiscordOAuthLoginButton',
+      ],
+    },
   },
-  collections: [Users, Media, SupportedConnections],
+  collections: [Users, Media, SupportedConnections, ConnectionRequests],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
-    url: process.env.DATABASE_URI || '',
+    url: env.DATABASE_URI,
   }),
   sharp,
   plugins: [
-    payloadCloudPlugin(),
     // storage-adapter-placeholder
+    discordOAuth,
   ],
+  cors: [env.NEXT_PUBLIC_URL],
 })

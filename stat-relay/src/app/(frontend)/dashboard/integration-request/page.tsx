@@ -1,5 +1,5 @@
-import { IntegrationRequestTable } from '@/components/integration-request-table'
-import { IntegrationRequestSheet } from '@/components/integration-request-sheet'
+import { IntegrationRequestTable } from '@/app/(frontend)/_components/integration-request-table'
+import { IntegrationRequestSheet } from '@/app/(frontend)/_components/integration-request-sheet'
 
 export default function ShipmentDashboard() {
   return (

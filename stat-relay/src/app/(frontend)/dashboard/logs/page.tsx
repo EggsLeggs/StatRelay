@@ -1,4 +1,4 @@
-import { LogTable } from '@/components/log-table'
+import { LogTable } from '@/app/(frontend)/_components/log-table'
 
 export default function ShipmentDashboard() {
   return (
