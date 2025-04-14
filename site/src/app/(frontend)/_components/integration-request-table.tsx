@@ -23,7 +23,7 @@ export async function IntegrationRequestTable() {
     draft: false,
     limit: 1000,
     pagination: false,
-    // overrideAccess: false, // TODO enable this
+    overrideAccess: false,
   })
 
   return (

@@ -65,6 +65,24 @@ export interface PluginTypes {
   subFieldName?: string
 
   /**
+   * Field name in the auth collection where the access token will be stored
+   * @default "access_token"
+   */
+  accessTokenFieldName?: string
+
+  /**
+   * Field name in the auth collection where the access token expiry date will be stored
+   * @default "access_token_expiry_date"
+   */
+  accessTokenExpiryDateFieldName?: string
+
+  /**
+   * Field name in the auth collection where the refresh token will be stored
+   * @default "refresh_token"
+   */
+  refreshTokenFieldName?: string
+
+  /**
    * Client ID for the OAuth provider
    */
   clientId: string
@@ -163,7 +181,16 @@ export interface PluginTypes {
    * @param code Code obtained from the OAuth provider, used to exchange for access token
    * @param req PayloadRequest object
    */
-  getToken?: (code: string, req: PayloadRequest) => Promise<string>
+  getTokenData?: (
+    code: string,
+    req: PayloadRequest,
+  ) => Promise<{
+    token_type: 'Bearer'
+    access_token: string
+    expires_in: number
+    refresh_token: string
+    scope: string
+  }>
 
   /**
    * Redirect users after successful login.

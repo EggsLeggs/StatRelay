@@ -1,5 +1,5 @@
-import { LogTable } from '@/app/(frontend)/_components/log-table'
-import { Button } from '@/app/(frontend)/_components/ui/button'
+import { BotGrid } from '../_components/bot-grid'
+import { NewBotSheet } from '../_components/new-bot-sheet'
 
 export default function ShipmentDashboard() {
   return (
@@ -8,10 +8,10 @@ export default function ShipmentDashboard() {
         <div className="flex flex-1 items-center gap-4">
           <h1 className="text-xl font-semibold">Configure</h1>
         </div>
-        <Button className="bg-orange-500 hover:bg-orange-600">Add New Bot</Button>
+        <NewBotSheet />
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
-        <LogTable />
+        <BotGrid />
       </main>
     </div>
   )

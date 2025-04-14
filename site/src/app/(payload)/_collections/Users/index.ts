@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '../../../../access/authenticated'
+import { authenticated } from '../../_access/authenticated'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -21,6 +21,10 @@ export const Users: CollectionConfig = {
   fields: [
     {
       name: 'name',
+      type: 'text',
+    },
+    {
+      name: 'avatar',
       type: 'text',
     },
   ],

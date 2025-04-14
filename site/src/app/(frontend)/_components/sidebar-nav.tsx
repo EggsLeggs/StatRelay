@@ -3,10 +3,11 @@ import type React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { BookOpen, Bot, Logs, SquareArrowOutUpRight } from 'lucide-react'
+import { Atom, BookOpen, Bot, Logs, SquareArrowOutUpRight } from 'lucide-react'
 
 import { cn } from '@/app/(frontend)/_lib/utils'
 import { Button } from '@/app/(frontend)/_components/ui/button'
+import { useState, useEffect } from 'react'
 
 interface SidebarNavProps extends React.HTMLAttributes<HTMLElement> {
   items: {
@@ -16,13 +17,28 @@ interface SidebarNavProps extends React.HTMLAttributes<HTMLElement> {
   }[]
 }
 
-export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
+export function SidebarNav({ className, ...props }: SidebarNavProps) {
   const currentPath = usePathname()
 
+  const [botCount, setBotCount] = useState<number>(0)
+
+  useEffect(() => {
+    fetch('/api/bots/count', {
+      method: 'GET',
+      cache: 'no-store',
+    })
+      .then((res) => res.json())
+      .then((data) => setBotCount(data.totalDocs))
+      .catch(() => setBotCount(0))
+  }, [])
+  
   return (
     <nav className={cn('flex space-y-1 lg:space-y-2 flex-col', className)} {...props}>
       <div className="px-3 py-2">
-        <h2 className="mb-6 px-4 text-lg font-bold tracking-tight">StatRelay</h2>
+        <Link className='items-center flex gap-2 mb-6 px-4 hover:text-orange-500' href="/dashboard">
+          <Atom className="h-6 w-6" />
+          <h2 className="text-lg font-bold tracking-tight">StatRelay</h2>
+        </Link>
         <div className="space-y-1">
           <Link href="/dashboard">
             <Button
@@ -32,7 +48,7 @@ export function SidebarNav({ className, items, ...props }: SidebarNavProps) {
             >
               <Bot className="mr-2 h-4 w-4" />
               Configure
-              <span className="ml-auto text-muted-foreground">20</span>
+              {botCount ? <span className="ml-auto text-muted-foreground">{botCount}</span> : null}
             </Button>
           </Link>
           <Link href="/dashboard/logs">

@@ -1,4 +1,5 @@
 import { SignJWT } from 'jose'
+import { z } from 'zod'
 import crypto from 'node:crypto'
 import type {
   CollectionSlug,
@@ -12,7 +13,7 @@ import type {
   User,
 } from 'payload'
 import { generatePayloadCookie, getFieldsToSign } from 'payload'
-import { defaultGetToken } from './default-get-token'
+import { defaultGetTokenData } from './default-get-token'
 import type { PluginTypes } from './types'
 
 export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] => {
@@ -47,6 +48,10 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
       // shorthands
       // /////////////////////////////////////
       const subFieldName = pluginOptions.subFieldName || 'sub'
+      const accessTokenFieldName = pluginOptions.accessTokenFieldName || 'access_token'
+      const accessTokenExpiryDateFieldName =
+        pluginOptions.accessTokenExpiryDateFieldName || 'access_token_expiry_date'
+      const refreshTokenFieldName = pluginOptions.refreshTokenFieldName || 'refresh_token'
       const authCollection = (pluginOptions.authCollection || 'users') as CollectionSlug
       const collectionConfig = req.payload.collections[authCollection].config
       const payloadConfig = req.payload.config
@@ -64,28 +69,55 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
       // /////////////////////////////////////
       // obtain access token or id_token
       // /////////////////////////////////////
-      let token: string
 
-      if (pluginOptions.getToken) {
-        token = await pluginOptions.getToken(code, req)
+      const TokenDataSchema = z.object({
+        token_type: z.literal('Bearer'),
+        access_token: z.string(),
+        expires_in: z.number(),
+        refresh_token: z.string(),
+        scope: z
+          .string()
+          .transform((scopeString) => scopeString.split(' '))
+          .refine(
+            (scopeArray) =>
+              pluginOptions.scopes.every((scope) => scopeArray.includes(scope)) &&
+              scopeArray.length === pluginOptions.scopes.length,
+            { message: 'Scopes do not match' },
+          ),
+      })
+
+      let tokenData: Omit<z.infer<typeof TokenDataSchema>, 'scope'> & { scope: string }
+
+      if (pluginOptions.getTokenData) {
+        tokenData = await pluginOptions.getTokenData(code, req)
       } else {
-        token = await defaultGetToken(
+        tokenData = await defaultGetTokenData(
           pluginOptions.tokenEndpoint,
           pluginOptions.clientId,
           pluginOptions.clientSecret,
           redirectUri,
           code,
+          pluginOptions.scopes,
         )
       }
 
-      if (typeof token !== 'string') {
-        throw new Error(`Invalid token response: ${token}`)
+      if (TokenDataSchema.safeParse(tokenData).success === false) {
+        throw new Error(`Invalid token data: ${JSON.stringify(tokenData)}`)
       }
 
       // /////////////////////////////////////
       // get user info
       // /////////////////////////////////////
-      const userInfo = await pluginOptions.getUserInfo(token, req)
+      const userInfo = await pluginOptions.getUserInfo(tokenData.access_token, req)
+
+      // /////////////////////////////////////
+      // Add in access token and expiry date
+      // /////////////////////////////////////
+      userInfo[accessTokenFieldName] = tokenData.access_token
+      userInfo[accessTokenExpiryDateFieldName] = new Date(
+        Date.now() + tokenData.expires_in * 1000,
+      ).toISOString()
+      userInfo[refreshTokenFieldName] = tokenData.refresh_token
 
       // /////////////////////////////////////
       // ensure user exists

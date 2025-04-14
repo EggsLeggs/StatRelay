@@ -1,18 +1,17 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '../../../../access/authenticated'
+import isOwner from './access/collection/isOwner'
+import { getNewBotInfo, postNewBotInfo } from './endpoints/details'
 
 export const Bots: CollectionConfig = {
   slug: 'bots',
   access: {
-    admin: authenticated,
-    create: authenticated,
-    delete: authenticated,
-    read: authenticated,
-    update: authenticated,
+    create: () => false, // TODO: Admin only
+    delete: isOwner,
+    read: isOwner, // TODO: Admin only
+    update: () => false, // TODO: Admin only and occasionally poll for new data
   },
   admin: {
-    defaultColumns: ['name', 'email'],
     useAsTitle: 'name',
   },
   fields: [
@@ -21,25 +20,30 @@ export const Bots: CollectionConfig = {
       type: 'text',
     },
     {
-      name: 'publishedAt',
-      type: 'date',
-      admin: {
-        date: {
-          pickerAppearance: 'dayAndTime',
-        },
-        position: 'sidebar',
-      },
-      hooks: {
-        beforeChange: [
-          ({ value }) => {
-            if (!value) {
-              return new Date()
-            }
-            return value
-          },
-        ],
-      },
+      name: 'name',
+      type: 'text',
+    },
+    {
+      name: 'avatar',
+      type: 'text',
+    },
+    {
+      name: 'owner',
+      type: 'relationship',
+      relationTo: 'users',
+      hasMany: false,
     },
   ],
+  hooks: {
+    beforeChange: [
+      async ({ req: { user }, operation, data }) => {
+        if (operation === 'create' && user) {
+          data.owner = user.id
+        }
+        return data
+      },
+    ],
+  },
+  endpoints: [getNewBotInfo, postNewBotInfo],
   timestamps: true,
 }

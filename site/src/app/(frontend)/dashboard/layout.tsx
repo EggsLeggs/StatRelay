@@ -4,8 +4,8 @@ import { Button } from '@/app/(frontend)/_components/ui/button'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { LogoutButton } from '../_components/logout-button'
 import qs from 'qs'
+import { UserCard } from '../_components/user-card'
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const payload = await getPayload({ config })
@@ -31,7 +31,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <div className="hidden border-r bg-gray-100/40 lg:block relative">
         <SidebarNav items={[]} />
         <div className="absolute bottom-4 left-4 right-4">
-          <LogoutButton />
+          <UserCard />
           <div className="text-sm text-muted-foreground">
             Need some help?
             <Button variant="link" className="px-2 text-sm">

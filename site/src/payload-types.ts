@@ -54,6 +54,7 @@ export type SupportedTimezones =
   | 'Asia/Singapore'
   | 'Asia/Tokyo'
   | 'Asia/Seoul'
+  | 'Australia/Brisbane'
   | 'Australia/Sydney'
   | 'Pacific/Guam'
   | 'Pacific/Noumea'
@@ -69,6 +70,7 @@ export interface Config {
     media: Media;
     supportedConnections: SupportedConnection;
     connectionRequests: ConnectionRequest;
+    bots: Bot;
     users: User;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -79,6 +81,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     supportedConnections: SupportedConnectionsSelect<false> | SupportedConnectionsSelect<true>;
     connectionRequests: ConnectionRequestsSelect<false> | ConnectionRequestsSelect<true>;
+    bots: BotsSelect<false> | BotsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -204,8 +207,25 @@ export interface ConnectionRequest {
 export interface User {
   id: string;
   name?: string | null;
+  avatar?: string | null;
   sub?: string | null;
+  access_token?: string | null;
+  access_token_expiry_date?: string | null;
+  refresh_token?: string | null;
   email: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bots".
+ */
+export interface Bot {
+  id: string;
+  botId?: string | null;
+  name?: string | null;
+  avatar?: string | null;
+  owner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -227,6 +247,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'connectionRequests';
         value: string | ConnectionRequest;
+      } | null)
+    | ({
+        relationTo: 'bots';
+        value: string | Bot;
       } | null)
     | ({
         relationTo: 'users';
@@ -352,11 +376,27 @@ export interface ConnectionRequestsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bots_select".
+ */
+export interface BotsSelect<T extends boolean = true> {
+  botId?: T;
+  name?: T;
+  avatar?: T;
+  owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  avatar?: T;
   sub?: T;
+  access_token?: T;
+  access_token_expiry_date?: T;
+  refresh_token?: T;
   email?: T;
   updatedAt?: T;
   createdAt?: T;

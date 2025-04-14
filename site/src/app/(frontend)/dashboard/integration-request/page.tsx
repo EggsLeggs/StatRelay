@@ -1,12 +1,12 @@
 import { IntegrationRequestTable } from '@/app/(frontend)/_components/integration-request-table'
 import { IntegrationRequestSheet } from '@/app/(frontend)/_components/integration-request-sheet'
 
-export default function ShipmentDashboard() {
+export default function IntegrationRequestDashboard() {
   return (
     <div className="flex flex-col">
       <header className="flex h-14 lg:h-[60px] items-center gap-4 border-b bg-gray-100/40 px-6">
         <div className="flex flex-1 items-center gap-4">
-          <h1 className="text-xl font-semibold">Request a new integration</h1>
+          <h1 className="text-xl font-semibold">Integration Requests</h1>
         </div>
         <IntegrationRequestSheet />
       </header>

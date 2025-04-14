@@ -7,7 +7,12 @@ import { PluginTypes } from './types'
 export const modifyAuthCollection = (
   pluginOptions: PluginTypes,
   existingCollectionConfig: CollectionConfig,
-  subFieldName: string,
+  fieldNames: {
+    sub: string
+    accessToken: string
+    accessTokenExpiryDate: string
+    refreshToken: string
+  },
 ): CollectionConfig => {
   // /////////////////////////////////////
   // modify fields
@@ -15,10 +20,61 @@ export const modifyAuthCollection = (
 
   // add sub fields
   const fields = existingCollectionConfig.fields || []
-  const existingSubField = fields.find((field) => 'name' in field && field.name === subFieldName)
+  const existingSubField = fields.find((field) => 'name' in field && field.name === fieldNames.sub)
   if (!existingSubField) {
     fields.push({
-      name: subFieldName,
+      name: fieldNames.sub,
+      type: 'text',
+      index: true,
+      access: {
+        read: () => true,
+        create: () => true,
+        update: () => false,
+      },
+    })
+  }
+
+  // add access token field
+  const existingAccessTokenField = fields.find(
+    (field) => 'name' in field && field.name === fieldNames.accessToken,
+  )
+  if (!existingAccessTokenField) {
+    fields.push({
+      name: fieldNames.accessToken,
+      type: 'text',
+      index: true,
+      access: {
+        read: () => true,
+        create: () => true,
+        update: () => false,
+      },
+    })
+  }
+
+  // add access token expiry date field
+  const existingAccessTokenExpiryDateField = fields.find(
+    (field) => 'name' in field && field.name === fieldNames.accessTokenExpiryDate,
+  )
+  if (!existingAccessTokenExpiryDateField) {
+    fields.push({
+      name: fieldNames.accessTokenExpiryDate,
+      type: 'date',
+      index: true,
+      access: {
+        read: () => true,
+        create: () => true,
+        update: () => false,
+      },
+    })
+  }
+
+  // add refresh token field
+  const existingRefreshTokenField = fields.find(
+    (field) => 'name' in field && field.name === fieldNames.refreshToken,
+  )
+  if (!existingRefreshTokenField) {
+    fields.push({
+      name: fieldNames.refreshToken,
       type: 'text',
       index: true,
       access: {
@@ -54,7 +110,7 @@ export const modifyAuthCollection = (
   // modify strategies
   // /////////////////////////////////////
 
-  const authStrategy = createAuthStrategy(pluginOptions, subFieldName)
+  const authStrategy = createAuthStrategy(pluginOptions, fieldNames.sub)
   let strategies: AuthStrategy[] = []
   if (
     typeof existingCollectionConfig.auth === 'boolean' ||

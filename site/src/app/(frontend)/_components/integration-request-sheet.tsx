@@ -1,11 +1,9 @@
-import { IntegrationRequestProgress } from '@/app/(frontend)/_components/integration-request-progress'
 import { Button } from '@/app/(frontend)/_components/ui/button'
 import {
   SheetTrigger,
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
   Sheet,
 } from '@/app/(frontend)/_components/ui/sheet'
 import configPromise from '@payload-config'
@@ -30,12 +28,12 @@ export async function IntegrationRequestSheet() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button className="bg-orange-500 hover:bg-orange-600">New Integration Request</Button>
+        <Button className="bg-orange-500 hover:bg-orange-600">Request New Integration</Button>
       </SheetTrigger>
       <SheetContent className="min-w-[700px]">
         {/* TODO make the width change properly */}
         <SheetHeader>
-          <SheetTitle className="mb-4">New Integration Request</SheetTitle>
+          <SheetTitle className="mb-4">Request New Integration</SheetTitle>
           <IntegrationRequestForm integrations={integrations} />
         </SheetHeader>
       </SheetContent>

@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = useCallback<Logout>(async () => {
     await rest(`${env.NEXT_PUBLIC_URL}/api/users/logout`)
     setUser(null)
-    return
+    redirect('/')
   }, [])
 
   // On mount, get user and set
@@ -64,6 +64,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   )
 }
 
-type UseAuth<T = User> = () => AuthContext
+type UseAuth = () => AuthContext
 
 export const useAuth: UseAuth = () => useContext(Context)

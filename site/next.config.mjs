@@ -11,8 +11,19 @@ const nextConfig = {
   output: 'standalone',
   transpilePackages: ['@t3-oss/env-nextjs', '@t3-oss/env-core'],
   images: {
-    domains: ['localhost'],
+    remotePatterns: [
+      {
+        hostname: 'localhost'
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.discordapp.com',
+        port: '',
+        pathname: '/avatars/**',
+        search: '',
+      }
+    ],
   },
 }
 
-export default withPayload(nextConfig)
+export default withPayload(nextConfig, { devBundleServerPackages: false })

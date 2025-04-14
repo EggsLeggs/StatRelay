@@ -3,8 +3,8 @@ import './globals.css'
 import { AuthProvider } from '@/app/(frontend)/_providers/Auth'
 
 export const metadata = {
-  description: 'A blank template using Payload in a Next.js app.',
-  title: 'Payload Blank Template',
+  description: 'A stat dissemination platform Discord bots',
+  title: 'StatRelay',
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {

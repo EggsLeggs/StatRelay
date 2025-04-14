@@ -3,7 +3,7 @@ import { IntegrationRequestProgress } from '@/app/(frontend)/_components/integra
 import { type PaginatedDocs } from 'payload'
 import { IntegrationsList } from './integrations-list'
 import type { SupportedConnection } from '@/payload-types'
-import { useActionState, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Input } from './ui/input'
 import { Button } from './ui/button'
 import { Label } from './ui/label'
@@ -77,7 +77,7 @@ function CheckExisting({
               onChange={(e) => setSearchQuery(e.target.value)}
             />
             <Button variant="default" onClick={() => setStep(2)}>
-              Confirm Integration Doesn't Exist
+              Confirm Integration Doesn&apos;t Exist
             </Button>
           </div>
         </div>
@@ -104,7 +104,7 @@ function EnterDetails({ setStep }: { setStep: (step: number) => void }) {
     if (message) {
       setStep(3)
     }
-  }, [message])
+  }, [message, setStep])
 
   return (
     <div>

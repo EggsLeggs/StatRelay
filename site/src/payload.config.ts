@@ -10,8 +10,9 @@ import { Users } from './app/(payload)/_collections/Users'
 import { Media } from './app/(payload)/_collections/Media'
 import { SupportedConnections } from './app/(payload)/_collections/SupportedConnections'
 import { ConnectionRequests } from './app/(payload)/_collections/ConnectionRequests'
-import { discordOAuth } from './app/(payload)/_oauth/discord'
+import { discordOAuth } from './app/(payload)/_lib/oauth/discord'
 import { env } from './env'
+import { Bots } from './app/(payload)/_collections/Bots'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -28,14 +29,14 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Users, Media, SupportedConnections, ConnectionRequests],
+  collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
-    url: env.DATABASE_URI,
+    url: env.MONGODB_URI,
   }),
   sharp,
   plugins: [

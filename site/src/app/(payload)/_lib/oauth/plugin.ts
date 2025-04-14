@@ -5,7 +5,7 @@ import type { PluginTypes } from './types'
 export const OAuth2Plugin =
   (pluginOptions: PluginTypes): Plugin =>
   (incomingConfig) => {
-    let config = { ...incomingConfig }
+    const config = { ...incomingConfig }
 
     if (pluginOptions.enabled === false) {
       return config
@@ -15,14 +15,20 @@ export const OAuth2Plugin =
     // Modify auth collection
     // /////////////////////////////////////
     const authCollectionSlug = pluginOptions.authCollection || 'users'
-    const subFieldName = pluginOptions.subFieldName || 'sub'
+    const fieldNames = {
+      sub: pluginOptions.subFieldName || 'sub',
+      accessToken: pluginOptions.accessTokenFieldName || 'access_token',
+      accessTokenExpiryDate:
+        pluginOptions.accessTokenExpiryDateFieldName || 'access_token_expiry_date',
+      refreshToken: pluginOptions.refreshTokenFieldName || 'refresh_token',
+    }
     const authCollection = config.collections?.find(
       (collection) => collection.slug === authCollectionSlug,
     )
     if (!authCollection) {
       throw new Error(`The collection with the slug "${authCollectionSlug}" was not found.`)
     }
-    const modifiedAuthCollection = modifyAuthCollection(pluginOptions, authCollection, subFieldName)
+    const modifiedAuthCollection = modifyAuthCollection(pluginOptions, authCollection, fieldNames)
 
     config.collections = [
       ...(config.collections?.filter((collection) => collection.slug !== authCollectionSlug) || []),

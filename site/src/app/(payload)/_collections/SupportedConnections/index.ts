@@ -1,15 +1,15 @@
-import type { CollectionConfig, PayloadComponent } from 'payload'
+import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '../../../../access/authenticated'
+import { authenticated } from '../../_access/authenticated'
 import { isValidHttpUrl } from '@/app/(frontend)/_lib/isValidUrl'
 
 export const SupportedConnections: CollectionConfig = {
   slug: 'supportedConnections',
   access: {
-    create: authenticated,
-    delete: authenticated,
+    create: authenticated, // TODO: Don't let users create connections
+    delete: authenticated, // TODO: Don't let users delete connections
     read: authenticated,
-    update: authenticated,
+    update: authenticated, // TODO: Don't let users update connections
   },
   admin: {
     defaultColumns: ['displayName'],
