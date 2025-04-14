@@ -7,15 +7,14 @@ export const env = createEnv({
     PAYLOAD_SECRET: z.string(),
     DISCORD_CLIENT_ID: z.string(),
     DISCORD_CLIENT_SECRET: z.string(),
+    SITE_URL: z.string().url(),
   },
-  client: {
-    NEXT_PUBLIC_URL: z.string().url(),
-  },
+  client: {},
   runtimeEnv: {
     MONGODB_URI: process.env.MONGODB_URI,
     PAYLOAD_SECRET: process.env.PAYLOAD_SECRET,
     DISCORD_CLIENT_ID: process.env.DISCORD_CLIENT_ID,
     DISCORD_CLIENT_SECRET: process.env.DISCORD_CLIENT_SECRET,
-    NEXT_PUBLIC_URL: process.env.NEXT_PUBLIC_URL,
+    SITE_URL: process.env.SITE_URL ?? `https://${process.env.VERCEL_URL}`,
   },
 })

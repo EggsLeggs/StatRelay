@@ -19,7 +19,7 @@ export const discordOAuth = OAuth2Plugin({
   enabled: true,
   strategyName: 'discord',
   useEmailAsIdentity: true, // TODO: This should use sub but seems to break ATM
-  serverURL: env.NEXT_PUBLIC_URL,
+  serverURL: env.SITE_URL,
   clientId: env.DISCORD_CLIENT_ID,
   clientSecret: env.DISCORD_CLIENT_SECRET,
   authorizePath: '/oauth/discord',

@@ -43,5 +43,4 @@ export default buildConfig({
     // storage-adapter-placeholder
     discordOAuth,
   ],
-  cors: [env.NEXT_PUBLIC_URL],
 })

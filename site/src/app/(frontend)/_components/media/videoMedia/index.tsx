@@ -37,7 +37,7 @@ export const VideoMedia: React.FC<MediaProps> = (props) => {
         playsInline
         ref={videoRef}
       >
-        <source src={`${env.NEXT_PUBLIC_URL}/media/${filename}`} />
+        <source src={`/media/${filename}`} />
       </video>
     )
   }

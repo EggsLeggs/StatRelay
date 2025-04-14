@@ -23,12 +23,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     redirect(
-      `${env.NEXT_PUBLIC_URL}/api/users/oauth/discord?state=${encodeURIComponent(qs.stringify(state))}`,
+      `/api/users/oauth/discord?state=${encodeURIComponent(qs.stringify(state))}`,
     )
   }, [])
 
   const logout = useCallback<Logout>(async () => {
-    await rest(`${env.NEXT_PUBLIC_URL}/api/users/logout`)
+    await rest(`/api/users/logout`)
     setUser(null)
     redirect('/')
   }, [])
@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const fetchMe = async () => {
       const user = await rest(
-        `${env.NEXT_PUBLIC_URL}/api/users/me`,
+        `/api/users/me`,
         {},
         {
           method: 'GET',

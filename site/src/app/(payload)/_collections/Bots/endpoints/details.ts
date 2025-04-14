@@ -2,13 +2,12 @@
 // Post - Creates a new bot
 
 import fetchWithCredentials from '@/app/(payload)/_lib/fetchWithCredentials'
-import { withCors } from '@/app/(payload)/_lib/withCors'
 import { Endpoint } from 'payload'
 
 export const getNewBotInfo: Endpoint = {
   path: '/details/:id',
   method: 'get',
-  handler: withCors(async (req) => {
+  handler: async (req) => {
     const { id } = req.routeParams as { id: string }
     if (!id) {
       return new Response('No bot id provided', { status: 400 })
@@ -35,13 +34,13 @@ export const getNewBotInfo: Endpoint = {
         'Content-Type': 'application/json',
       },
     })
-  }),
+  },
 }
 
 export const postNewBotInfo: Endpoint = {
   path: '/details/:id',
   method: 'post',
-  handler: withCors(async (req) => {
+  handler: async (req) => {
     // TODO: Make sure you can't do this without being logged in
     const { id } = req.routeParams as { id: string }
     if (!id) {
@@ -85,5 +84,5 @@ export const postNewBotInfo: Endpoint = {
         'Content-Type': 'application/json',
       },
     })
-  }),
+  },
 }

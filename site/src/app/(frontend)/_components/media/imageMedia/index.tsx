@@ -9,7 +9,6 @@ import type { Props as MediaProps } from '../types'
 
 import { cssVariables } from '@/cssVariables'
 import { cn } from '@/app/(frontend)/_lib/utils'
-import { env } from '@/env'
 
 const { breakpoints } = cssVariables
 
@@ -47,7 +46,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     height = fullHeight!
     alt = altFromResource || ''
 
-    src = `${env.NEXT_PUBLIC_URL}${url}`
+    src = `${url}`
   }
 
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
