@@ -14,9 +14,9 @@ interface SidebarNavProps extends React.HTMLAttributes<HTMLElement> {
 export function BotNav({ ...props }: SidebarNavProps) {
   const currentPath = usePathname()
 
-  return (      
-    <div className='flex justify-between items-center p-4 border-b'>
-      <nav className='flex items-center gap-2'>
+  return (
+    <div className="flex justify-between items-center p-4 border-b">
+      <nav className="flex items-center gap-2">
         <Link href={`/dashboard/bot/${props.bot.id}`}>
           <Button
             variant={currentPath === `/dashboard/bot/${props.bot.id}` ? 'secondary' : 'ghost'}
@@ -37,9 +37,15 @@ export function BotNav({ ...props }: SidebarNavProps) {
         </Link>
       </nav>
       {/* TODO make this a drop down where you can quickly change applications */}
-      <div className='flex items-center gap-2'>
-        <Image src={props.bot.avatar || "/default-avatar.png"} alt="Bot Icon" width={36} height={36} className="rounded-full" />
-        <p className='font-semibold text-lg'>{props.bot.name}</p>
+      <div className="flex items-center gap-2">
+        <Image
+          src={props.bot.avatar || '/default-avatar.png'}
+          alt="Bot Icon"
+          width={36}
+          height={36}
+          className="rounded-full"
+        />
+        <p className="font-semibold text-lg">{props.bot.name}</p>
       </div>
     </div>
   )

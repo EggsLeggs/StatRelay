@@ -31,11 +31,11 @@ export function SidebarNav({ className, ...props }: SidebarNavProps) {
       .then((data) => setBotCount(data.totalDocs))
       .catch(() => setBotCount(0))
   }, [])
-  
+
   return (
     <nav className={cn('flex space-y-1 lg:space-y-2 flex-col', className)} {...props}>
       <div className="px-3 py-2">
-        <Link className='items-center flex gap-2 mb-6 px-4 hover:text-orange-500' href="/dashboard">
+        <Link className="items-center flex gap-2 mb-6 px-4 hover:text-orange-500" href="/dashboard">
           <Atom className="h-6 w-6" />
           <h2 className="text-lg font-bold tracking-tight">StatRelay</h2>
         </Link>

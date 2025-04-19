@@ -1,4 +1,4 @@
-"use client"
+'use client'
 
 import { Button } from '@/app/(frontend)/_components/ui/button'
 import {
@@ -12,7 +12,6 @@ import { NewBotForm } from './new-bot-form'
 import { useState } from 'react'
 
 export function NewBotSheet() {
-
   const [open, setOpen] = useState(false)
 
   return (

@@ -11,6 +11,7 @@
     "generate:importmap": "NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "NODE_OPTIONS=--no-deprecation payload generate:types",
     "lint": "NODE_OPTIONS=--no-deprecation next lint",
+    "prettier-format": "prettier --config .prettierrc.json 'src/**/*.{ts,tsx}' --write",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "start": "NODE_OPTIONS=--no-deprecation next start"
   },
@@ -31,6 +32,8 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
+    "eslint-config-prettier": "^10.1.2",
+    "eslint-plugin-prettier": "^5.2.6",
     "graphql": "^16.8.1",
     "jiti": "^1",
     "lucide-react": "^0.475.0",

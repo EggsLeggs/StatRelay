@@ -59,388 +59,389 @@ export type SupportedTimezones =
   | 'Pacific/Guam'
   | 'Pacific/Noumea'
   | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+  | 'Pacific/Fiji'
 
 export interface Config {
   auth: {
-    users: UserAuthOperations;
-  };
-  blocks: {};
+    users: UserAuthOperations
+  }
+  blocks: {}
   collections: {
-    media: Media;
-    supportedConnections: SupportedConnection;
-    connectionRequests: ConnectionRequest;
-    bots: Bot;
-    users: User;
-    'payload-locked-documents': PayloadLockedDocument;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
-  };
-  collectionsJoins: {};
+    media: Media
+    supportedConnections: SupportedConnection
+    connectionRequests: ConnectionRequest
+    bots: Bot
+    users: User
+    'payload-locked-documents': PayloadLockedDocument
+    'payload-preferences': PayloadPreference
+    'payload-migrations': PayloadMigration
+  }
+  collectionsJoins: {}
   collectionsSelect: {
-    media: MediaSelect<false> | MediaSelect<true>;
-    supportedConnections: SupportedConnectionsSelect<false> | SupportedConnectionsSelect<true>;
-    connectionRequests: ConnectionRequestsSelect<false> | ConnectionRequestsSelect<true>;
-    bots: BotsSelect<false> | BotsSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
-    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
-    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
-    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
-  };
+    media: MediaSelect<false> | MediaSelect<true>
+    supportedConnections: SupportedConnectionsSelect<false> | SupportedConnectionsSelect<true>
+    connectionRequests: ConnectionRequestsSelect<false> | ConnectionRequestsSelect<true>
+    bots: BotsSelect<false> | BotsSelect<true>
+    users: UsersSelect<false> | UsersSelect<true>
+    'payload-locked-documents':
+      | PayloadLockedDocumentsSelect<false>
+      | PayloadLockedDocumentsSelect<true>
+    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>
+    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>
+  }
   db: {
-    defaultIDType: string;
-  };
-  globals: {};
-  globalsSelect: {};
-  locale: null;
+    defaultIDType: string
+  }
+  globals: {}
+  globalsSelect: {}
+  locale: null
   user: User & {
-    collection: 'users';
-  };
+    collection: 'users'
+  }
   jobs: {
-    tasks: unknown;
-    workflows: unknown;
-  };
+    tasks: unknown
+    workflows: unknown
+  }
 }
 export interface UserAuthOperations {
   forgotPassword: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   login: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   registerFirstUser: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   unlock: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: string;
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+  id: string
+  alt: string
+  updatedAt: string
+  createdAt: string
+  url?: string | null
+  thumbnailURL?: string | null
+  filename?: string | null
+  mimeType?: string | null
+  filesize?: number | null
+  width?: number | null
+  height?: number | null
+  focalX?: number | null
+  focalY?: number | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "supportedConnections".
  */
 export interface SupportedConnection {
-  id: string;
-  displayName: string;
+  id: string
+  displayName: string
   branding: {
     /**
      * Try to use a square image for best results.
      */
-    logo: string | Media;
-    logoBackgroundColor: string;
-    pageUrl: string;
-  };
+    logo: string | Media
+    logoBackgroundColor: string
+    pageUrl: string
+  }
   apiConfiguration: {
-    apiBaseUrl: string;
+    apiBaseUrl: string
     postStats: {
       /**
        * The string ":bot_id" will be replaced with the bot's ID.
        */
-      endpoint: string;
+      endpoint: string
       headers: {
-        key: string;
+        key: string
         /**
          * The string ":token" will be replaced with the bot's token.
          */
-        value: string;
-        id?: string | null;
-      }[];
+        value: string
+        id?: string | null
+      }[]
       bodyOptions: {
-        key: string;
-        value: ':serverCount' | ':shardCount' | ':userCount';
-        id?: string | null;
-      }[];
-    };
-  };
-  updatedAt: string;
-  createdAt: string;
+        key: string
+        value: ':serverCount' | ':shardCount' | ':userCount'
+        id?: string | null
+      }[]
+    }
+  }
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "connectionRequests".
  */
 export interface ConnectionRequest {
-  id: string;
-  connectionName: string;
-  requestDescription: string;
-  status: 'pending' | 'accepted' | 'implemented' | 'rejected';
+  id: string
+  connectionName: string
+  requestDescription: string
+  status: 'pending' | 'accepted' | 'implemented' | 'rejected'
   adminComments?:
     | {
-        comment?: string | null;
-        id?: string | null;
+        comment?: string | null
+        id?: string | null
       }[]
-    | null;
+    | null
   /**
    * This will be set automatically when this document is created
    */
-  createdBy?: (string | null) | User;
-  updatedAt: string;
-  createdAt: string;
+  createdBy?: (string | null) | User
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: string;
-  name?: string | null;
-  avatar?: string | null;
-  sub?: string | null;
-  access_token?: string | null;
-  access_token_expiry_date?: string | null;
-  refresh_token?: string | null;
-  email: string;
-  updatedAt: string;
-  createdAt: string;
+  id: string
+  name?: string | null
+  avatar?: string | null
+  sub?: string | null
+  access_token?: string | null
+  access_token_expiry_date?: string | null
+  refresh_token?: string | null
+  email: string
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bots".
  */
 export interface Bot {
-  id: string;
-  botId?: string | null;
-  name?: string | null;
-  avatar?: string | null;
-  owner?: (string | null) | User;
-  updatedAt: string;
-  createdAt: string;
+  id: string
+  botId?: string | null
+  name?: string | null
+  avatar?: string | null
+  owner?: (string | null) | User
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: string
   document?:
     | ({
-        relationTo: 'media';
-        value: string | Media;
+        relationTo: 'media'
+        value: string | Media
       } | null)
     | ({
-        relationTo: 'supportedConnections';
-        value: string | SupportedConnection;
+        relationTo: 'supportedConnections'
+        value: string | SupportedConnection
       } | null)
     | ({
-        relationTo: 'connectionRequests';
-        value: string | ConnectionRequest;
+        relationTo: 'connectionRequests'
+        value: string | ConnectionRequest
       } | null)
     | ({
-        relationTo: 'bots';
-        value: string | Bot;
+        relationTo: 'bots'
+        value: string | Bot
       } | null)
     | ({
-        relationTo: 'users';
-        value: string | User;
-      } | null);
-  globalSlug?: string | null;
+        relationTo: 'users'
+        value: string | User
+      } | null)
+  globalSlug?: string | null
   user: {
-    relationTo: 'users';
-    value: string | User;
-  };
-  updatedAt: string;
-  createdAt: string;
+    relationTo: 'users'
+    value: string | User
+  }
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: string
   user: {
-    relationTo: 'users';
-    value: string | User;
-  };
-  key?: string | null;
+    relationTo: 'users'
+    value: string | User
+  }
+  key?: string | null
   value?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
-  name?: string | null;
-  batch?: number | null;
-  updatedAt: string;
-  createdAt: string;
+  id: string
+  name?: string | null
+  batch?: number | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
+  alt?: T
+  updatedAt?: T
+  createdAt?: T
+  url?: T
+  thumbnailURL?: T
+  filename?: T
+  mimeType?: T
+  filesize?: T
+  width?: T
+  height?: T
+  focalX?: T
+  focalY?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "supportedConnections_select".
  */
 export interface SupportedConnectionsSelect<T extends boolean = true> {
-  displayName?: T;
+  displayName?: T
   branding?:
     | T
     | {
-        logo?: T;
-        logoBackgroundColor?: T;
-        pageUrl?: T;
-      };
+        logo?: T
+        logoBackgroundColor?: T
+        pageUrl?: T
+      }
   apiConfiguration?:
     | T
     | {
-        apiBaseUrl?: T;
+        apiBaseUrl?: T
         postStats?:
           | T
           | {
-              endpoint?: T;
+              endpoint?: T
               headers?:
                 | T
                 | {
-                    key?: T;
-                    value?: T;
-                    id?: T;
-                  };
+                    key?: T
+                    value?: T
+                    id?: T
+                  }
               bodyOptions?:
                 | T
                 | {
-                    key?: T;
-                    value?: T;
-                    id?: T;
-                  };
-            };
-      };
-  updatedAt?: T;
-  createdAt?: T;
+                    key?: T
+                    value?: T
+                    id?: T
+                  }
+            }
+      }
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "connectionRequests_select".
  */
 export interface ConnectionRequestsSelect<T extends boolean = true> {
-  connectionName?: T;
-  requestDescription?: T;
-  status?: T;
+  connectionName?: T
+  requestDescription?: T
+  status?: T
   adminComments?:
     | T
     | {
-        comment?: T;
-        id?: T;
-      };
-  createdBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
+        comment?: T
+        id?: T
+      }
+  createdBy?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bots_select".
  */
 export interface BotsSelect<T extends boolean = true> {
-  botId?: T;
-  name?: T;
-  avatar?: T;
-  owner?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  botId?: T
+  name?: T
+  avatar?: T
+  owner?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  avatar?: T;
-  sub?: T;
-  access_token?: T;
-  access_token_expiry_date?: T;
-  refresh_token?: T;
-  email?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  name?: T
+  avatar?: T
+  sub?: T
+  access_token?: T
+  access_token_expiry_date?: T
+  refresh_token?: T
+  email?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-  document?: T;
-  globalSlug?: T;
-  user?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  document?: T
+  globalSlug?: T
+  user?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
-  user?: T;
-  key?: T;
-  value?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  user?: T
+  key?: T
+  value?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations_select".
  */
 export interface PayloadMigrationsSelect<T extends boolean = true> {
-  name?: T;
-  batch?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  name?: T
+  batch?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
-  [k: string]: unknown;
+  [k: string]: unknown
 }
-
 
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}

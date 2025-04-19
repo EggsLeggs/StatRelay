@@ -22,9 +22,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       redirect: redirectUrl,
     }
 
-    redirect(
-      `/api/users/oauth/discord?state=${encodeURIComponent(qs.stringify(state))}`,
-    )
+    redirect(`/api/users/oauth/discord?state=${encodeURIComponent(qs.stringify(state))}`)
   }, [])
 
   const logout = useCallback<Logout>(async () => {

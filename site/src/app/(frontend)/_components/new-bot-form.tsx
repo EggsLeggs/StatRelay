@@ -10,7 +10,6 @@ import { Card, CardDescription, CardTitle } from './ui/card'
 import Image from 'next/image'
 
 export function NewBotForm() {
-
   // TODO Swap out with add bot endpoint
   // const { state, formAction, isPending } = useResettableActionState<{
   //   error: null | string
@@ -25,7 +24,7 @@ export function NewBotForm() {
   // const { message, error, formFields } = state
 
   const [isPending, setIsPending] = useState(false)
-  const [botDetails, setBotDetails] = useState<{id: string, icon: string, name: string}>()
+  const [botDetails, setBotDetails] = useState<{ id: string; icon: string; name: string }>()
   const [findBotError, setFindBotError] = useState<string | null>(null)
 
   // TODO: Make this a server side action maybe?
@@ -73,73 +72,74 @@ export function NewBotForm() {
   return (
     <div>
       <h3 className="font-semibold mb-2">Provide Your Bot&apos;s Application ID</h3>
-      <p className="mb-4">By providing your Discord bot&apos;s application ID, we are able to identify your bot and detect available integrations.</p>
-        {botDetails ? (
-          <form className='space-y-4' onSubmit={onCreateBot}>
-            <Card className="bg-muted text-muted-foreground p-4 gap-2 mt-4">
-              <CardDescription className='items-center justify-between flex'>
-                <div className='flex gap-4 items-center'>
-                  <Image
-                    src={`https://cdn.discordapp.com/avatars/${botDetails.id}/${botDetails.icon}.png`}
-                    alt="Bot Icon"
-                    width={32}
-                    height={32}
-                    className="rounded-full"
-                  />
-                  <div>
-                    <p className="font-semibold">{botDetails.name}</p>
-                    <p className="text-sm">{botDetails.icon}</p>
-                  </div>
+      <p className="mb-4">
+        By providing your Discord bot&apos;s application ID, we are able to identify your bot and
+        detect available integrations.
+      </p>
+      {botDetails ? (
+        <form className="space-y-4" onSubmit={onCreateBot}>
+          <Card className="bg-muted text-muted-foreground p-4 gap-2 mt-4">
+            <CardDescription className="items-center justify-between flex">
+              <div className="flex gap-4 items-center">
+                <Image
+                  src={`https://cdn.discordapp.com/avatars/${botDetails.id}/${botDetails.icon}.png`}
+                  alt="Bot Icon"
+                  width={32}
+                  height={32}
+                  className="rounded-full"
+                />
+                <div>
+                  <p className="font-semibold">{botDetails.name}</p>
+                  <p className="text-sm">{botDetails.icon}</p>
                 </div>
-                <X className="cursor-pointer" onClick={() => setBotDetails(undefined)} />
-              </CardDescription>
-            </Card>
-            <input type="hidden" name="id" value={botDetails.id} />
-            <Button variant="default" disabled={isPending} type="submit" >
-              <p data-ispending={isPending} className="data-[isPending=true]:opacity-0">
-                Add Bot
-              </p>
-              <LoaderCircle
-                data-ispending={isPending}
-                className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin"
-              />
-            </Button>
-            {/* {error && (
-              <Card className="bg-destructive text-destructive-foreground p-4 gap-2 mt-4">
-                <CardTitle>Error</CardTitle>
-                <CardDescription className="text-destructive-foreground">{error}</CardDescription>
-              </Card>
-            )} */}
-          </form>
-        ) :
-        <form onSubmit={onFindBot} className="space-y-4">
-          <div className="grid w-full gap-1.5">
-            <Label htmlFor="name">Application ID</Label>
-            <Input
-              id="id"
-              name="id"
-              required
-              disabled={isPending}
-            />
-          </div>
-        <div className="flex justify-end mt-4">
-          <Button variant="default" disabled={isPending} className="relative" type="submit">
+              </div>
+              <X className="cursor-pointer" onClick={() => setBotDetails(undefined)} />
+            </CardDescription>
+          </Card>
+          <input type="hidden" name="id" value={botDetails.id} />
+          <Button variant="default" disabled={isPending} type="submit">
             <p data-ispending={isPending} className="data-[isPending=true]:opacity-0">
-              Find Bot
+              Add Bot
             </p>
             <LoaderCircle
               data-ispending={isPending}
               className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin"
             />
           </Button>
-        </div>
-        {findBotError && (
-          <Card className="bg-destructive text-destructive-foreground p-4 gap-2 mt-4">
-            <CardTitle>Error</CardTitle>
-            <CardDescription className="text-destructive-foreground">{findBotError}</CardDescription>
-          </Card>
-        )}
-        </form>}
+          {/* {error && (
+              <Card className="bg-destructive text-destructive-foreground p-4 gap-2 mt-4">
+                <CardTitle>Error</CardTitle>
+                <CardDescription className="text-destructive-foreground">{error}</CardDescription>
+              </Card>
+            )} */}
+        </form>
+      ) : (
+        <form onSubmit={onFindBot} className="space-y-4">
+          <div className="grid w-full gap-1.5">
+            <Label htmlFor="name">Application ID</Label>
+            <Input id="id" name="id" required disabled={isPending} />
+          </div>
+          <div className="flex justify-end mt-4">
+            <Button variant="default" disabled={isPending} className="relative" type="submit">
+              <p data-ispending={isPending} className="data-[isPending=true]:opacity-0">
+                Find Bot
+              </p>
+              <LoaderCircle
+                data-ispending={isPending}
+                className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin"
+              />
+            </Button>
+          </div>
+          {findBotError && (
+            <Card className="bg-destructive text-destructive-foreground p-4 gap-2 mt-4">
+              <CardTitle>Error</CardTitle>
+              <CardDescription className="text-destructive-foreground">
+                {findBotError}
+              </CardDescription>
+            </Card>
+          )}
+        </form>
+      )}
     </div>
   )
 }

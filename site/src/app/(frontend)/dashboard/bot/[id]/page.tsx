@@ -1,9 +1,8 @@
-import { Button } from "@/app/(frontend)/_components/ui/button";
-import { Card, CardContent } from "@/app/(frontend)/_components/ui/card";
+import { Button } from '@/app/(frontend)/_components/ui/button'
+import { Card, CardContent } from '@/app/(frontend)/_components/ui/card'
 
 const BotDashboardPage = async ({ params }: { params: Promise<{ id: string }> }) => {
-  
-  const { id } = await params;
+  const { id } = await params
 
   return (
     <div>
@@ -17,7 +16,7 @@ const BotDashboardPage = async ({ params }: { params: Promise<{ id: string }> })
         <p>Get Configuration Details</p>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default BotDashboardPage;
+export default BotDashboardPage

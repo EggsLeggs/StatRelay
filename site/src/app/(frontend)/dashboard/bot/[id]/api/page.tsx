@@ -1,7 +1,5 @@
-
 const BotAPIDashboardPage = async ({ params }: { params: Promise<{ id: string }> }) => {
-  
-  const { id } = await params;
+  const { id } = await params
 
   return (
     <div>
@@ -11,7 +9,7 @@ const BotAPIDashboardPage = async ({ params }: { params: Promise<{ id: string }>
         <p>This is where it gives you connection details</p>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default BotAPIDashboardPage;
+export default BotAPIDashboardPage

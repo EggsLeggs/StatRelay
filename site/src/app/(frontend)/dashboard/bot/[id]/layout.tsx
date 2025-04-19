@@ -5,7 +5,13 @@ import config from '@payload-config'
 import { Button } from '@/app/(frontend)/_components/ui/button'
 import { BotNav } from '@/app/(frontend)/_components/bot-nav'
 
-export default async function Layout({ children, params }: { children: React.ReactNode, params: Promise<{ id: string}>  }) {
+export default async function Layout({
+  children,
+  params,
+}: {
+  children: React.ReactNode
+  params: Promise<{ id: string }>
+}) {
   const { id } = await params
   const payload = await getPayload({ config })
   const headers = await getHeaders()
@@ -13,9 +19,9 @@ export default async function Layout({ children, params }: { children: React.Rea
   const { user } = await payload.auth({ headers })
 
   const where: Where = {
-    "id": {
-      equals: id
-    }
+    id: {
+      equals: id,
+    },
   }
 
   const bots = await payload.find({
@@ -32,10 +38,8 @@ export default async function Layout({ children, params }: { children: React.Rea
 
   return (
     <div>
-<BotNav bot={bots.docs[0]}/>
-      <div className='p-4'>
-        {children}
-      </div>
+      <BotNav bot={bots.docs[0]} />
+      <div className="p-4">{children}</div>
     </div>
   )
 }
