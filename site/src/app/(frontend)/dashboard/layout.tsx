@@ -1,11 +1,11 @@
-import { SidebarNav } from '@/app/(frontend)/_components/sidebar-nav'
+import { SidebarNav } from '@/components/sidebar-nav'
 import { headers as getHeaders } from 'next/headers.js'
-import { Button } from '@/app/(frontend)/_components/ui/button'
+import { Button } from '@/components/ui/button'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import qs from 'qs'
-import { UserCard } from '../_components/user-card'
+import { UserCard } from '@/components/user-card'
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const payload = await getPayload({ config })

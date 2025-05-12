@@ -1,5 +1,5 @@
-import { Button } from '@/app/(frontend)/_components/ui/button'
-import { Card, CardContent } from '@/app/(frontend)/_components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 
 const BotDashboardPage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params

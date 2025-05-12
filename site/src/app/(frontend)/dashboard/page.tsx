@@ -1,5 +1,5 @@
-import { BotGrid } from '../_components/bot-grid'
-import { NewBotSheet } from '../_components/new-bot-sheet'
+import { BotGrid } from '@/components/bot-grid'
+import { NewBotSheet } from '@/components/new-bot-sheet'
 
 export default function ShipmentDashboard() {
   return (

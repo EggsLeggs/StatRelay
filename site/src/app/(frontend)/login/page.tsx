@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
 
-import { Button } from '../_components/ui/button'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -11,8 +11,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '../_components/ui/card'
-import { useAuth } from '../_providers/Auth'
+} from '@/components/ui/card'
+import { useAuth } from '@/providers/Auth'
 
 function LoginContent() {
   const searchParams = useSearchParams()

@@ -2,8 +2,8 @@ import { headers as getHeaders } from 'next/headers.js'
 import { getPayload } from 'payload'
 import React from 'react'
 
-import config from '@/payload.config'
-import { Button } from './_components/ui/button'
+import config from '@/payload/payload.config'
+import { Button } from '@/components/ui/button'
 import Link from 'next/link'
 
 export default async function HomePage() {

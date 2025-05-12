@@ -1,6 +1,6 @@
 import React from 'react'
 import './globals.css'
-import { AuthProvider } from '@/app/(frontend)/_providers/Auth'
+import { AuthProvider } from '@/providers/Auth'
 
 export const metadata = {
   description: 'A stat dissemination platform Discord bots',

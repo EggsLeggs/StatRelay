@@ -2,8 +2,8 @@ import { headers as getHeaders } from 'next/headers.js'
 import { redirect } from 'next/navigation'
 import { getPayload, Where } from 'payload'
 import config from '@payload-config'
-import { Button } from '@/app/(frontend)/_components/ui/button'
-import { BotNav } from '@/app/(frontend)/_components/bot-nav'
+import { Button } from '@/components/ui/button'
+import { BotNav } from '@/components/bot-nav'
 
 export default async function Layout({
   children,
