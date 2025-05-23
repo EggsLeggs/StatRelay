@@ -1,18 +1,23 @@
 import { BotGrid } from '@/components/bot-grid'
 import { NewBotSheet } from '@/components/new-bot-sheet'
+import { PageLayout } from '@/components/page-layout'
 
 export default function ShipmentDashboard() {
   return (
-    <div className="flex flex-col">
-      <header className="flex h-14 lg:h-[60px] items-center gap-4 border-b bg-gray-100/40 px-6">
-        <div className="flex flex-1 items-center gap-4">
-          <h1 className="text-xl font-semibold">Configure</h1>
-        </div>
-        <NewBotSheet />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
-        <BotGrid />
-      </main>
+    <PageLayout header={<PageHeader />}>
+      <BotGrid />
+    </PageLayout>
+  )
+}
+
+const PageHeader = () => {
+  return (
+    <div className="flex items-end gap-4 w-full">
+      <div className="flex flex-col flex-1 gap-2">
+        <h1 className="text-4xl font-medium">Configure</h1>
+        <p className="text-lg">4 active relays | 2 inactive relays | See all relay statuses</p>
+      </div>
+      <NewBotSheet />
     </div>
   )
 }

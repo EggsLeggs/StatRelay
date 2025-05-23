@@ -1,16 +1,20 @@
 import { LogTable } from '@/components/log-table'
+import { PageLayout } from '@/components/page-layout'
 
 export default function ShipmentDashboard() {
   return (
-    <div className="flex flex-col">
-      <header className="flex h-14 lg:h-[60px] items-center gap-4 border-b bg-gray-100/40 px-6">
-        <div className="flex flex-1 items-center gap-4">
-          <h1 className="text-xl font-semibold">Logs</h1>
-        </div>
-      </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
-        <LogTable />
-      </main>
+    <PageLayout header={<PageHeader />}>
+      <LogTable />
+    </PageLayout>
+  )
+}
+
+const PageHeader = () => {
+  return (
+    <div className="flex items-center gap-4 w-full">
+      <div className="flex flex-1 items-center gap-4">
+        <h1 className="text-4xl font-medium">Logs</h1>
+      </div>
     </div>
   )
 }

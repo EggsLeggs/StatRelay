@@ -13,7 +13,7 @@ const nextConfig = {
   images: {
     remotePatterns: [
       {
-        hostname: 'localhost'
+        hostname: 'localhost',
       },
       {
         protocol: 'https',
@@ -21,8 +21,11 @@ const nextConfig = {
         port: '',
         pathname: '/avatars/**',
         search: '',
-      }
+      },
     ],
+  },
+  experimental: {
+    optimizePackageImports: ['@phosphor-icons/react'],
   },
 }
 

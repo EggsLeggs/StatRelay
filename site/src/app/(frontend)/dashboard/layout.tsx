@@ -6,6 +6,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import qs from 'qs'
 import { UserCard } from '@/components/user-card'
+import { TopNav } from '@/components/top-nav'
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const payload = await getPayload({ config })
@@ -27,8 +28,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
   }
 
   return (
-    <div className="grid min-h-screen w-full lg:grid-cols-[280px_1fr]">
-      <div className="hidden border-r bg-gray-100/40 lg:block relative">
+    <div className="min-h-screen w-full flex flex-col">
+      <TopNav />
+      {/* <div className="hidden border-r bg-gray-100/40 lg:block relative">
         <SidebarNav items={[]} />
         <div className="absolute bottom-4 left-4 right-4">
           <UserCard />
@@ -39,7 +41,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             </Button>
           </div>
         </div>
-      </div>
+      </div> */}
       {children}
     </div>
   )

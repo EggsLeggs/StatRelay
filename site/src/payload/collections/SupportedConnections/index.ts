@@ -83,7 +83,7 @@ export const SupportedConnections: CollectionConfig = {
                   admin: {
                     components: {
                       RowLabel: {
-                        path: 'src/app/(payload)/_components/array-field-title',
+                        path: 'src/payload/components/array-field-title',
                         clientProps: {
                           labelPrefix: 'Header',
                           labelValueField: 'key',
@@ -115,7 +115,7 @@ export const SupportedConnections: CollectionConfig = {
                   admin: {
                     components: {
                       RowLabel: {
-                        path: 'src/app/(payload)/_components/array-field-title',
+                        path: 'src/payload/components/array-field-title',
                         clientProps: {
                           labelPrefix: 'Header',
                           labelValueField: 'value',

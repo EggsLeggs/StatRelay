@@ -24,16 +24,14 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     components: {
-      afterLogin: [
-        'src/app/(payload)/_components/discord-oauth-login-button#DiscordOAuthLoginButton',
-      ],
+      afterLogin: ['src/payload/components/discord-oauth-login-button#DiscordOAuthLoginButton'],
     },
   },
   collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   typescript: {
-    outputFile: path.resolve(dirname, 'payload/payload-types.ts'),
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
     url: env.MONGODB_URI,
