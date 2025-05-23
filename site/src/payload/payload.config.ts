@@ -1,0 +1,44 @@
+// storage-adapter-import-placeholder
+import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+
+import { Users } from '@/payload/collections/Users'
+import { Media } from '@/payload/collections/Media'
+import { SupportedConnections } from '@/payload/collections/SupportedConnections'
+import { ConnectionRequests } from '@/payload/collections/ConnectionRequests'
+import { discordOAuth } from '@/payload/plugins/oauth/discord'
+import { env } from '@/env'
+import { Bots } from '@/payload/collections/Bots'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    components: {
+      afterLogin: ['src/payload/components/discord-oauth-login-button#DiscordOAuthLoginButton'],
+    },
+  },
+  collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots],
+  editor: lexicalEditor(),
+  secret: env.PAYLOAD_SECRET,
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  db: mongooseAdapter({
+    url: env.MONGODB_URI,
+  }),
+  sharp,
+  plugins: [
+    // storage-adapter-placeholder
+    discordOAuth,
+  ],
+})
