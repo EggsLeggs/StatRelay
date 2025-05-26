@@ -222,9 +222,9 @@ export interface User {
  */
 export interface Bot {
   id: string;
-  botId?: string | null;
-  name?: string | null;
-  avatar?: string | null;
+  botId: string;
+  name: string;
+  avatar: string;
   owner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;

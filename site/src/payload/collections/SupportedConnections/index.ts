@@ -2,18 +2,20 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/payload/access/authenticated'
 import { isValidHttpUrl } from '@/lib/isValidUrl'
+import { admin } from '@/payload/access/admin'
 
 export const SupportedConnections: CollectionConfig = {
   slug: 'supportedConnections',
   access: {
-    create: authenticated, // TODO: Don't let users create connections
-    delete: authenticated, // TODO: Don't let users delete connections
+    create: admin,
+    delete: admin,
     read: authenticated,
-    update: authenticated, // TODO: Don't let users update connections
+    update: admin,
   },
   admin: {
     defaultColumns: ['displayName'],
     useAsTitle: 'displayName',
+    group: 'Admin Collections',
   },
   fields: [
     {

@@ -1,31 +1,39 @@
 import type { CollectionConfig } from 'payload'
 
-import isOwner from './access/collection/isOwner'
+import ownerOrAdmin from './access/collection/owner'
 import { getNewBotInfo, postNewBotInfo } from './endpoints/details'
+import { admin } from '@/payload/access/admin'
+import { uniquePerUser } from './validations/uniquePerUser'
+import { setOwner } from './hooks/collection/beforeChange/setOwner'
 
 export const Bots: CollectionConfig = {
   slug: 'bots',
   access: {
-    create: () => false, // TODO: Admin only
-    delete: isOwner,
-    read: isOwner, // TODO: Admin only
-    update: () => false, // TODO: Admin only and occasionally poll for new data
+    create: admin,
+    delete: ownerOrAdmin,
+    read: ownerOrAdmin,
+    update: admin,
   },
   admin: {
     useAsTitle: 'name',
+    group: 'User Collections',
   },
   fields: [
     {
       name: 'botId',
       type: 'text',
+      validate: uniquePerUser,
+      required: true,
     },
     {
       name: 'name',
       type: 'text',
+      required: true,
     },
     {
       name: 'avatar',
       type: 'text',
+      required: true,
     },
     {
       name: 'owner',
@@ -35,14 +43,7 @@ export const Bots: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeChange: [
-      async ({ req: { user }, operation, data }) => {
-        if (operation === 'create' && user) {
-          data.owner = user.id
-        }
-        return data
-      },
-    ],
+    beforeChange: [setOwner],
   },
   endpoints: [getNewBotInfo, postNewBotInfo],
   timestamps: true,
