@@ -1,19 +1,20 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/payload/access/authenticated'
+import { admin } from '@/payload/access/admin'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   access: {
-    admin: authenticated,
-    create: authenticated,
-    delete: authenticated,
-    read: authenticated,
-    update: authenticated,
+    admin: admin,
+    create: admin,
+    delete: admin,
+    read: admin,
+    update: admin,
   },
   admin: {
     defaultColumns: ['name', 'email'],
     useAsTitle: 'name',
+    group: 'User Collections',
   },
   auth: {
     disableLocalStrategy: true,

@@ -1,19 +1,21 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/payload/access/authenticated'
-import isAuthor from './access/collection/isAuthor'
+import authorOrAdmin from './access/collection/author'
+import { admin } from '@/payload/access/admin'
 
 export const ConnectionRequests: CollectionConfig = {
   slug: 'connectionRequests',
   access: {
     create: authenticated,
     delete: () => false,
-    read: isAuthor,
-    update: () => false, // TODO: Admin only
+    read: authorOrAdmin,
+    update: admin,
   },
   admin: {
     defaultColumns: ['connectionName', 'status'],
     useAsTitle: 'connectionName',
+    group: 'Admin Collections',
   },
   fields: [
     {
