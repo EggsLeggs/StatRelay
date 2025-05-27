@@ -12,7 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { useAuth } from '@/providers/Auth'
+import { useAuth } from '@/components/providers/Auth'
 
 function LoginContent() {
   const searchParams = useSearchParams()

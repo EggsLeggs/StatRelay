@@ -3,15 +3,13 @@
 import { headers as getHeaders } from 'next/headers.js'
 
 import { stripe } from '@/lib/stripe'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getPayloadUser } from '@/lib/payload'
 
 export async function fetchClientSecret() {
   const headers = await getHeaders()
-  const payload = await getPayload({ config })
 
   const origin = headers.get('origin')
-  const { user } = await payload.auth({ headers })
+  const user = await getPayloadUser(headers)
 
   if (!user) {
     throw new Error('User not authenticated')

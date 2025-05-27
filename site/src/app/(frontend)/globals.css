@@ -12,7 +12,7 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.95 0.0086 114.23); /* this has been updated */
+  --secondary: oklch(0.9686 0.0131 82.4); /* this has been updated */
   --secondary-foreground: oklch(0 0 0); /* this has been updated */
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.63 0.006 117.99); /* this has been updated */

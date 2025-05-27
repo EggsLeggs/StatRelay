@@ -8,7 +8,6 @@ import type { AuthContext, Login, Logout } from './types'
 
 import { rest } from './rest'
 import { redirect } from 'next/navigation'
-import { env } from '@/env'
 import qs from 'qs'
 
 const Context = createContext({} as AuthContext)
