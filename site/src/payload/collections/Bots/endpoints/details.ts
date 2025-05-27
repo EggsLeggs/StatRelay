@@ -41,7 +41,8 @@ export const postNewBotInfo: Endpoint = {
   path: '/details/:id',
   method: 'post',
   handler: async (req) => {
-    // TODO: Make sure you can't do this without being logged in
+    if (!req.user) return new Response('Unauthorized', { status: 401 })
+
     const { id } = req.routeParams as { id: string }
     if (!id) {
       return new Response('No bot id provided', { status: 400 })

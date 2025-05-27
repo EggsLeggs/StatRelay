@@ -1,9 +1,6 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
-
-const wait = (ms = 3000) => new Promise((resolve) => setTimeout(resolve, ms))
+import { getPayloadUser, payloadClient } from '@/lib/payload'
 
 export const requestIntegration = async (
   _state: { error: null | string; message: null | string },
@@ -13,6 +10,15 @@ export const requestIntegration = async (
   message: null | string
   formFields: { name: FormDataEntryValue | null; description: FormDataEntryValue | null } | null
 }> => {
+  const user = await getPayloadUser()
+  if (!user) {
+    return {
+      error: 'You must be logged in to request an integration',
+      message: null,
+      formFields: null,
+    }
+  }
+
   const name = formData.get('name')
   const description = formData.get('description')
 
@@ -26,14 +32,14 @@ export const requestIntegration = async (
     }
   }
 
-  ;(await getPayload({ config })).create({
+  payloadClient.create({
     collection: 'connectionRequests',
     data: {
       connectionName: name as string,
       requestDescription: description as string,
-      status: 'pending', // TODO this shouldnt need to be set here
     },
-    overrideAccess: true, // TODO remove this line when access control is implemented
+    overrideAccess: false,
+    user: user,
   })
 
   return {
