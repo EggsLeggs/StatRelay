@@ -28,6 +28,81 @@ export const Users: CollectionConfig = {
       name: 'avatar',
       type: 'text',
     },
+    {
+      name: 'membershipTier',
+      type: 'select',
+      defaultValue: 'free',
+      options: [
+        {
+          label: 'Free',
+          value: 'free',
+        },
+        {
+          label: 'Member',
+          value: 'member',
+        },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'The membership tier of the user.',
+      },
+    },
+    {
+      name: 'paymentStatus',
+      type: 'select',
+      defaultValue: 'inactive',
+      options: [
+        {
+          label: 'Inactive',
+          value: 'inactive',
+        },
+        {
+          label: 'Active',
+          value: 'active',
+        },
+        {
+          label: 'Trial',
+          value: 'trial',
+        },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'The payment status of the user.',
+      },
+    },
+    {
+      name: 'stripeSubscriptionId',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        description: 'The Stripe Subscription ID associated with the user.',
+        readOnly: true,
+      },
+    },
+    {
+      name: 'subscriptionStartDate',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        description: "The date when the user's subscription started.",
+        date: {
+          pickerAppearance: 'dayAndTime',
+        },
+        readOnly: true,
+      },
+    },
+    {
+      name: 'subscriptionEndDate',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        description: "The date when the user's subscription ends.",
+        date: {
+          pickerAppearance: 'dayAndTime',
+        },
+        readOnly: true,
+      },
+    },
   ],
   timestamps: true,
 }

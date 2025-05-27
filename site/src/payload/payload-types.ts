@@ -208,11 +208,33 @@ export interface User {
   id: string;
   name?: string | null;
   avatar?: string | null;
+  /**
+   * The membership tier of the user.
+   */
+  membershipTier?: ('free' | 'member') | null;
+  /**
+   * The payment status of the user.
+   */
+  paymentStatus?: ('inactive' | 'active' | 'trial') | null;
+  /**
+   * The Stripe Subscription ID associated with the user.
+   */
+  stripeSubscriptionId?: string | null;
+  /**
+   * The date when the user's subscription started.
+   */
+  subscriptionStartDate?: string | null;
+  /**
+   * The date when the user's subscription ends.
+   */
+  subscriptionEndDate?: string | null;
   sub?: string | null;
   access_token?: string | null;
   access_token_expiry_date?: string | null;
   refresh_token?: string | null;
   email: string;
+  stripeID?: string | null;
+  skipSync?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -393,11 +415,18 @@ export interface BotsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   avatar?: T;
+  membershipTier?: T;
+  paymentStatus?: T;
+  stripeSubscriptionId?: T;
+  subscriptionStartDate?: T;
+  subscriptionEndDate?: T;
   sub?: T;
   access_token?: T;
   access_token_expiry_date?: T;
   refresh_token?: T;
   email?: T;
+  stripeID?: T;
+  skipSync?: T;
   updatedAt?: T;
   createdAt?: T;
 }

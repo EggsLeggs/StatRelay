@@ -13,6 +13,7 @@ import { ConnectionRequests } from '@/payload/collections/ConnectionRequests'
 import { discordOAuth } from '@/payload/plugins/oauth/discord'
 import { env } from '@/env'
 import { Bots } from '@/payload/collections/Bots'
+import { stripe } from './plugins/stripe'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -40,5 +41,6 @@ export default buildConfig({
   plugins: [
     // storage-adapter-placeholder
     discordOAuth,
+    stripe,
   ],
 })

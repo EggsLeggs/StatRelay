@@ -1,3 +1,12 @@
+stripe
+
+stripe login
+stripe listen --forward-to http://localhost:3000/api/stripe/webhooks
+stripe trigger payment_intent.succeeded
+
+
+
+
 <h1 align="center">StatRelay</h1>
 <p align="center">A stat dissemination platform for Discord bots.</p>
 
