@@ -18,7 +18,9 @@ const scopes = [
 export const discordOAuth = OAuth2Plugin({
   enabled: true,
   strategyName: 'discord',
-  useEmailAsIdentity: true, // TODO: This should use sub but seems to break ATM
+  useEmailAsIdentity: false,
+  overrideIncludeEmail: true,
+  excludeEmailFromJwtToken: false,
   serverURL: env.SITE_URL,
   clientId: env.DISCORD_CLIENT_ID,
   clientSecret: env.DISCORD_CLIENT_SECRET,
@@ -27,8 +29,9 @@ export const discordOAuth = OAuth2Plugin({
   authCollection: 'users',
   tokenEndpoint: 'https://discord.com/api/oauth2/token',
   scopes: scopes,
+  subFieldName: 'sub',
   providerAuthorizationUrl: 'https://discord.com/oauth2/authorize',
-  getUserInfo: async (accessToken: string, req: PayloadRequest) => {
+  getUserInfo: async (accessToken: string, _req: PayloadRequest) => {
     const response = await fetch('https://discord.com/api/users/@me', {
       headers: { Authorization: `Bearer ${accessToken}` },
     })
