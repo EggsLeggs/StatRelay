@@ -1,6 +1,7 @@
 import React from 'react'
 import './globals.css'
-import { AuthProvider } from '@/providers/Auth'
+import { AuthProvider } from '@/components/providers/Auth'
+import { ThemeProvider } from 'next-themes'
 
 export const metadata = {
   description: 'A stat dissemination platform Discord bots',
@@ -11,11 +12,14 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head />
       <body>
-        <AuthProvider>
-          <main>{children}</main>
-        </AuthProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <AuthProvider>
+            <main>{children}</main>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

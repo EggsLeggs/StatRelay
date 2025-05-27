@@ -34,7 +34,6 @@ export async function BotGrid() {
           <Link href={`/dashboard/bot/${bot.id}`} key={bot.id}>
             <Card className="p-4 gap-2 mt-4 hover:bg-muted/50 cursor-pointer">
               <div className="flex items-center gap-2">
-                {/* TODO make default avatar component */}
                 <Image
                   src={bot.avatar || '/default-avatar.png'}
                   alt="Bot Icon"

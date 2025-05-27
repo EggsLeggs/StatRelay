@@ -1,23 +1,18 @@
 import { BotGrid } from '@/components/bot-grid'
-import { NewBotSheet } from '@/components/new-bot-sheet'
+import { DashboardHeader } from '@/components/dashboard-header'
 import { PageLayout } from '@/components/page-layout'
+import { payloadClient } from '@/lib/payload'
 
-export default function ShipmentDashboard() {
+export default async function BotDashboard() {
+  const { docs: bots } = await payloadClient.find({
+    collection: 'bots',
+    limit: 1000,
+    pagination: false,
+  })
+
   return (
-    <PageLayout header={<PageHeader />}>
+    <PageLayout header={<DashboardHeader bots={bots} />}>
       <BotGrid />
     </PageLayout>
-  )
-}
-
-const PageHeader = () => {
-  return (
-    <div className="flex items-end gap-4 w-full">
-      <div className="flex flex-col flex-1 gap-2">
-        <h1 className="text-4xl font-medium">Configure</h1>
-        <p className="text-lg">4 active relays | 2 inactive relays | See all relay statuses</p>
-      </div>
-      <NewBotSheet />
-    </div>
   )
 }

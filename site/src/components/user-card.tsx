@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useAuth } from '@/providers/Auth'
+import { useAuth } from '@/components/providers/Auth'
 import { LogOut } from 'lucide-react'
 
 export const UserCard = () => {

@@ -28,7 +28,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col">
+    <div className="min-h-screen w-full flex flex-col bg-secondary text-secondary-foreground">
       <TopNav />
       {/* <div className="hidden border-r bg-gray-100/40 lg:block relative">
         <SidebarNav items={[]} />
