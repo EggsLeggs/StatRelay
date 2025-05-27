@@ -260,6 +260,13 @@ export interface Bot {
   name: string;
   avatar: string;
   owner?: (string | null) | User;
+  connections?:
+    | {
+        supportedConnection: string | SupportedConnection;
+        connectionAuthToken?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -513,6 +520,13 @@ export interface BotsSelect<T extends boolean = true> {
   name?: T;
   avatar?: T;
   owner?: T;
+  connections?:
+    | T
+    | {
+        supportedConnection?: T;
+        connectionAuthToken?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

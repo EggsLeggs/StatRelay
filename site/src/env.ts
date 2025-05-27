@@ -6,6 +6,9 @@ export const env = createEnv({
     GOOGLE_CLOUD_PROJECT_ID: z.string(),
     GOOGLE_CLOUD_STORAGE_BUCKET: z.string().optional(),
     GOOGLE_CLOUD_CREDENTIALS: z.string().optional(),
+    GOOGLE_CLOUD_TASKS_QUEUE: z.string(),
+    GOOGLE_CLOUD_TASKS_LOCATION: z.string(),
+    GOOGLE_CLOUD_FUNCTION_URL: z.string().url(),
     MONGODB_URI: z.string().url(),
     PAYLOAD_SECRET: z.string(),
     PAYLOAD_ADMIN_DISCORD_ID: z.string(),
@@ -31,5 +34,8 @@ export const env = createEnv({
     GOOGLE_CLOUD_PROJECT_ID: process.env.GOOGLE_CLOUD_PROJECT_ID,
     GOOGLE_CLOUD_STORAGE_BUCKET: process.env.GOOGLE_CLOUD_STORAGE_BUCKET,
     GOOGLE_CLOUD_CREDENTIALS: process.env.GOOGLE_CLOUD_CREDENTIALS,
+    GOOGLE_CLOUD_TASKS_QUEUE: process.env.GOOGLE_CLOUD_TASKS_QUEUE,
+    GOOGLE_CLOUD_TASKS_LOCATION: process.env.GOOGLE_CLOUD_TASKS_LOCATION,
+    GOOGLE_CLOUD_FUNCTION_URL: process.env.GOOGLE_CLOUD_FUNCTION_URL,
   },
 })

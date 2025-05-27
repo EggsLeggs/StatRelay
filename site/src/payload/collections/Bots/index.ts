@@ -41,6 +41,24 @@ export const Bots: CollectionConfig = {
       relationTo: 'users',
       hasMany: false,
     },
+    {
+      name: 'connections',
+      type: 'array',
+      fields: [
+        {
+          name: 'supportedConnection',
+          type: 'relationship',
+          relationTo: 'supportedConnections',
+          hasMany: false,
+          required: true,
+          // TODO - Add validation to ensure the connection is unique per user
+        },
+        {
+          name: 'connectionAuthToken',
+          type: 'text',
+        },
+      ],
+    },
   ],
   hooks: {
     beforeChange: [setOwner],
