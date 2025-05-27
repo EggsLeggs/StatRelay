@@ -29,8 +29,6 @@ export default async function Layout({
     return redirect('/dashboard')
   }
 
-  // TODO: make this a context provider for the bot
-
   return (
     <div>
       <BotNav bot={bot} />

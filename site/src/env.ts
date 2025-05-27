@@ -3,6 +3,9 @@ import { z } from 'zod'
 
 export const env = createEnv({
   server: {
+    GOOGLE_CLOUD_PROJECT_ID: z.string(),
+    GOOGLE_CLOUD_STORAGE_BUCKET: z.string().optional(),
+    GOOGLE_CLOUD_CREDENTIALS: z.string().optional(),
     MONGODB_URI: z.string().url(),
     PAYLOAD_SECRET: z.string(),
     PAYLOAD_ADMIN_DISCORD_ID: z.string(),
@@ -24,6 +27,9 @@ export const env = createEnv({
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
     SITE_URL: process.env.SITE_URL ?? `https://${process.env.VERCEL_URL}`,
-    STRIPE_WEBHOOKS_ENDPOINT_SECRET: process.env.STRIPE_WEBHOOKS_ENDPOINT_SECRET ?? undefined,
+    STRIPE_WEBHOOKS_ENDPOINT_SECRET: process.env.STRIPE_WEBHOOKS_ENDPOINT_SECRET,
+    GOOGLE_CLOUD_PROJECT_ID: process.env.GOOGLE_CLOUD_PROJECT_ID,
+    GOOGLE_CLOUD_STORAGE_BUCKET: process.env.GOOGLE_CLOUD_STORAGE_BUCKET,
+    GOOGLE_CLOUD_CREDENTIALS: process.env.GOOGLE_CLOUD_CREDENTIALS,
   },
 })

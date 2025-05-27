@@ -1,11 +1,8 @@
-import { SidebarNav } from '@/components/sidebar-nav'
 import { headers as getHeaders } from 'next/headers.js'
-import { Button } from '@/components/ui/button'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import qs from 'qs'
-import { UserCard } from '@/components/user-card'
 import { TopNav } from '@/components/top-nav'
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
@@ -15,6 +12,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const { user } = await payload.auth({ headers })
 
   if (!user) {
+    console.warn('👤 ⤳ ⚠️ No user found so redirecting to login')
     const query = qs.stringify(
       {
         title: 'Welcome back',
@@ -23,7 +21,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
       },
       { addQueryPrefix: true },
     )
-
     redirect(`/login${query}`)
   }
 
