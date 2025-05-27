@@ -35,7 +35,7 @@ const fetchWithCredentials = async (
     })
 
     if (!refreshResponse.ok) {
-      // TODO: log the user out
+      await fetch('/api/users/logout', { method: 'POST', credentials: 'include' })
       throw new Error('Failed to refresh access token')
     }
 

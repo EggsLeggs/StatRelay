@@ -38,7 +38,9 @@ export const ConnectionRequests: CollectionConfig = {
         { label: 'Rejected', value: 'rejected' },
       ],
       defaultValue: 'pending',
-      required: true,
+      access: {
+        create: () => false,
+      },
     },
     {
       name: 'adminComments',

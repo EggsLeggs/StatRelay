@@ -186,7 +186,7 @@ export interface ConnectionRequest {
   id: string;
   connectionName: string;
   requestDescription: string;
-  status: 'pending' | 'accepted' | 'implemented' | 'rejected';
+  status?: ('pending' | 'accepted' | 'implemented' | 'rejected') | null;
   adminComments?:
     | {
         comment?: string | null;
