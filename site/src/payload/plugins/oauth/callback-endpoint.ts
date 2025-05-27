@@ -59,7 +59,9 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
       const redirectUri = `${pluginOptions.serverURL}/api/${authCollection}${callbackPath}`
       const useEmailAsIdentity = pluginOptions.useEmailAsIdentity ?? false
       const excludeEmailFromJwtToken =
-        !useEmailAsIdentity || pluginOptions.excludeEmailFromJwtToken || false
+        (!useEmailAsIdentity && !pluginOptions.overrideIncludeEmail) ||
+        pluginOptions.excludeEmailFromJwtToken ||
+        false
 
       // /////////////////////////////////////
       // beforeOperation - Collection
@@ -190,11 +192,14 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
       // /////////////////////////////////////
       // login - OAuth2
       // /////////////////////////////////////
-      const fieldsToSign = getFieldsToSign({
-        collectionConfig,
-        email: excludeEmailFromJwtToken ? '' : user.email || '',
-        user: user as PayloadRequest['user'],
-      })
+      const fieldsToSign = {
+        ...getFieldsToSign({
+          collectionConfig,
+          email: excludeEmailFromJwtToken ? '' : user.email || '',
+          user: user as PayloadRequest['user'],
+        }),
+        sub: user[subFieldName],
+      }
 
       const jwtToken = await new SignJWT(fieldsToSign)
         .setProtectedHeader({ alg: 'HS256' })
