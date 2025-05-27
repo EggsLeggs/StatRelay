@@ -1,6 +1,8 @@
 import Checkout from '@/components/embedded-checkout-form'
 import { PageLayout } from '@/components/page-layout'
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
+import { DialogTitle } from '@radix-ui/react-dialog'
+import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 
 export default function BillingDashboard() {
   return (
@@ -10,6 +12,9 @@ export default function BillingDashboard() {
           Open Test Billing Window
         </DialogTrigger>
         <DialogContent>
+          <VisuallyHidden>
+            <DialogTitle>Billing</DialogTitle>
+          </VisuallyHidden>
           <Checkout />
         </DialogContent>
       </Dialog>

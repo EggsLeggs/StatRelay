@@ -12,7 +12,7 @@ export function NewBotSheet() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button size="lg">
+        <Button>
           <Plus className="mr-1 min-h-[22px] min-w-[22px]" weight="regular" />{' '}
           <span>Add New Bot</span>
         </Button>

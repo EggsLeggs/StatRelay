@@ -3,7 +3,7 @@
 import { headers as getHeaders } from 'next/headers.js'
 
 import { stripe } from '@/lib/stripe'
-import { getPayloadUser } from '@/lib/payload'
+import { getPayloadUser, payloadClient } from '@/lib/payload'
 
 export async function fetchClientSecret() {
   const headers = await getHeaders()
@@ -19,13 +19,18 @@ export async function fetchClientSecret() {
     throw new Error('User does not have a Stripe ID')
   }
 
+  // get price ID
+  const stripeConfig = await payloadClient.findGlobal({
+    slug: 'stripe',
+    overrideAccess: true,
+  })
+
   // Create Checkout Sessions from body params.
   const session = await stripe.checkout.sessions.create({
     ui_mode: 'embedded',
     line_items: [
       {
-        price: 'price_1RT5MkI37DJmitmP6e82PkBS', // TODO make this a global thing in payload
-        // TODO Also make cancellation options link a global thing: https://billing.stripe.com/p/login/test_14A5kD5fff5gexl8uf77O00
+        price: stripeConfig.stripeMembershipPriceId,
         quantity: 1,
       },
     ],

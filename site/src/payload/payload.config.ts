@@ -14,6 +14,9 @@ import { discordOAuth } from '@/payload/plugins/oauth/discord'
 import { env } from '@/env'
 import { Bots } from '@/payload/collections/Bots'
 import { stripe } from './plugins/stripe'
+import { StripeConfig } from './globals/stripe'
+import { postStats } from './tasks/postStats'
+import { gcsStorage } from '@payloadcms/storage-gcs'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -29,6 +32,11 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots],
+  globals: [StripeConfig],
+  jobs: {
+    tasks: [postStats],
+    processingOrder: 'createdAt',
+  },
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   typescript: {
@@ -39,8 +47,23 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
-    // storage-adapter-placeholder
     discordOAuth,
     stripe,
+    ...(env.GOOGLE_CLOUD_STORAGE_BUCKET
+      ? [
+          gcsStorage({
+            collections: {
+              media: true,
+            },
+            bucket: env.GOOGLE_CLOUD_STORAGE_BUCKET,
+            options: {
+              projectId: env.GOOGLE_CLOUD_PROJECT_ID,
+              credentials: env.GOOGLE_CLOUD_CREDENTIALS
+                ? JSON.parse(env.GOOGLE_CLOUD_CREDENTIALS)
+                : undefined,
+            },
+          }),
+        ]
+      : []),
   ],
 })
