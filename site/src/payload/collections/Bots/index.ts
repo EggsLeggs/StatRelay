@@ -5,6 +5,7 @@ import { getNewBotInfo, postNewBotInfo } from './endpoints/details'
 import { admin } from '@/payload/access/admin'
 import { uniquePerUser } from './validations/uniquePerUser'
 import { setOwner } from './hooks/collection/beforeChange/setOwner'
+import { postStats } from './endpoints/stats'
 
 export const Bots: CollectionConfig = {
   slug: 'bots',
@@ -63,6 +64,6 @@ export const Bots: CollectionConfig = {
   hooks: {
     beforeChange: [setOwner],
   },
-  endpoints: [getNewBotInfo, postNewBotInfo],
+  endpoints: [getNewBotInfo, postNewBotInfo, postStats],
   timestamps: true,
 }

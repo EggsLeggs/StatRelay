@@ -1,4 +1,4 @@
-import { BadgeInfo, Bot, CalendarIcon, CaseUpper, Fingerprint, Package, Type } from 'lucide-react'
+import { BadgeInfo, Bot, CalendarIcon, CaseUpper, Package, Type } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
