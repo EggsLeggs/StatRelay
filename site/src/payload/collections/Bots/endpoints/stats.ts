@@ -1,21 +1,45 @@
+import { env } from '@/env'
+import { cloudTasksClient } from '@/payload/lib/cloudTasksClient'
 import { Endpoint } from 'payload'
+import { z } from 'zod'
 
 export const postStats: Endpoint = {
   path: '/:id/stats/',
   method: 'post',
   handler: async (req) => {
+    // Extract the bot ID from the route parameters
     const { id } = req.routeParams as { id: string }
     if (!id) {
+      console.error('📈 ⤳ ❌ Stats endpoint ~ No bot id provided')
       return new Response('No bot id provided', { status: 400 })
     }
 
+    // Ensure the user is authenticated
     const { user } = req
     if (!user) {
+      console.error('📈 ⤳ ❌ Stats endpoint ~ Unauthorized request')
       return new Response('Unauthorized', { status: 401 })
     }
 
-    // Find the bot by its discord ID
-    const bots = await req.payload.find({
+    // Validate required fields in the request body
+    if (!req.body || !req.json) {
+      console.error('📈 ⤳ ❌ Stats endpoint ~ Invalid body provided')
+      return new Response('Invalid request body', { status: 400 })
+    }
+    const schema = z.object({
+      shardCount: z.number().optional(),
+      guildCount: z.number(),
+      userCount: z.number().optional(),
+    })
+    const result = schema.safeParse(await req.json())
+    if (!result.success) {
+      console.error('📈 ⤳ ❌ Stats endpoint ~ Invalid data format:', result.error)
+      return new Response('Invalid data format', { status: 400 })
+    }
+    const { shardCount, guildCount, userCount } = result.data
+
+    // Fetch the configuration of the bot
+    const botResult = await req.payload.find({
       collection: 'bots',
       where: {
         discordId: {
@@ -23,17 +47,140 @@ export const postStats: Endpoint = {
         },
       },
       limit: 1,
+      depth: 2,
       user,
       overrideAccess: false,
     })
-    if (!bots || !bots.docs.length) {
+    if (!botResult || !botResult.docs.length) {
+      console.error('📈 ⤳ ❌ Stats endpoint ~ Bot not found:', id)
       return new Response('Bot not found', { status: 404 })
     }
-    const bot = bots.docs[0]
+    const bot = botResult.docs[0]
 
-    // TODO: Create a task for each stat type
+    // Create cloud task for each connection
+    const results = await Promise.all(
+      (bot.connections || []).map(async (connection) => {
+        // check if it has a connectionAuthToken
+        if (!connection.connectionAuthToken) {
+          console.error(
+            '📈 ⤳ ❌ Stats endpoint ~ No connection auth token found for connection:',
+            connection.id,
+          )
+          return {
+            status: 400,
+            message: `No connection auth token found for connection: ${connection.id}`,
+          }
+        }
+        // - Get the headers needed (including auth token)
+        if (typeof connection.supportedConnection === 'string') {
+          console.error(
+            '📈 ⤳ ❌ Stats endpoint ~ Unsupported connection type for connection:',
+            connection.id,
+          )
+          return {
+            status: 400,
+            message: `Unsupported connection type for connection: ${connection.id}`,
+          }
+        }
 
-    // Confirm the bot has submit the stats request
-    return new Response('Stats queued successfully', { status: 200 })
+        try {
+          console.log('📈 ⤳ 🕐 Stats endpoint ~ Creating task for connection:', connection.id)
+          // Generate information needed by cloud function
+          const headers: Record<string, string> = {}
+          connection.supportedConnection.apiConfiguration.postStats.headers.forEach((header) => {
+            headers[header.key] = header.value.replace(':token', connection.connectionAuthToken!)
+          })
+
+          // - Get the body which will end up being sent by the cloud function
+          const body: Record<string, number> = {}
+
+          connection.supportedConnection.apiConfiguration.postStats.bodyOptions.forEach(
+            (option) => {
+              let value: number | undefined
+              switch (option.value) {
+                case ':serverCount':
+                  value = guildCount
+                  break
+                case ':shardCount':
+                  value = shardCount || undefined
+                  break
+                case ':userCount':
+                  value = userCount || undefined
+                  break
+                default:
+                  throw new Error(`Unsupported body option value: ${option.value}`)
+              }
+              if (value !== undefined) {
+                body[option.key] = value
+              }
+            },
+          )
+
+          // - Get the URL the cloud function will call
+          const endpoint =
+            connection.supportedConnection.apiConfiguration.postStats.endpoint.replace(':botId', id)
+          const url = `${connection.supportedConnection.apiConfiguration.apiBaseUrl}${endpoint}`
+
+          // - Create the data for the cloud function
+          const cloudFunctionData = JSON.stringify({
+            headers,
+            body,
+            url,
+            connectionId: connection.id,
+            payloadBotId: id,
+          })
+
+          // - Create the task
+          const task = {
+            httpRequest: {
+              httpMethod: 'POST' as const,
+              url: env.GOOGLE_CLOUD_FUNCTION_URL,
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: Buffer.from(cloudFunctionData).toString('base64'),
+            },
+          }
+          const parent = cloudTasksClient.queuePath(
+            env.GOOGLE_CLOUD_PROJECT_ID,
+            env.GOOGLE_CLOUD_TASKS_LOCATION,
+            env.GOOGLE_CLOUD_TASKS_QUEUE,
+          )
+          const [response] = await cloudTasksClient.createTask({ task, parent })
+          console.log(
+            '📈 ⤳ ✅ Stats endpoint ~ Task created for connection:',
+            connection.id,
+            response.name,
+          )
+          return {
+            status: 200,
+            message: `Task created for connection: ${connection.id}`,
+          }
+        } catch (err) {
+          const error = err instanceof Error ? err : new Error('Unknown error occurred')
+          console.error('📈 ⤳ ❌ Stats endpoint ~ Error creating task:', error)
+          return {
+            status: 500,
+            message: `Error creating task for connection ${connection.id}: ${error.message}`,
+          }
+        }
+      }),
+    )
+
+    // Count successful and failed submissions
+    const successful = results.filter((r) => r.status === 200).length
+    const failed = results.filter((r) => r.status !== 200).length
+
+    // Return summary of results
+    return new Response(
+      JSON.stringify({
+        message: `Stats queued: ${successful} successful, ${failed} failed`,
+        results,
+      }),
+      {
+        status: failed > 0 ? 207 : 200,
+        headers: { 'Content-Type': 'application/json' },
+      },
+    )
   },
 }

@@ -16,6 +16,7 @@
     "start": "NODE_OPTIONS=--no-deprecation next start"
   },
   "dependencies": {
+    "@google-cloud/tasks": "^6.1.0",
     "@payloadcms/db-mongodb": "3.39.1",
     "@payloadcms/next": "3.39.1",
     "@payloadcms/payload-cloud": "3.39.1",
@@ -74,5 +75,7 @@
   "engines": {
     "bun": ">=1.2.8"
   },
-  "trustedDependencies": ["sharp"]
+  "trustedDependencies": [
+    "sharp"
+  ]
 }
