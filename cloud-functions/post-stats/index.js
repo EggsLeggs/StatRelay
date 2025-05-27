@@ -1,4 +1,4 @@
-const functions = require('@google-cloud/functions-framework');
+import { http } from '@google-cloud/functions-framework';
 
 const postStats = async (req, res) => {
   try {
@@ -20,25 +20,26 @@ const postStats = async (req, res) => {
       body: JSON.stringify(payload.body)
     });
     
-    let responseData;
-    try {
-      responseData = await response.json();
-    } catch (error) {
-      // If response is not JSON, use text
-      responseData = await response.text();
-    }
+    // FIXME: This causes "TypeError: Body is unusable: Body has already been read" errors
+    // let responseData;
+    // try {
+    //   responseData = await response.json();
+    // } catch (error) {
+    //   // If response is not JSON, use text
+    //   responseData = await response.text();
+    // }
 
     const result = {
       statusCode: response.status,
       connectionId: payload.connectionId,
       payloadBotId: payload.payloadBotId,
-      data: responseData
+      // data: responseData
     };
 
     if (!response.ok) {
-      console.error('Error posting stats:', result);
+      console.error('Error posting stats:', JSON.stringify(result));
     } else {
-      console.log('Successfully posted stats:', result);
+      console.log('Successfully posted stats:', JSON.stringify(result));
     }
 
     // Return the status from the upstream API
@@ -53,4 +54,6 @@ const postStats = async (req, res) => {
   }
 };
 
-functions.http('postStats', postStats);
+// TODO: calls a webhook on payload to log response from the upstream API
+
+http('postStats', postStats);

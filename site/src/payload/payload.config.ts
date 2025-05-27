@@ -15,7 +15,6 @@ import { env } from '@/env'
 import { Bots } from '@/payload/collections/Bots'
 import { stripe } from './plugins/stripe'
 import { StripeConfig } from './globals/stripe'
-import { postStats } from './tasks/postStats'
 import { gcsStorage } from '@payloadcms/storage-gcs'
 
 const filename = fileURLToPath(import.meta.url)
@@ -33,10 +32,6 @@ export default buildConfig({
   },
   collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots],
   globals: [StripeConfig],
-  jobs: {
-    tasks: [postStats],
-    processingOrder: 'createdAt',
-  },
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   typescript: {

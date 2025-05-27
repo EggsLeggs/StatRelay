@@ -4,7 +4,7 @@ import { Endpoint } from 'payload'
 import { z } from 'zod'
 
 export const postStats: Endpoint = {
-  path: '/:id/stats/',
+  path: '/:id/stats',
   method: 'post',
   handler: async (req) => {
     // Extract the bot ID from the route parameters
@@ -39,23 +39,17 @@ export const postStats: Endpoint = {
     const { shardCount, guildCount, userCount } = result.data
 
     // Fetch the configuration of the bot
-    const botResult = await req.payload.find({
+    const bot = await req.payload.findByID({
       collection: 'bots',
-      where: {
-        discordId: {
-          equals: id,
-        },
-      },
-      limit: 1,
+      id,
       depth: 2,
       user,
       overrideAccess: false,
     })
-    if (!botResult || !botResult.docs.length) {
+    if (!bot) {
       console.error('📈 ⤳ ❌ Stats endpoint ~ Bot not found:', id)
       return new Response('Bot not found', { status: 404 })
     }
-    const bot = botResult.docs[0]
 
     // Create cloud task for each connection
     const results = await Promise.all(
@@ -118,7 +112,10 @@ export const postStats: Endpoint = {
 
           // - Get the URL the cloud function will call
           const endpoint =
-            connection.supportedConnection.apiConfiguration.postStats.endpoint.replace(':botId', id)
+            connection.supportedConnection.apiConfiguration.postStats.endpoint.replace(
+              ':bot_id',
+              id,
+            )
           const url = `${connection.supportedConnection.apiConfiguration.apiBaseUrl}${endpoint}`
 
           // - Create the data for the cloud function
@@ -139,6 +136,10 @@ export const postStats: Endpoint = {
                 'Content-Type': 'application/json',
               },
               body: Buffer.from(cloudFunctionData).toString('base64'),
+              oidcToken: {
+                serviceAccountEmail: env.GOOGLE_CLOUD_FUNCTION_SERVICE_ACCOUNT_EMAIL,
+                audience: env.GOOGLE_CLOUD_FUNCTION_URL,
+              },
             },
           }
           const parent = cloudTasksClient.queuePath(
