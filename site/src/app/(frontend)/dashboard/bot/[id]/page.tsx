@@ -14,7 +14,7 @@ const testStats = async (id: string) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        guildCount: 5200,
+        guildCount: 5300,
         // shardCount: 1,
         // userCount: 1000,
       }),

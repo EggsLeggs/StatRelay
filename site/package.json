@@ -16,6 +16,7 @@
     "start": "NODE_OPTIONS=--no-deprecation next start"
   },
   "dependencies": {
+    "@google-cloud/secret-manager": "^6.0.1",
     "@google-cloud/tasks": "^6.1.0",
     "@payloadcms/db-mongodb": "3.39.1",
     "@payloadcms/next": "3.39.1",

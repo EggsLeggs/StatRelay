@@ -14,6 +14,7 @@ export const postStats: Endpoint = {
       return new Response('No bot id provided', { status: 400 })
     }
 
+    // TODO: swap this out for a auth token check in the future
     // Ensure the user is authenticated
     const { user } = req
     if (!user) {
@@ -131,21 +132,21 @@ export const postStats: Endpoint = {
           const task = {
             httpRequest: {
               httpMethod: 'POST' as const,
-              url: env.GOOGLE_CLOUD_FUNCTION_URL,
+              url: env.GCP_POST_STATS_CLOUD_FUNCTION_URL,
               headers: {
                 'Content-Type': 'application/json',
               },
               body: Buffer.from(cloudFunctionData).toString('base64'),
               oidcToken: {
-                serviceAccountEmail: env.GOOGLE_CLOUD_FUNCTION_SERVICE_ACCOUNT_EMAIL,
-                audience: env.GOOGLE_CLOUD_FUNCTION_URL,
+                serviceAccountEmail: env.GCP_FUNCTION_SERVICE_ACCOUNT_EMAIL,
+                audience: env.GCP_POST_STATS_CLOUD_FUNCTION_URL,
               },
             },
           }
           const parent = cloudTasksClient.queuePath(
-            env.GOOGLE_CLOUD_PROJECT_ID,
-            env.GOOGLE_CLOUD_TASKS_LOCATION,
-            env.GOOGLE_CLOUD_TASKS_QUEUE,
+            env.GCP_PROJECT_ID,
+            env.GCP_POST_STATS_CLOUD_TASKS_LOCATION,
+            env.GCP_POST_STATS_CLOUD_TASKS_QUEUE_NAME,
           )
           const [response] = await cloudTasksClient.createTask({ task, parent })
           console.log(
