@@ -6,7 +6,8 @@ import { runtimeSecrets } from './lib/secretManager'
 const getRuntimeValue = (key: string): string | undefined =>
   runtimeSecrets.get(key) || process.env[key]
 
-export const env = createEnv({
+// Server-side environment variables
+export const serverEnv = createEnv({
   server: {
     GCP_PROJECT_ID: z.string(),
     GCP_PAYLOAD_STORAGE_BUCKET: z.string().optional(),

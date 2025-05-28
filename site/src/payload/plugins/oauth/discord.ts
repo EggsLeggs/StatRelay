@@ -1,7 +1,7 @@
 import { PayloadRequest } from 'payload'
 import { OAuth2Plugin } from './plugin'
 import { defaultGetTokenData } from './default-get-token'
-import { env } from '@/env'
+import { serverEnv } from '@/env.server'
 import qs from 'qs'
 
 const scopes = [
@@ -21,9 +21,9 @@ export const discordOAuth = OAuth2Plugin({
   useEmailAsIdentity: false,
   overrideIncludeEmail: true,
   excludeEmailFromJwtToken: false,
-  serverURL: env.SITE_URL,
-  clientId: env.DISCORD_CLIENT_ID,
-  clientSecret: env.DISCORD_CLIENT_SECRET,
+  serverURL: serverEnv.SITE_URL,
+  clientId: serverEnv.DISCORD_CLIENT_ID,
+  clientSecret: serverEnv.DISCORD_CLIENT_SECRET,
   authorizePath: '/oauth/discord',
   callbackPath: '/oauth/discord/callback',
   authCollection: 'users',
@@ -45,11 +45,11 @@ export const discordOAuth = OAuth2Plugin({
    * Leave this blank should you wish to use the default getToken function
    */
   getTokenData: async (code: string, req: PayloadRequest) => {
-    const redirectUri = `${process.env.NEXT_PUBLIC_URL || 'http://localhost:3000'}/api/users/oauth/discord/callback`
+    const redirectUri = `${serverEnv.SITE_URL || 'http://localhost:3000'}/api/users/oauth/discord/callback`
     const tokenData = await defaultGetTokenData(
       'https://discord.com/api/oauth2/token',
-      process.env.DISCORD_CLIENT_ID || '',
-      process.env.DISCORD_CLIENT_SECRET || '',
+      serverEnv.DISCORD_CLIENT_ID || '',
+      serverEnv.DISCORD_CLIENT_SECRET || '',
       redirectUri,
       code,
       scopes,

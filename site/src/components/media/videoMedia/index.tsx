@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from 'react'
 import type { Props as MediaProps } from '../types'
 
 import { cn } from '@/lib/utils'
-import { env } from '@/env'
+import { clientEnv } from '@/env.server'
 
 export const VideoMedia: React.FC<MediaProps> = (props) => {
   const { onClick, resource, videoClassName } = props

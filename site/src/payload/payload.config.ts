@@ -11,7 +11,7 @@ import { Media } from '@/payload/collections/Media'
 import { SupportedConnections } from '@/payload/collections/SupportedConnections'
 import { ConnectionRequests } from '@/payload/collections/ConnectionRequests'
 import { discordOAuth } from '@/payload/plugins/oauth/discord'
-import { env } from '@/env'
+import { serverEnv } from '@/env.server'
 import { Bots } from '@/payload/collections/Bots'
 import { stripe } from './plugins/stripe'
 import { StripeConfig } from './globals/stripe'
@@ -34,26 +34,26 @@ export default buildConfig({
   collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots],
   globals: [StripeConfig],
   editor: lexicalEditor(),
-  secret: env.PAYLOAD_SECRET,
+  secret: serverEnv.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
-    url: env.MONGODB_URI,
+    url: serverEnv.MONGODB_URI,
   }),
   sharp,
   plugins: [
     discordOAuth,
     stripe,
-    ...(env.GCP_PAYLOAD_STORAGE_BUCKET
+    ...(serverEnv.GCP_PAYLOAD_STORAGE_BUCKET
       ? [
           gcsStorage({
             collections: {
               media: true,
             },
-            bucket: env.GCP_PAYLOAD_STORAGE_BUCKET,
+            bucket: serverEnv.GCP_PAYLOAD_STORAGE_BUCKET,
             options: {
-              projectId: env.GCP_PROJECT_ID,
+              projectId: serverEnv.GCP_PROJECT_ID,
             },
           }),
         ]
