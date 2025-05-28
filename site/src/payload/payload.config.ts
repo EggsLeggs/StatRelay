@@ -16,6 +16,7 @@ import { Bots } from '@/payload/collections/Bots'
 import { stripe } from './plugins/stripe'
 import { StripeConfig } from './globals/stripe'
 import { gcsStorage } from '@payloadcms/storage-gcs'
+import { loadSecrets } from '@/lib/secretManager'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -58,4 +59,11 @@ export default buildConfig({
         ]
       : []),
   ],
+  onInit: async (payload) => {
+    if (typeof window === 'undefined') {
+      await loadSecrets()
+      console.info('🔐 ⤳ ✅ Secrets loaded during Payload initialization')
+    }
+    payload.logger.info('Payload initialized successfully! 🚀')
+  },
 })
