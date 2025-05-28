@@ -44,18 +44,15 @@ export default buildConfig({
   plugins: [
     discordOAuth,
     stripe,
-    ...(env.GOOGLE_CLOUD_STORAGE_BUCKET
+    ...(env.GCP_PAYLOAD_STORAGE_BUCKET
       ? [
           gcsStorage({
             collections: {
               media: true,
             },
-            bucket: env.GOOGLE_CLOUD_STORAGE_BUCKET,
+            bucket: env.GCP_PAYLOAD_STORAGE_BUCKET,
             options: {
-              projectId: env.GOOGLE_CLOUD_PROJECT_ID,
-              credentials: env.GOOGLE_CLOUD_CREDENTIALS
-                ? JSON.parse(env.GOOGLE_CLOUD_CREDENTIALS)
-                : undefined,
+              projectId: env.GCP_PROJECT_ID,
             },
           }),
         ]

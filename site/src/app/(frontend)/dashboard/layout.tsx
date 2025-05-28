@@ -11,7 +11,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
 
   const { user } = await payload.auth({ headers })
 
-  if (!user) {
+  if (!user || !user.id) {
     console.warn('👤 ⤳ ⚠️ No user found so redirecting to login')
     const query = qs.stringify(
       {
