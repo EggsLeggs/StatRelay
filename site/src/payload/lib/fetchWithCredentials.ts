@@ -1,4 +1,4 @@
-import { env } from '@/env'
+import { serverEnv } from '@/env.server'
 import { PayloadRequest } from 'payload'
 
 const fetchWithCredentials = async (
@@ -29,8 +29,8 @@ const fetchWithCredentials = async (
       body: new URLSearchParams({
         refresh_token: user.refresh_token,
         grant_type: 'refresh_token',
-        client_id: env.DISCORD_CLIENT_ID,
-        client_secret: env.DISCORD_CLIENT_SECRET,
+        client_id: serverEnv.DISCORD_CLIENT_ID,
+        client_secret: serverEnv.DISCORD_CLIENT_SECRET,
       }),
     })
 

@@ -1,4 +1,4 @@
-import { env } from '@/env'
+import { serverEnv } from '@/env.server'
 import { cloudTasksClient } from '@/payload/lib/cloudTasksClient'
 import { Endpoint } from 'payload'
 import { z } from 'zod'
@@ -132,21 +132,21 @@ export const postStats: Endpoint = {
           const task = {
             httpRequest: {
               httpMethod: 'POST' as const,
-              url: env.GCP_POST_STATS_CLOUD_FUNCTION_URL,
+              url: serverEnv.GCP_POST_STATS_CLOUD_FUNCTION_URL,
               headers: {
                 'Content-Type': 'application/json',
               },
               body: Buffer.from(cloudFunctionData).toString('base64'),
               oidcToken: {
-                serviceAccountEmail: env.GCP_FUNCTION_SERVICE_ACCOUNT_EMAIL,
-                audience: env.GCP_POST_STATS_CLOUD_FUNCTION_URL,
+                serviceAccountEmail: serverEnv.GCP_FUNCTION_SERVICE_ACCOUNT_EMAIL,
+                audience: serverEnv.GCP_POST_STATS_CLOUD_FUNCTION_URL,
               },
             },
           }
           const parent = cloudTasksClient.queuePath(
-            env.GCP_PROJECT_ID,
-            env.GCP_POST_STATS_CLOUD_TASKS_LOCATION,
-            env.GCP_POST_STATS_CLOUD_TASKS_QUEUE_NAME,
+            serverEnv.GCP_PROJECT_ID,
+            serverEnv.GCP_POST_STATS_CLOUD_TASKS_LOCATION,
+            serverEnv.GCP_POST_STATS_CLOUD_TASKS_QUEUE_NAME,
           )
           const [response] = await cloudTasksClient.createTask({ task, parent })
           console.log(
