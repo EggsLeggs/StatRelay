@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url'
 import createJiti from 'jiti'
 const jiti = createJiti(fileURLToPath(import.meta.url))
 
-jiti('./src/env')
+jiti('./src/env.client')
+jiti('./src/env.server')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
