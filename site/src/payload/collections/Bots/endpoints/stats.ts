@@ -79,7 +79,7 @@ export const postStats: Endpoint = {
         }
 
         try {
-          console.log('📈 ⤳ 🕐 Stats endpoint ~ Creating task for connection:', connection.id)
+          console.log('📈 ⤳ ℹ️ Stats endpoint ~ Creating task for connection:', connection.id)
           // Generate information needed by cloud function
           const headers: Record<string, string> = {}
           connection.supportedConnection.apiConfiguration.postStats.headers.forEach((header) => {
