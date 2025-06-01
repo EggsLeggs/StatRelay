@@ -1,5 +1,4 @@
 import { serverEnv } from '@/env.server'
-import 'server-only'
 
 import Stripe from 'stripe'
 
