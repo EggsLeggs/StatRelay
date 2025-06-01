@@ -1,8 +1,11 @@
 import { stripe } from '@/lib/stripe'
+import { User } from '@/payload/payload-types'
 import { CollectionBeforeChangeHook } from 'payload'
 
-export const handleBanFlag: CollectionBeforeChangeHook = async ({ req, operation, data }) => {
+export const handleBanFlag: CollectionBeforeChangeHook<User> = async ({ req, operation, data }) => {
   if (operation === 'update' && Array.isArray(data.flags)) {
+    if (!data.id) return data
+
     const oldUser = await req.payload.findByID({
       collection: 'users',
       id: data.id,
