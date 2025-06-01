@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
-
 import { admin } from '@/payload/access/admin'
+import { handleBanFlag } from './hooks/beforeChange/handleBanFlag'
+import { checkBanStatus } from './hooks/afterLogin/checkBanStatus'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -11,13 +12,17 @@ export const Users: CollectionConfig = {
     read: admin,
     update: admin,
   },
-  admin: {
-    defaultColumns: ['name', 'email'],
-    useAsTitle: 'name',
-    group: 'User Collections',
-  },
   auth: {
     disableLocalStrategy: true,
+  },
+  hooks: {
+    beforeChange: [handleBanFlag],
+    afterLogin: [checkBanStatus],
+  },
+  admin: {
+    defaultColumns: ['name', 'email', 'flags'],
+    useAsTitle: 'name',
+    group: 'User Collections',
   },
   fields: [
     {
@@ -27,6 +32,26 @@ export const Users: CollectionConfig = {
     {
       name: 'avatar',
       type: 'text',
+    },
+    {
+      name: 'flags',
+      type: 'select',
+      hasMany: true,
+      options: [
+        {
+          label: 'Banned',
+          value: 'banned',
+        },
+        {
+          label: 'Partner',
+          value: 'partner',
+        },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'Special flags that affect user access and privileges. Banned users cannot log in and have their subscriptions cancelled. Partners bypass payment requirements.',
+      },
     },
     {
       name: 'membershipTier',

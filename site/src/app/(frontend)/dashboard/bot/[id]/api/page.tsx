@@ -1,6 +1,5 @@
 import { ApiEndpointDocs } from '@/components/api-endpoint-docs'
 import { PageLayout } from '@/components/page-layout'
-import { Card } from '@/components/ui/card'
 
 const BotAPIDashboardPage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params

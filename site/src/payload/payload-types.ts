@@ -213,6 +213,10 @@ export interface User {
   name?: string | null;
   avatar?: string | null;
   /**
+   * Special flags that affect user access and privileges. Banned users cannot log in and have their subscriptions cancelled. Partners bypass payment requirements.
+   */
+  flags?: ('banned' | 'partner')[] | null;
+  /**
    * The membership tier of the user.
    */
   membershipTier?: ('free' | 'member') | null;
@@ -433,6 +437,7 @@ export interface BotsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   avatar?: T;
+  flags?: T;
   membershipTier?: T;
   paymentStatus?: T;
   stripeSubscriptionId?: T;
