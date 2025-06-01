@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { admin } from '@/payload/access/admin'
 import { handleBanFlag } from './hooks/beforeChange/handleBanFlag'
 import { checkBanStatus } from './hooks/afterLogin/checkBanStatus'
+import ownerOrAdmin from './access/collection/owner'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -9,7 +10,7 @@ export const Users: CollectionConfig = {
     admin: admin,
     create: admin,
     delete: admin,
-    read: admin,
+    read: ownerOrAdmin,
     update: admin,
   },
   auth: {
