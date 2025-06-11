@@ -14,7 +14,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <h1>Stat Relay Frontend</h1>
+      <h1>StatRelay Frontend</h1>
       {user ? (
         <div>
           <h2>Welcome back, {user.name}!</h2>
@@ -25,7 +25,7 @@ export default async function HomePage() {
         </div>
       ) : (
         <div>
-          <h2>Welcome to Stat Relay!</h2>
+          <h2>Welcome to StatRelay!</h2>
           <p>Please log in to access your account.</p>
           <Link href="/login">
             <Button variant="default">Login</Button>

@@ -24,21 +24,19 @@ export default async function Layout({ children }: { children: React.ReactNode }
     redirect(`/login${query}`)
   }
 
+  const bgStatic = {
+    backgroundImage: `url(/dark-noise.png)`,
+    backgroundRepeat: 'repeat',
+    backgroundPosition: '0 0',
+    backgroundSize: '100px 100px',
+  }
+
   return (
-    <div className="min-h-screen w-full flex flex-col bg-secondary text-secondary-foreground">
+    <div
+      className="min-h-screen w-full flex flex-col bg-secondary text-secondary-foreground"
+      style={bgStatic}
+    >
       <TopNav />
-      {/* <div className="hidden border-r bg-gray-100/40 lg:block relative">
-        <SidebarNav items={[]} />
-        <div className="absolute bottom-4 left-4 right-4">
-          <UserCard />
-          <div className="text-sm text-muted-foreground">
-            Need some help?
-            <Button variant="link" className="px-2 text-sm">
-              Drop us a word
-            </Button>
-          </div>
-        </div>
-      </div> */}
       {children}
     </div>
   )

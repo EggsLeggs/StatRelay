@@ -21,7 +21,6 @@ import { Notepad } from '@phosphor-icons/react/dist/csr/Notepad'
 import { SealQuestion } from '@phosphor-icons/react/dist/csr/SealQuestion'
 import { Moon } from '@phosphor-icons/react/dist/csr/Moon'
 import { Sun } from '@phosphor-icons/react/dist/csr/Sun'
-import { Atom } from '@phosphor-icons/react/dist/csr/Atom'
 import { useAuth } from '@/components/providers/Auth'
 
 type NavItem = {
@@ -56,14 +55,14 @@ const navItems: NavItem[] = [
 
 export function TopNav() {
   return (
-    <header className="flex items-center justify-between mx-4 py-3 border-b border-foreground">
-      <nav className="flex items-center gap-3">
+    <header className="flex items-center justify-between mx-4 py-3 border-b border-foreground/75">
+      <nav className="flex items-center gap-2">
         <Link
-          className="items-center flex gap-2 px-4 hover:text-accent-foreground mr-6"
+          className="items-center flex gap-2 px-2 hover:text-accent-foreground mr-4 min-h-9"
           href="/dashboard"
         >
-          <Atom className="size-6" />
-          <h1 className="text-2xl font-bold tracking-tight">StatRelay</h1>
+          {/* TODO set min h & w */}
+          <Image src="/logo-full.svg" alt="StatRelay Logo" height="190" width="190" />
         </Link>
         {navItems.map((item) =>
           item.disabled ? (
@@ -84,11 +83,8 @@ const NavButton = ({ navItem, disabled = false }: { navItem: NavItem; disabled?:
   const currentPath = usePathname() === navItem.href
 
   return (
-    <Button variant={currentPath ? 'default' : 'ghost'} disabled={disabled}>
-      <navItem.icon
-        className="mr-1 min-h-[22px] min-w-[22px]"
-        weight={currentPath ? 'fill' : 'regular'}
-      />
+    <Button className="h-full" variant={currentPath ? 'default' : 'ghost'} disabled={disabled}>
+      <navItem.icon className="min-w-[20px]" weight={currentPath ? 'fill' : 'regular'} />
       <span>{navItem.title}</span>
     </Button>
   )
@@ -109,12 +105,12 @@ const UserButton = () => {
           <span className="overflow-hidden max-w-0 group-hover:max-w-xs transition-all duration-200 whitespace-nowrap mr-2 text-sm">
             {user?.name || user?.email}
           </span>
-          <span className="inline-flex items-center justify-center rounded-full bg-muted text-foreground w-8 h-8 text-base font-medium transition-all duration-200">
+          <span className="inline-flex items-center justify-center rounded-lg group-hover:rounded-[16px] bg-muted text-foreground w-8 h-8 text-base font-medium transition-all duration-200">
             {user?.avatar ? (
               <Image
                 src={user.avatar}
                 alt={user.name || user.email || 'User'}
-                className="rounded-full object-cover"
+                className="rounded-lg object-cover group-hover:rounded-[16px] transition-all duration-200"
                 width={32}
                 height={32}
               />
