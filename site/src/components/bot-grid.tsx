@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import { headers as getHeaders } from 'next/headers'
 import Link from 'next/link'
 import Image from 'next/image'
+import { Bot } from '@/payload/payload-types'
 
 export async function BotGrid() {
   const payload = await getPayload({ config: payloadConfig })
@@ -29,27 +30,39 @@ export async function BotGrid() {
           </div>
         </div>
       </div>
-      <div className="rounded-md grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="rounded-md grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
         {bots.map((bot) => (
-          <Link href={`/dashboard/bot/${bot.id}`} key={bot.id}>
-            <Card className="p-4 gap-2 mt-4 hover:bg-muted/50 cursor-pointer">
-              <div className="flex items-center gap-2">
-                <Image
-                  src={bot.avatar || '/default-avatar.png'}
-                  alt="Bot Icon"
-                  width={56}
-                  height={56}
-                  className="rounded-full"
-                />
-                <div>
-                  <p className="text-xl font-semibold">{bot.name}</p>
-                  <p className="text-muted-foreground">{bot.botId}</p>
-                </div>
-              </div>
-            </Card>
-          </Link>
+          <BotCard bot={bot} key={bot.id} />
         ))}
       </div>
     </div>
+  )
+}
+
+const BotCard = ({ bot }: { bot: Bot }) => {
+  return (
+    <Link href={`/dashboard/bot/${bot.id}`} className="group">
+      <div className="bg-[#202020] text-white group-hover:rounded-3xl rounded-lg p-2 flex flex-row gap-2 transition-all duration-200">
+        <div className="grid grid-cols-3 flex-1 gap-1">
+          <div className="col-span-3 bg-white text-black border-secondary group-hover:rounded-[90px] rounded-lg text-center p-1 border-4 font-semibold transition-all duration-200 text-lg">
+            {bot.name}
+          </div>
+          <div className="col-span-3 bg-[#FD5D3D] text-center mt-0.5 px-2 py-1 rounded-2xl w-fit ml-auto h-fit">
+            {bot.botId}
+          </div>
+          {/* TODO add connection logos */}
+        </div>
+        <div className="bg-[#00924E] h-fit col-span-2 row-span-3 relative group-hover:rounded-3xl rounded-lg transition-all duration-200 p-2">
+          <Image
+            src={bot.avatar || '/default-avatar.png'}
+            alt="Bot Icon"
+            width={56}
+            height={56}
+            objectFit={'contain'}
+            className="group-hover:rounded-[28px] rounded-lg transition-all duration-200"
+          />
+        </div>
+      </div>
+    </Link>
   )
 }
