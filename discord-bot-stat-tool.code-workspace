@@ -1,0 +1,136 @@
+{
+  "folders": [
+    {
+      "name": "📦 Site",
+      "path": "site"
+    },
+    {
+      "name": "☁️ Cloud Functions",
+      "path": "cloud-functions"
+    },
+    {
+      "name": "🐳 Package (Docker)",
+      "path": "package"
+    },
+    {
+      "name": "📁 Root",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/bun.lockb": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/.next": true,
+      "**/bun.lock": true
+    },
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    },
+    "typescript.tsdk": "site/node_modules/typescript/lib",
+    "eslint.workingDirectories": [
+      { "directory": "site", "changeProcessCWD": true }
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "esbenp.prettier-vscode",
+      "dbaeumer.vscode-eslint",
+      "bradlc.vscode-tailwindcss",
+      "ms-azuretools.vscode-docker",
+      "mongodb.mongodb-vscode"
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Next.js: debug server-side",
+        "type": "node-terminal",
+        "request": "launch",
+        "command": "bun run dev",
+        "cwd": "${workspaceFolder:📦 Site}"
+      },
+      {
+        "name": "Next.js: debug full stack",
+        "type": "node-terminal",
+        "request": "launch",
+        "command": "NODE_OPTIONS='--inspect' bun run dev",
+        "cwd": "${workspaceFolder:📦 Site}"
+      }
+    ],
+    "compounds": []
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Site: Dev",
+        "type": "shell",
+        "command": "bun run dev",
+        "options": {
+          "cwd": "${workspaceFolder:📦 Site}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Site: Build",
+        "type": "shell",
+        "command": "bun run build",
+        "options": {
+          "cwd": "${workspaceFolder:📦 Site}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Docker: Dev Up",
+        "type": "shell",
+        "command": "docker compose -f docker-compose.dev.yml up",
+        "options": {
+          "cwd": "${workspaceFolder:📁 Root}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Docker: Dev Down",
+        "type": "shell",
+        "command": "docker compose -f docker-compose.dev.yml down",
+        "options": {
+          "cwd": "${workspaceFolder:📁 Root}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Docker: Prod Up",
+        "type": "shell",
+        "command": "docker compose -f docker-compose.prod.yml up --build",
+        "options": {
+          "cwd": "${workspaceFolder:📁 Root}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Docker: Prod Down",
+        "type": "shell",
+        "command": "docker compose -f docker-compose.prod.yml down",
+        "options": {
+          "cwd": "${workspaceFolder:📁 Root}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      }
+    ]
+  }
+}
+
