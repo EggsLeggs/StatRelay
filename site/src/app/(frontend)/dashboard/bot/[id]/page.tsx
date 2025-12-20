@@ -4,6 +4,7 @@ import { TestStatsCard } from '@/components/test-stats-card'
 import { getPayloadUser, payloadClient } from '@/lib/payload'
 import { AddConnectionSheet } from '@/components/add-connection-sheet'
 import { BotConnectionsList } from '@/components/bot-connections-list'
+import { BotConfiguration } from '@/components/bot-configuration'
 import type { SupportedConnection } from '@/payload/payload-types'
 
 interface BotDashboardPageProps {
@@ -81,9 +82,7 @@ export default async function BotDashboardPage({ params }: BotDashboardPageProps
 
       <TestStatsCard botId={id} />
 
-      <div>
-        <p>Get Configuration Details</p>
-      </div>
+      <BotConfiguration bot={bot} />
     </div>
   )
 }
