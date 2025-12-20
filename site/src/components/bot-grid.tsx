@@ -6,6 +6,8 @@ import { headers as getHeaders } from 'next/headers'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Bot } from '@/payload/payload-types'
+import { Robot } from '@phosphor-icons/react/dist/ssr/Robot'
+import { EmptyState } from './empty-state'
 
 export async function BotGrid() {
   const payload = await getPayload({ config: payloadConfig })
@@ -20,6 +22,16 @@ export async function BotGrid() {
     overrideAccess: false,
     user,
   })
+
+  if (bots.length === 0) {
+    return (
+      <EmptyState
+        icon={Robot}
+        title="No bots yet"
+        description="Get started by adding your first Discord bot to track its stats."
+      />
+    )
+  }
 
   return (
     <div className="space-y-4">
