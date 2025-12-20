@@ -80,7 +80,8 @@ export function LogTable() {
       (log) =>
         log.id.toLowerCase().includes(query) ||
         log.bot.toLowerCase().includes(query) ||
-        log.integrations?.some((integration) => integration.toLowerCase().includes(query)),
+        (log.integrations?.some((integration) => integration.toLowerCase().includes(query)) ??
+          false),
     )
   }, [debouncedQuery])
 

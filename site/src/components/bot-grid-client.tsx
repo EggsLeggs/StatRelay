@@ -37,7 +37,7 @@ export function BotGridClient({ bots }: BotGridClientProps) {
     const query = debouncedQuery.toLowerCase()
     return bots.filter(
       (bot) =>
-        bot.name.toLowerCase().includes(query) || bot.botId.toLowerCase().includes(query),
+        bot.name?.toLowerCase().includes(query) || bot.botId?.toLowerCase().includes(query),
     )
   }, [bots, debouncedQuery])
 
