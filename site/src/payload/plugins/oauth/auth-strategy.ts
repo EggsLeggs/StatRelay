@@ -88,7 +88,8 @@ export const createAuthStrategy = (
         user.collection = userCollection
 
         // Return the user object
-        return { user }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return { user: user as any }
       } catch (e) {
         payload.logger.error(e)
         return { user: null }

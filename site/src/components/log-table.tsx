@@ -1,7 +1,6 @@
 'use client'
 
 import { Info } from '@phosphor-icons/react/dist/csr/Info'
-import { Bot } from '@phosphor-icons/react/dist/csr/Bot'
 import { Calendar } from '@phosphor-icons/react/dist/csr/Calendar'
 import { Package } from '@phosphor-icons/react/dist/csr/Package'
 import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
