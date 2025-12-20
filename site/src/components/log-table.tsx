@@ -1,14 +1,11 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { Info } from '@phosphor-icons/react/dist/csr/Info'
-import { Bot } from '@phosphor-icons/react/dist/csr/Bot'
 import { Calendar } from '@phosphor-icons/react/dist/csr/Calendar'
 import { Package } from '@phosphor-icons/react/dist/csr/Package'
 import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
 import { X } from '@phosphor-icons/react/dist/csr/X'
-import { cn } from '@/lib/utils'
 import { EmptyState } from './empty-state'
 
 import { Button } from '@/components/ui/button'
@@ -26,13 +23,7 @@ import {
 import { LogTimeline } from './log-timeline'
 import { Input } from './ui/input'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 
 const logs = [
   {
