@@ -75,8 +75,8 @@ export function BotGridClient({ bots }: BotGridClientProps) {
           icon={MagnifyingGlass}
           title="No bots found"
           description={
-            searchQuery
-              ? `No bots match "${searchQuery}". Try a different search term.`
+            debouncedQuery
+              ? `No bots match "${debouncedQuery}". Try a different search term.`
               : 'Get started by adding your first Discord bot to track its stats.'
           }
         />

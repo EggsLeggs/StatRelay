@@ -154,7 +154,7 @@ export function LogTable() {
         <EmptyState
           icon={MagnifyingGlass}
           title="No logs found"
-          description={`No logs match "${searchQuery}". Try a different search term.`}
+          description={`No logs match "${debouncedQuery}". Try a different search term.`}
         />
       ) : (
         <div className="rounded-md border">
