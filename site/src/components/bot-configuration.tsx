@@ -8,7 +8,7 @@ import { Media } from '@/components/media/media'
 import type { Bot, SupportedConnection } from '@/payload/payload-types'
 import { Copy } from '@phosphor-icons/react/dist/csr/Copy'
 import { Check } from '@phosphor-icons/react/dist/csr/Check'
-import { CircleNotch } from '@phosphor-icons/react/dist/csr/CircleNotch'
+import { CheckCircle } from '@phosphor-icons/react/dist/csr/CheckCircle'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 
 type BotConnection = NonNullable<Bot['connections']>[number]
@@ -49,7 +49,9 @@ export function BotConfiguration({ bot }: BotConfigurationProps) {
   const [copiedRequest, setCopiedRequest] = useState(false)
   const [copiedResponse, setCopiedResponse] = useState(false)
 
-  const apiEndpoint = `${typeof window !== 'undefined' ? window.location.origin : ''}/api/bots/${bot.id}/stats`
+  // Get base URL - use window.location.origin in browser, empty string for SSR (will be hydrated)
+  const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
+  const apiEndpoint = `${baseUrl}/api/bots/${bot.id}/stats`
 
   const copyToClipboard = async (text: string, setCopied: (value: boolean) => void) => {
     try {
@@ -80,6 +82,7 @@ export function BotConfiguration({ bot }: BotConfigurationProps) {
                   src={bot.avatar}
                   alt={bot.name}
                   className="h-full w-full object-cover"
+                  referrerPolicy="no-referrer"
                 />
               ) : (
                 <div className="text-2xl font-bold text-muted-foreground">
@@ -198,7 +201,7 @@ export function BotConfiguration({ bot }: BotConfigurationProps) {
                     <div className="shrink-0">
                       {isActive ? (
                         <div className="flex items-center gap-2 text-green-400">
-                          <CircleNotch className="h-5 w-5 animate-spin" weight="bold" />
+                          <CheckCircle className="h-5 w-5" weight="fill" />
                           <span className="text-sm font-medium">Ready</span>
                         </div>
                       ) : (
