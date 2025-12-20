@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -34,6 +35,7 @@ interface AddConnectionSheetProps {
 }
 
 export function AddConnectionSheet({ botId, supportedConnections, existingConnectionIds }: AddConnectionSheetProps) {
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<1 | 2>(1)
   const [selectedConnectionId, setSelectedConnectionId] = useState<string>('')
@@ -84,8 +86,9 @@ export function AddConnectionSheet({ botId, supportedConnections, existingConnec
       if (result.error) {
         setError(result.error)
       } else {
-        // Success - refresh the page
-        window.location.reload()
+        // Success - close sheet and refresh data
+        setOpen(false)
+        router.refresh()
       }
     })
   }
