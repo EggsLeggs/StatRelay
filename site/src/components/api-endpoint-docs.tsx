@@ -125,7 +125,7 @@ export function ApiEndpointDocs({ endpoint, method, description, botId }: ApiEnd
           <TabsContent value="curl" className="mt-4">
             <Card>
               <CardContent className="pt-6">
-                <pre className="bg-zinc-950 text-zinc-50 p-4 rounded-lg overflow-x-auto">
+                <pre className="bg-muted text-foreground p-4 rounded-md overflow-x-auto text-sm font-mono">
                   <code>{EXAMPLE_CURL.replace(':bot_id', botId)}</code>
                 </pre>
               </CardContent>
@@ -134,7 +134,7 @@ export function ApiEndpointDocs({ endpoint, method, description, botId }: ApiEnd
           <TabsContent value="node" className="mt-4">
             <Card>
               <CardContent className="pt-6">
-                <pre className="bg-zinc-950 text-zinc-50 p-4 rounded-lg overflow-x-auto">
+                <pre className="bg-muted text-foreground p-4 rounded-md overflow-x-auto text-sm font-mono">
                   <code>{EXAMPLE_NODE.replace(':bot_id', botId)}</code>
                 </pre>
               </CardContent>
@@ -143,7 +143,7 @@ export function ApiEndpointDocs({ endpoint, method, description, botId }: ApiEnd
           <TabsContent value="python" className="mt-4">
             <Card>
               <CardContent className="pt-6">
-                <pre className="bg-zinc-950 text-zinc-50 p-4 rounded-lg overflow-x-auto">
+                <pre className="bg-muted text-foreground p-4 rounded-md overflow-x-auto text-sm font-mono">
                   <code>{EXAMPLE_PYTHON.replace(':bot_id', botId)}</code>
                 </pre>
               </CardContent>

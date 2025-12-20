@@ -5,7 +5,8 @@ import { Button } from './ui/button'
 import { Label } from './ui/label'
 // import { requestIntegration } from '@/app/(frontend)/_actions/requestIntegration'
 // import { useResettableActionState } from '@/app/(frontend)/_lib/useResettableActionState'
-import { LoaderCircle, X } from 'lucide-react'
+import { CircleNotch } from '@phosphor-icons/react/dist/csr/CircleNotch'
+import { X } from '@phosphor-icons/react/dist/csr/X'
 import { Card, CardDescription, CardTitle } from './ui/card'
 import Image from 'next/image'
 
@@ -93,7 +94,7 @@ export function NewBotForm() {
                   <p className="text-sm">{botDetails.icon}</p>
                 </div>
               </div>
-              <X className="cursor-pointer" onClick={() => setBotDetails(undefined)} />
+              <X className="cursor-pointer" weight="regular" onClick={() => setBotDetails(undefined)} />
             </CardDescription>
           </Card>
           <input type="hidden" name="id" value={botDetails.id} />
@@ -101,9 +102,10 @@ export function NewBotForm() {
             <p data-ispending={isPending} className="data-[isPending=true]:opacity-0">
               Add Bot
             </p>
-            <LoaderCircle
+            <CircleNotch
               data-ispending={isPending}
-              className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin"
+              className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin size-4"
+              weight="bold"
             />
           </Button>
           {/* {error && (

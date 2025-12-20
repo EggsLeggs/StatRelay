@@ -129,6 +129,36 @@
         },
         "group": "build",
         "problemMatcher": []
+      },
+      {
+        "label": "Docker: Dev Restart",
+        "type": "shell",
+        "command": "docker compose -f docker-compose.dev.yml down && docker compose -f docker-compose.dev.yml up",
+        "options": {
+          "cwd": "${workspaceFolder:📁 Root}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Docker: Prod Restart",
+        "type": "shell",
+        "command": "docker compose -f docker-compose.prod.yml down && docker compose -f docker-compose.prod.yml up --build",
+        "options": {
+          "cwd": "${workspaceFolder:📁 Root}"
+        },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "Dev: Mongo + Local",
+        "type": "shell",
+        "command": "docker compose -f docker-compose.dev.yml up -d mongo && cd site && bun run dev",
+        "options": {
+          "cwd": "${workspaceFolder:📁 Root}"
+        },
+        "group": "build",
+        "problemMatcher": []
       }
     ]
   }

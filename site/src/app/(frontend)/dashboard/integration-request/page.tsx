@@ -1,18 +1,23 @@
+import { PageLayout } from '@/components/page-layout'
 import { IntegrationRequestTable } from '@/components/integration-request-table'
 import { IntegrationRequestSheet } from '@/components/integration-request-sheet'
 
 export default function IntegrationRequestDashboard() {
   return (
-    <div className="flex flex-col">
-      <header className="flex h-14 lg:h-[60px] items-center gap-4 border-b bg-gray-100/40 px-6">
-        <div className="flex flex-1 items-center gap-4">
-          <h1 className="text-xl font-semibold">Integration Requests</h1>
+    <PageLayout
+      header={
+        <div className="flex items-center justify-between w-full">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-3xl font-medium">Integration Requests</h1>
+            <p className="text-sm text-muted-foreground">
+              Request new bot listing platforms to be added to StatRelay
+            </p>
+          </div>
+          <IntegrationRequestSheet />
         </div>
-        <IntegrationRequestSheet />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
-        <IntegrationRequestTable />
-      </main>
-    </div>
+      }
+    >
+      <IntegrationRequestTable />
+    </PageLayout>
   )
 }

@@ -22,7 +22,7 @@ export async function IntegrationRequestSheet() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button className="bg-orange-500 hover:bg-orange-600">Request New Integration</Button>
+        <Button>Request New Integration</Button>
       </SheetTrigger>
       <SheetContent className="min-w-[700px]">
         {/* TODO make the width change properly */}

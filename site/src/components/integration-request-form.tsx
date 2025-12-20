@@ -10,7 +10,7 @@ import { Label } from './ui/label'
 import { Textarea } from './ui/textarea'
 import { requestIntegration } from '@/actions/requestIntegration'
 import { useResettableActionState } from '@/lib/useResettableActionState'
-import { LoaderCircle } from 'lucide-react'
+import { CircleNotch } from '@phosphor-icons/react/dist/csr/CircleNotch'
 import { Card, CardDescription, CardTitle } from './ui/card'
 
 export function IntegrationRequestForm({
@@ -138,9 +138,10 @@ function EnterDetails({ setStep }: { setStep: (step: number) => void }) {
             <p data-ispending={isPending} className="data-[isPending=true]:opacity-0">
               Submit Request
             </p>
-            <LoaderCircle
+            <CircleNotch
               data-ispending={isPending}
-              className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin"
+              className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin size-4"
+              weight="bold"
             />
           </Button>
         </div>

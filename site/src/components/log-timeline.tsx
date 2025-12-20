@@ -6,9 +6,9 @@ interface TimelineProps {
 
 export function LogTimeline({ status }: TimelineProps) {
   const steps = [
-    { id: 1, complete: status !== 'draft' },
-    { id: 2, complete: status === 'in-progress' || status === 'arrived' },
-    { id: 3, complete: status === 'arrived' },
+    { id: 1, label: 'Request', complete: status !== 'draft' },
+    { id: 2, label: 'Processing', complete: status === 'in-progress' || status === 'arrived' },
+    { id: 3, label: 'Completed', complete: status === 'arrived' },
   ]
 
   return (
@@ -17,18 +17,18 @@ export function LogTimeline({ status }: TimelineProps) {
         <div key={step.id} className="flex items-center">
           <div
             className={cn(
-              'w-4 h-4 rounded-full border-2',
+              'w-2 h-2 rounded-full',
               status === 'canceled'
-                ? 'border-destructive bg-destructive'
+                ? 'bg-destructive'
                 : step.complete
-                  ? 'border-primary bg-primary'
-                  : 'border-muted bg-muted',
+                  ? 'bg-primary'
+                  : 'bg-muted',
             )}
           />
           {stepIdx !== steps.length - 1 && (
             <div
               className={cn(
-                'h-0.5 w-12',
+                'h-0.5 w-8',
                 status === 'canceled'
                   ? 'bg-destructive'
                   : step.complete
