@@ -1,4 +1,4 @@
-import { Card } from './ui/card'
+import { Card, CardContent } from './ui/card'
 import { Input } from './ui/input'
 import payloadConfig from '@payload-config'
 import { getPayload } from 'payload'
@@ -25,12 +25,10 @@ export async function BotGrid() {
     <div className="space-y-4">
       <div className="flex items-center gap-4">
         <div className="flex-1">
-          <div className="flex items-center gap-4">
-            <Input placeholder="Search bots..." />
-          </div>
+          <Input placeholder="Search bots..." className="max-w-sm" />
         </div>
       </div>
-      <div className="rounded-md grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {bots.map((bot) => (
           <BotCard bot={bot} key={bot.id} />
         ))}
@@ -42,27 +40,25 @@ export async function BotGrid() {
 const BotCard = ({ bot }: { bot: Bot }) => {
   return (
     <Link href={`/dashboard/bot/${bot.id}`} className="group">
-      <div className="bg-[#202020] text-white group-hover:rounded-3xl rounded-lg p-2 flex flex-row gap-2 transition-all duration-200">
-        <div className="grid grid-cols-3 flex-1 gap-1">
-          <div className="col-span-3 bg-white text-black border-secondary group-hover:rounded-[90px] rounded-lg text-center p-1 border-4 font-semibold transition-all duration-200 text-lg">
-            {bot.name}
+      <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
+        <CardContent className="p-4 flex flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Image
+                src={bot.avatar || '/default-avatar.png'}
+                alt="Bot Icon"
+                width={48}
+                height={48}
+                className="rounded-md"
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-sm truncate">{bot.name}</h3>
+              <p className="text-xs text-muted-foreground truncate">ID: {bot.botId}</p>
+            </div>
           </div>
-          <div className="col-span-3 bg-[#FD5D3D] text-center mt-0.5 px-2 py-1 rounded-2xl w-fit ml-auto h-fit">
-            {bot.botId}
-          </div>
-          {/* TODO add connection logos */}
-        </div>
-        <div className="bg-[#00924E] h-fit col-span-2 row-span-3 relative group-hover:rounded-3xl rounded-lg transition-all duration-200 p-2">
-          <Image
-            src={bot.avatar || '/default-avatar.png'}
-            alt="Bot Icon"
-            width={56}
-            height={56}
-            objectFit={'contain'}
-            className="group-hover:rounded-[28px] rounded-lg transition-all duration-200"
-          />
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </Link>
   )
 }

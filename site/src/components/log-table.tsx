@@ -1,8 +1,14 @@
-import { BadgeInfo, Bot, CalendarIcon, CaseUpper, Package, Type } from 'lucide-react'
+'use client'
+
+import { Info } from '@phosphor-icons/react/dist/csr/Info'
+import { Bot } from '@phosphor-icons/react/dist/csr/Bot'
+import { Calendar } from '@phosphor-icons/react/dist/csr/Calendar'
+import { Package } from '@phosphor-icons/react/dist/csr/Package'
 import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
-import { Calendar } from '@/components/ui/calendar'
+import { Badge } from '@/components/ui/badge'
+import { Calendar as CalendarComponent } from '@/components/ui/calendar'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Table,
@@ -15,6 +21,13 @@ import {
 import { LogTimeline } from './log-timeline'
 import { Input } from './ui/input'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select'
 
 const logs = [
   {
@@ -41,51 +54,44 @@ const logs = [
 export function LogTable() {
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4">
-        <div className="flex-1">
-          <div className="flex items-center gap-4">
-            <Input placeholder="Search logs..." />
-            <Button variant="outline" className="h-8">
-              <Bot className="mr-1 h-4 w-4" />
-              All Bots
+      <div className="flex items-center gap-2 flex-wrap">
+        <Input placeholder="Search logs..." className="max-w-sm" />
+        <Select>
+          <SelectTrigger className="w-[140px] h-9">
+            <SelectValue placeholder="All Bots" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Bots</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select>
+          <SelectTrigger className="w-[140px] h-9">
+            <SelectValue placeholder="All Statuses" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Statuses</SelectItem>
+          </SelectContent>
+        </Select>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="h-9">
+              <Calendar className="mr-2 h-4 w-4" weight="regular" />
+              Date Range
             </Button>
-            <Button variant="outline" className="h-8">
-              <BadgeInfo className="mr-1 h-4 w-4" />
-              All Statuses
-            </Button>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="h-8">
-                  <CalendarIcon className="mr-1 h-4 w-4" />2 Feb - 14 apr
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0">
-                <Calendar mode="range" numberOfMonths={2} />
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <CalendarComponent mode="range" numberOfMonths={2} />
+          </PopoverContent>
+        </Popover>
       </div>
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Log ID</TableHead>
-              <TableHead className="flex items-center gap-2">
-                Bot
-                <Button variant="outline" className="h-6 w-6">
-                  <Type className="h-4 w-4" />
-                  {/* <Fingerprint className="h-4 w-4" />  TODO: Show an id button when showing bot id*/}
-                </Button>
-              </TableHead>
+              <TableHead>Bot</TableHead>
               <TableHead>Relay Timeline</TableHead>
-              <TableHead className="flex items-center gap-2">
-                Status
-                <Button variant="outline" className="h-6 w-6">
-                  <CaseUpper className="h-4 w-4" />
-                  {/* <Ellipsis className="h-4 w-4" />  TODO: Show an elipsis icon for more advanced statuses (dots with colours for each process)*/}
-                </Button>
-              </TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Timestamp</TableHead>
               <TableHead>Integrations</TableHead>
               <TableHead></TableHead>
@@ -94,42 +100,47 @@ export function LogTable() {
           <TableBody>
             {logs.map((log) => (
               <TableRow key={log.id}>
-                <TableCell>{log.id}</TableCell>
+                <TableCell className="font-mono text-xs">{log.id}</TableCell>
                 <TableCell>{log.bot}</TableCell>
                 <TableCell>
                   <LogTimeline status={log.status as any} />
                 </TableCell>
                 <TableCell>
-                  <span
-                    className={cn('inline-flex items-center rounded-full px-2 py-1 text-xs', {
-                      'bg-blue-50 text-blue-700': log.status === 'in-progress',
-                      'bg-green-50 text-green-700': log.status === 'arrived',
-                      'bg-red-50 text-red-700': log.status === 'canceled',
-                      'bg-gray-50 text-gray-700': log.status === 'draft',
-                    })}
+                  <Badge
+                    variant={
+                      log.status === 'in-progress'
+                        ? 'warning'
+                        : log.status === 'arrived'
+                          ? 'success'
+                          : log.status === 'canceled'
+                            ? 'destructive'
+                            : 'muted'
+                    }
                   >
                     {log.status}
-                  </span>
+                  </Badge>
                 </TableCell>
-                <TableCell>{log.timestamp}</TableCell>
+                <TableCell className="text-sm text-muted-foreground">{log.timestamp}</TableCell>
                 <TableCell>
-                  {log.integrations?.map((integration) => (
-                    // TODO: replace icon with actual integration icon and a colon followed by the integration status code returned
-                    <TooltipProvider key={integration}>
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <Package className="h-4 w-4" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{integration}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  ))}
+                  <div className="flex items-center gap-1">
+                    {log.integrations?.map((integration) => (
+                      <TooltipProvider key={integration}>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Package className="h-4 w-4 text-muted-foreground" weight="regular" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{integration}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ))}
+                  </div>
                 </TableCell>
                 <TableCell>
-                  <Button variant="ghost" size="sm">
-                    •••
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    <span className="sr-only">More options</span>
+                    <span>⋯</span>
                   </Button>
                 </TableCell>
               </TableRow>

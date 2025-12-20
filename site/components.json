@@ -1,12 +1,12 @@
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "new-york",
+  "style": "nova",
   "rsc": true,
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/app/(frontend)globals.css",
-    "baseColor": "neutral",
+    "css": "src/app/(frontend)/globals.css",
+    "baseColor": "zinc",
     "cssVariables": true,
     "prefix": ""
   },
@@ -17,5 +17,6 @@
     "lib": "@/lib",
     "hooks": "@/lib/hooks"
   },
-  "iconLibrary": "lucide"
+  "iconLibrary": "phosphor",
+  "radius": "small"
 }

@@ -7,8 +7,8 @@ export const PageLayout = ({
 }) => {
   return (
     <div className="flex-1 flex flex-col">
-      <header className="py-3 px-4 flex items-center">{header}</header>
-      <main className="text-foreground bg-background m-4 p-6 rounded-lg flex-1">{children}</main>
+      <header className="py-6 px-6 flex items-center border-b border-border">{header}</header>
+      <main className="flex-1 p-6">{children}</main>
     </div>
   )
 }
