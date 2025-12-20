@@ -20,7 +20,8 @@ export async function BotConnections({ botId }: BotConnectionsProps) {
   return (
     <BotConnectionsList
       connections={bot.connections ?? []}
-      addConnectionHref={`/dashboard/bot/${botId}/connections/new`}
+      botId={botId}
+      isEditable={true}
     />
   )
 }

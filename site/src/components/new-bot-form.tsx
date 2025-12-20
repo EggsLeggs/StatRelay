@@ -126,9 +126,10 @@ export function NewBotForm() {
               <p data-ispending={isPending} className="data-[isPending=true]:opacity-0">
                 Find Bot
               </p>
-              <LoaderCircle
+              <CircleNotch
                 data-ispending={isPending}
                 className="data-[isPending=true]:opacity-100 opacity-0 absolute inset-0 m-auto animate-spin"
+                weight="bold"
               />
             </Button>
           </div>

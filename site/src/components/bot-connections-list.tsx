@@ -1,23 +1,67 @@
+'use client'
+
+import { useState, useTransition } from 'react'
 import { Media } from './media/media'
 import type { Bot, SupportedConnection } from '@/payload/payload-types'
-import { Plugs } from '@phosphor-icons/react/dist/ssr/Plugs'
+import { Plugs } from '@phosphor-icons/react/dist/csr/Plugs'
 import { EmptyState } from './empty-state'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { removeConnection } from '@/actions/removeConnection'
+import { Trash } from '@phosphor-icons/react/dist/csr/Trash'
 
 type BotConnection = NonNullable<Bot['connections']>[number]
 
 interface BotConnectionsListProps {
   connections: BotConnection[]
-  addConnectionHref?: string
+  botId: string
+  isEditable: boolean
 }
 
-export function BotConnectionsList({ connections, addConnectionHref }: BotConnectionsListProps) {
+function maskToken(token: string): string {
+  if (token.length <= 8) {
+    return '••••••••'
+  }
+  const first4 = token.slice(0, 4)
+  const last4 = token.slice(-4)
+  return `${first4}...${last4}`
+}
+
+export function BotConnectionsList({ connections, botId, isEditable }: BotConnectionsListProps) {
+  const [removingId, setRemovingId] = useState<string | null>(null)
+  const [isPending, startTransition] = useTransition()
+
+  const handleRemove = (supportedConnectionId: string, displayName: string) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to remove the connection to ${displayName}?`
+    )
+    if (!confirmed) return
+
+    setRemovingId(supportedConnectionId)
+
+    const formData = new FormData()
+    formData.append('botId', botId)
+    formData.append('supportedConnectionId', supportedConnectionId)
+
+    startTransition(async () => {
+      const result = await removeConnection({ error: null, message: null }, formData)
+
+      if (result.error) {
+        alert(result.error)
+        setRemovingId(null)
+      } else {
+        // Success - refresh the page
+        window.location.reload()
+      }
+    })
+  }
+
   if (!connections || connections.length === 0) {
     return (
       <EmptyState
         icon={Plugs}
         title="No connections yet"
         description="Connect your bot to listing sites to automatically post stats."
-        action={addConnectionHref ? { label: 'Add Connection', href: addConnectionHref } : undefined}
       />
     )
   }
@@ -26,11 +70,17 @@ export function BotConnectionsList({ connections, addConnectionHref }: BotConnec
     <div className="grid gap-4 sm:grid-cols-2">
       {connections.map((connection) => {
         const supportedConnection = connection.supportedConnection as SupportedConnection
-        
+        const hasToken = Boolean(connection.connectionAuthToken)
+        const connectionId =
+          typeof connection.supportedConnection === 'string'
+            ? connection.supportedConnection
+            : supportedConnection.id
+        const isRemoving = removingId === connectionId && isPending
+
         return (
           <div key={connection.id} className="flex items-center gap-3 rounded-lg border p-4">
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-lg text-white relative"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white relative"
               style={{ backgroundColor: supportedConnection.branding?.logoBackgroundColor }}
             >
               {supportedConnection.branding?.logo && (
@@ -42,9 +92,19 @@ export function BotConnectionsList({ connections, addConnectionHref }: BotConnec
                 />
               )}
             </div>
-            <div className="flex-1">
-              <h4 className="font-medium">{supportedConnection.displayName}</h4>
-              {supportedConnection.branding?.pageUrl && (
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <h4 className="font-medium truncate">{supportedConnection.displayName}</h4>
+                <Badge variant={hasToken ? 'success' : 'muted'}>
+                  {hasToken ? 'Active' : 'No Token'}
+                </Badge>
+              </div>
+              {connection.connectionAuthToken && (
+                <p className="text-sm text-muted-foreground font-mono">
+                  {maskToken(connection.connectionAuthToken)}
+                </p>
+              )}
+              {!connection.connectionAuthToken && supportedConnection.branding?.pageUrl && (
                 <a
                   href={supportedConnection.branding.pageUrl}
                   className="text-sm text-muted-foreground underline hover:text-primary"
@@ -55,10 +115,21 @@ export function BotConnectionsList({ connections, addConnectionHref }: BotConnec
                 </a>
               )}
             </div>
+            {isEditable && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => handleRemove(connectionId, supportedConnection.displayName)}
+                disabled={isRemoving}
+                className="shrink-0 text-muted-foreground hover:text-destructive"
+              >
+                <Trash className="h-4 w-4" weight="regular" />
+                <span className="sr-only">Remove connection</span>
+              </Button>
+            )}
           </div>
         )
       })}
     </div>
   )
 }
-
