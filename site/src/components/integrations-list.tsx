@@ -2,6 +2,8 @@
 
 import { Media } from './media/media'
 import type { SupportedConnection } from '@/payload/payload-types'
+import { Plugs } from '@phosphor-icons/react/dist/csr/Plugs'
+import { EmptyState } from './empty-state'
 
 export function IntegrationsList({
   integrations,
@@ -46,6 +48,10 @@ export function IntegrationsList({
       ))}
     </div>
   ) : (
-    <div className="text-center text-muted-foreground pt-4">No integrations found.</div>
+    <EmptyState
+      icon={Plugs}
+      title="No integrations found"
+      description="Integrations allow your bots to post stats to various bot listing sites."
+    />
   )
 }

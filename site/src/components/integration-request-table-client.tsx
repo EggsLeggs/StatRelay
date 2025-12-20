@@ -20,6 +20,8 @@ import {
   SelectValue,
 } from './ui/select'
 import type { ConnectionRequest } from '@/payload/payload-types'
+import { Envelope } from '@phosphor-icons/react/dist/csr/Envelope'
+import { EmptyState } from './empty-state'
 
 interface IntegrationRequestTableClientProps {
   integrationRequests: ConnectionRequest[]
@@ -28,6 +30,16 @@ interface IntegrationRequestTableClientProps {
 export function IntegrationRequestTableClient({
   integrationRequests,
 }: IntegrationRequestTableClientProps) {
+  if (integrationRequests.length === 0) {
+    return (
+      <EmptyState
+        icon={Envelope}
+        title="No requests yet"
+        description="Integration requests will appear here when users submit them."
+      />
+    )
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 flex-wrap">

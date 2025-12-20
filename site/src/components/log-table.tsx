@@ -4,7 +4,9 @@ import { Info } from '@phosphor-icons/react/dist/csr/Info'
 import { Bot } from '@phosphor-icons/react/dist/csr/Bot'
 import { Calendar } from '@phosphor-icons/react/dist/csr/Calendar'
 import { Package } from '@phosphor-icons/react/dist/csr/Package'
+import { ClockCounterClockwise } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise'
 import { cn } from '@/lib/utils'
+import { EmptyState } from './empty-state'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -52,6 +54,16 @@ const logs = [
 ]
 
 export function LogTable() {
+  if (logs.length === 0) {
+    return (
+      <EmptyState
+        icon={ClockCounterClockwise}
+        title="No logs available"
+        description="Logs will appear here as your bots post stats to integrations."
+      />
+    )
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 flex-wrap">
