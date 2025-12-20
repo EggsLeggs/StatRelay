@@ -5,11 +5,13 @@ import { Card, CardContent } from './ui/card'
 import { Input } from './ui/input'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Bot } from '@/payload/payload-types'
+import { Bot, SupportedConnection } from '@/payload/payload-types'
 import { X } from '@phosphor-icons/react/dist/csr/X'
 import { Button } from './ui/button'
 import { EmptyState } from './empty-state'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/csr/MagnifyingGlass'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip'
+import { Media } from './media/media'
 
 interface BotGridClientProps {
   bots: Bot[]
@@ -92,6 +94,11 @@ export function BotGridClient({ bots }: BotGridClientProps) {
 }
 
 const BotCard = ({ bot }: { bot: Bot }) => {
+  const connections = bot.connections || []
+  const visibleConnectionsLimit = 3
+  const visibleConnections = connections.slice(0, visibleConnectionsLimit)
+  const remainingCount = connections.length - visibleConnectionsLimit
+
   return (
     <Link href={`/dashboard/bot/${bot.id}`} className="group">
       <Card className="hover:shadow-md transition-shadow cursor-pointer h-full">
@@ -111,6 +118,59 @@ const BotCard = ({ bot }: { bot: Bot }) => {
               <p className="text-xs text-muted-foreground truncate">ID: {bot.botId}</p>
             </div>
           </div>
+          {connections.length > 0 && (
+            <div className="flex items-center gap-2 pt-2 border-t">
+              <TooltipProvider delayDuration={300}>
+                {visibleConnections.map((connection) => {
+                  const supportedConnection = connection.supportedConnection as SupportedConnection
+                  if (!supportedConnection) return null
+
+                  return (
+                    <Tooltip key={connection.id}>
+                      <TooltipTrigger asChild>
+                        <div
+                          className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-white"
+                          style={{
+                            backgroundColor: supportedConnection.branding?.logoBackgroundColor,
+                          }}
+                        >
+                          {supportedConnection.branding?.logo && (
+                            <Media
+                              imgClassName="object-cover"
+                              className="w-3/4 h-3/4"
+                              resource={supportedConnection.branding.logo}
+                            />
+                          )}
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{supportedConnection.displayName}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  )
+                })}
+                {remainingCount > 0 && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-muted text-muted-foreground text-xs font-medium">
+                        +{remainingCount}
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <div className="space-y-1">
+                        {connections.slice(visibleConnectionsLimit).map((connection) => {
+                          const supportedConnection = connection.supportedConnection as SupportedConnection
+                          return supportedConnection ? (
+                            <p key={connection.id}>{supportedConnection.displayName}</p>
+                          ) : null
+                        })}
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+              </TooltipProvider>
+            </div>
+          )}
         </CardContent>
       </Card>
     </Link>

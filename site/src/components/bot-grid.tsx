@@ -17,6 +17,7 @@ export async function BotGrid() {
     pagination: false,
     overrideAccess: false,
     user,
+    depth: 2, // Fetch nested connection data including supportedConnection and its logo
   })
 
   if (bots.length === 0) {
