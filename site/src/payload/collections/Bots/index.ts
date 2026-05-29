@@ -9,7 +9,7 @@ export const Bots: CollectionConfig = {
     create: () => false, // TODO: Admin only
     delete: isOwner,
     read: isOwner, // TODO: Admin only
-    update: () => false, // TODO: Admin only and occasionally poll for new data
+    update: isOwner,
   },
   admin: {
     useAsTitle: 'name',
@@ -26,6 +26,11 @@ export const Bots: CollectionConfig = {
     {
       name: 'avatar',
       type: 'text',
+    },
+    {
+      name: 'active',
+      type: 'checkbox',
+      defaultValue: true,
     },
     {
       name: 'owner',

@@ -2,8 +2,9 @@ import { headers as getHeaders } from 'next/headers.js'
 import { redirect } from 'next/navigation'
 import { getPayload, Where } from 'payload'
 import config from '@payload-config'
-import { Button } from '@/components/ui/button'
-import { BotNav } from '@/components/bot-nav'
+
+import { BotProvider } from '@/components/bot-context'
+import { RecordRecentBot } from '@/components/record-recent-bot'
 
 export default async function Layout({
   children,
@@ -15,7 +16,6 @@ export default async function Layout({
   const { id } = await params
   const payload = await getPayload({ config })
   const headers = await getHeaders()
-
   const { user } = await payload.auth({ headers })
 
   const where: Where = {
@@ -34,12 +34,14 @@ export default async function Layout({
 
   if (bots.totalDocs === 0) return redirect('/dashboard')
 
-  // TODO: make this a context provider for the bot
+  const bot = bots.docs[0]
 
   return (
-    <div>
-      <BotNav bot={bots.docs[0]} />
-      <div className="p-4">{children}</div>
-    </div>
+    <BotProvider bot={bot}>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <RecordRecentBot bot={bot} />
+        {children}
+      </div>
+    </BotProvider>
   )
 }

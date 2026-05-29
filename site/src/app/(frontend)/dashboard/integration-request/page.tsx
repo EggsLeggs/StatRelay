@@ -1,18 +1,34 @@
-import { IntegrationRequestTable } from '@/components/integration-request-table'
-import { IntegrationRequestSheet } from '@/components/integration-request-sheet'
+import { headers as getHeaders } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
-export default function IntegrationRequestDashboard() {
-  return (
-    <div className="flex flex-col">
-      <header className="flex h-14 lg:h-[60px] items-center gap-4 border-b bg-gray-100/40 px-6">
-        <div className="flex flex-1 items-center gap-4">
-          <h1 className="text-xl font-semibold">Integration Requests</h1>
-        </div>
-        <IntegrationRequestSheet />
-      </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-6">
-        <IntegrationRequestTable />
-      </main>
-    </div>
-  )
+import { IntegrationRequestView } from '@/components/integration-request-view'
+
+export default async function IntegrationRequestPage() {
+  const payload = await getPayload({ config })
+  const headers = await getHeaders()
+  const { user } = await payload.auth({ headers })
+
+  const [requests, integrations] = await Promise.all([
+    payload.find({
+      collection: 'connectionRequests',
+      draft: false,
+      limit: 1000,
+      pagination: false,
+      overrideAccess: false,
+      user,
+    }),
+    payload.find({
+      collection: 'supportedConnections',
+      draft: false,
+      limit: 1000,
+      pagination: false,
+      select: {
+        displayName: true,
+        branding: true,
+      },
+    }),
+  ])
+
+  return <IntegrationRequestView requests={requests.docs} integrations={integrations} />
 }

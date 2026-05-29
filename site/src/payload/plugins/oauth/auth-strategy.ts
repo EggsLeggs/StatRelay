@@ -1,6 +1,12 @@
 import crypto from 'crypto'
 import { JWTPayload, jwtVerify } from 'jose'
-import { AuthStrategy, AuthStrategyResult, CollectionSlug, User, parseCookies } from 'payload'
+import {
+  AuthStrategy,
+  AuthStrategyResult,
+  CollectionSlug,
+  TypedUser,
+  parseCookies,
+} from 'payload'
 import { PluginTypes } from './types'
 
 export const createAuthStrategy = (
@@ -42,7 +48,7 @@ export const createAuthStrategy = (
         const userCollection = ((typeof jwtUser.collection === 'string' && jwtUser.collection) ||
           pluginOptions.authCollection ||
           'users') as CollectionSlug
-        let user: User | null = null
+        let user: TypedUser | null = null
 
         if (pluginOptions.useEmailAsIdentity) {
           if (typeof jwtUser.email !== 'string') {
@@ -58,10 +64,9 @@ export const createAuthStrategy = (
             user = (await payload.create({
               collection: userCollection,
               data: jwtUser as any,
-            })) as unknown as User
+            })) as unknown as TypedUser
           } else {
-            // coerce to User because payload warns that some collection may not have property `collection` - i.e. `PayloadMigration;
-            user = usersQuery.docs[0] as unknown as User
+            user = usersQuery.docs[0] as unknown as TypedUser
           }
         } else {
           if (typeof jwtUser[subFieldName] !== 'string') {
@@ -75,20 +80,17 @@ export const createAuthStrategy = (
             where: { [subFieldName]: { equals: jwtUser[subFieldName] } },
           })
           if (usersQuery.docs.length === 0) {
-            // coerce to User because payload warns that some collection may not have property `collection` - i.e. `PayloadMigration;
             user = (await payload.create({
               collection: userCollection,
               data: jwtUser as any,
-            })) as unknown as User
+            })) as unknown as TypedUser
           } else {
-            // coerce to User because payload warns that some collection may not have property `collection` - i.e. `PayloadMigration;
-            user = usersQuery.docs[0] as unknown as User
+            user = usersQuery.docs[0] as unknown as TypedUser
           }
         }
-        user.collection = userCollection
-
-        // Return the user object
-        return { user }
+        return {
+          user: { ...user, collection: userCollection } as TypedUser,
+        }
       } catch (e) {
         payload.logger.error(e)
         return { user: null }

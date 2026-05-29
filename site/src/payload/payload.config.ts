@@ -13,6 +13,7 @@ import { ConnectionRequests } from '@/payload/collections/ConnectionRequests'
 import { discordOAuth } from '@/payload/plugins/oauth/discord'
 import { env } from '@/env'
 import { Bots } from '@/payload/collections/Bots'
+import { BotConnections } from '@/payload/collections/BotConnections'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -27,7 +28,7 @@ export default buildConfig({
       afterLogin: ['src/payload/components/discord-oauth-login-button#DiscordOAuthLoginButton'],
     },
   },
-  collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots],
+  collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots, BotConnections],
   editor: lexicalEditor(),
   secret: env.PAYLOAD_SECRET,
   typescript: {

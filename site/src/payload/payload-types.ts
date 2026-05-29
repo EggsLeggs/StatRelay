@@ -71,7 +71,9 @@ export interface Config {
     supportedConnections: SupportedConnection;
     connectionRequests: ConnectionRequest;
     bots: Bot;
+    botConnections: BotConnection;
     users: User;
+    'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -82,7 +84,9 @@ export interface Config {
     supportedConnections: SupportedConnectionsSelect<false> | SupportedConnectionsSelect<true>;
     connectionRequests: ConnectionRequestsSelect<false> | ConnectionRequestsSelect<true>;
     bots: BotsSelect<false> | BotsSelect<true>;
+    botConnections: BotConnectionsSelect<false> | BotConnectionsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -90,12 +94,14 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
+  fallbackLocale: null;
   globals: {};
   globalsSelect: {};
   locale: null;
-  user: User & {
-    collection: 'users';
+  widgets: {
+    collections: CollectionsWidget;
   };
+  user: User;
   jobs: {
     tasks: unknown;
     workflows: unknown;
@@ -215,6 +221,7 @@ export interface User {
   email: string;
   updatedAt: string;
   createdAt: string;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -225,9 +232,45 @@ export interface Bot {
   botId?: string | null;
   name?: string | null;
   avatar?: string | null;
+  active?: boolean | null;
   owner?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "botConnections".
+ */
+export interface BotConnection {
+  id: string;
+  bot: string | Bot;
+  integration: string | SupportedConnection;
+  enabled?: boolean | null;
+  relaying?: boolean | null;
+  lastRelayAt?: string | null;
+  /**
+   * Per-integration API token or credentials for relaying stats.
+   */
+  apiToken?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-kv".
+ */
+export interface PayloadKv {
+  id: string;
+  key: string;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -251,6 +294,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'bots';
         value: string | Bot;
+      } | null)
+    | ({
+        relationTo: 'botConnections';
+        value: string | BotConnection;
       } | null)
     | ({
         relationTo: 'users';
@@ -382,7 +429,22 @@ export interface BotsSelect<T extends boolean = true> {
   botId?: T;
   name?: T;
   avatar?: T;
+  active?: T;
   owner?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "botConnections_select".
+ */
+export interface BotConnectionsSelect<T extends boolean = true> {
+  bot?: T;
+  integration?: T;
+  enabled?: T;
+  relaying?: T;
+  lastRelayAt?: T;
+  apiToken?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -400,6 +462,14 @@ export interface UsersSelect<T extends boolean = true> {
   email?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-kv_select".
+ */
+export interface PayloadKvSelect<T extends boolean = true> {
+  key?: T;
+  data?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -432,6 +502,16 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collections_widget".
+ */
+export interface CollectionsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
