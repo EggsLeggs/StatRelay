@@ -15,16 +15,18 @@ export function BotConsole({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col text-foreground">
-      <PatternedBackground />
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <BotConsoleHeader page={page} />
         <main
           className={cn(
-            'flex min-h-0 flex-1 flex-col',
+            'relative flex min-h-0 flex-1 flex-col',
             isConnections ? 'overflow-hidden' : 'overflow-y-auto px-6 py-6',
           )}
         >
-          {children}
+          {!isConnections ? <PatternedBackground /> : null}
+          <div className="relative z-10 flex min-h-0 flex-1 flex-col">
+            {children}
+          </div>
         </main>
       </div>
     </div>
