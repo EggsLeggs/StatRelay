@@ -3,19 +3,20 @@
 import { BotConnectionsFlow } from '@/components/bot-connections-flow'
 import type { BotConnection, SupportedConnection } from '@/payload/payload-types'
 
-type Integration = {
+export type CatalogIntegration = {
   id: SupportedConnection['id']
   displayName: SupportedConnection['displayName']
   branding: SupportedConnection['branding']
+  apiConfiguration?: SupportedConnection['apiConfiguration']
 }
 
 export type BotConnectionForFlow = Pick<
   BotConnection,
-  'id' | 'enabled' | 'relaying' | 'lastRelayAt' | 'integration'
+  'id' | 'enabled' | 'relaying' | 'lastRelayAt' | 'apiToken' | 'integration'
 >
 
 type Props = {
-  catalog: Integration[]
+  catalog: CatalogIntegration[]
   botConnections: BotConnectionForFlow[]
 }
 

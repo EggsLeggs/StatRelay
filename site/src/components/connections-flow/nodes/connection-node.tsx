@@ -48,7 +48,12 @@ function ConnectionNodeComponent({ data }: NodeProps) {
   return (
     <>
       <Handle type="target" position={Position.Left} className="!bg-border !w-2 !h-2" />
-      <FlowNodeCard className={cn(!nodeData.enabled && 'opacity-70')}>
+      <FlowNodeCard
+        className={cn(
+          'cursor-pointer transition-shadow hover:ring-2 hover:ring-ring/30',
+          !nodeData.enabled && 'opacity-70',
+        )}
+      >
         <div className="flex items-center gap-2.5">
           <div
             className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-md"

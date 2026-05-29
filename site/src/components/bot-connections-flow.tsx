@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import type { NodeMouseHandler } from '@xyflow/react'
 import {
   Background,
   Panel,
@@ -13,17 +14,18 @@ import {
 import '@xyflow/react/dist/style.css'
 
 import { AddBotConnectionSheet } from '@/components/add-bot-connection-sheet'
+import { BotConnectionSheet } from '@/components/bot-connection-sheet'
 import { useBot } from '@/components/bot-context'
 import { BotNode } from '@/components/connections-flow/nodes/bot-node'
 import { ConnectionNode } from '@/components/connections-flow/nodes/connection-node'
 import { StatRelayNode } from '@/components/connections-flow/nodes/stat-relay-node'
+import type { BotConnectionForFlow, CatalogIntegration } from '@/components/bot-integrations-view'
 import {
   buildFlowGraph,
   getDefaultPositions,
   nodesToLayoutPositions,
 } from '@/lib/connections-flow-layout'
 import { clearFlowLayout, getFlowLayout, saveFlowLayout } from '@/lib/connections-flow-storage'
-import type { BotConnectionForFlow } from '@/components/bot-integrations-view'
 import type { BotConnection, SupportedConnection } from '@/payload/payload-types'
 import { Button } from '@/components/ui/button'
 
@@ -33,14 +35,8 @@ const nodeTypes = {
   connection: ConnectionNode,
 }
 
-type Integration = {
-  id: SupportedConnection['id']
-  displayName: SupportedConnection['displayName']
-  branding: SupportedConnection['branding']
-}
-
 type Props = {
-  catalog: Integration[]
+  catalog: CatalogIntegration[]
   botConnections: BotConnectionForFlow[]
 }
 
@@ -56,7 +52,13 @@ function resolveIntegration(
 function FlowCanvas({ catalog, botConnections }: Props) {
   const { bot } = useBot()
   const { fitView, setNodes, setEdges, getNodes } = useReactFlow()
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [addSheetOpen, setAddSheetOpen] = useState(false)
+  const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null)
+
+  const selectedConnection = useMemo(
+    () => botConnections.find((c) => c.id === selectedConnectionId) ?? null,
+    [botConnections, selectedConnectionId],
+  )
 
   const linkedIntegrationIds = useMemo(
     () =>
@@ -107,7 +109,7 @@ function FlowCanvas({ catalog, botConnections }: Props) {
         },
         connections: connectionNodes,
         savedLayout,
-        onAddConnection: () => setSheetOpen(true),
+        onAddConnection: () => setAddSheetOpen(true),
       })
     },
     [bot, connectionNodes],
@@ -142,7 +144,7 @@ function FlowCanvas({ catalog, botConnections }: Props) {
       },
       connections: connectionNodes,
       savedLayout: defaultLayout,
-      onAddConnection: () => setSheetOpen(true),
+      onAddConnection: () => setAddSheetOpen(true),
     })
     setNodes(graph.nodes)
     setEdges(graph.edges)
@@ -155,7 +157,15 @@ function FlowCanvas({ catalog, botConnections }: Props) {
     saveFlowLayout(bot.id, nodesToLayoutPositions(getNodes()))
   }, [bot.id, getNodes])
 
-  const relayingCount = connectionNodes.filter((c) => c.relaying && c.enabled).length
+  const handleNodeClick: NodeMouseHandler = useCallback((_event, node) => {
+    if (node.type !== 'connection') return
+    const connectionId = (node.data as { connectionId?: string }).connectionId
+    if (connectionId) {
+      setSelectedConnectionId(connectionId)
+    }
+  }, [])
+
+  const activeCount = connectionNodes.filter((c) => c.enabled).length
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col">
@@ -173,13 +183,14 @@ function FlowCanvas({ catalog, botConnections }: Props) {
         maxZoom={1.5}
         proOptions={{ hideAttribution: true }}
         onNodeDragStop={handleNodeDragStop}
+        onNodeClick={handleNodeClick}
         className="!h-full !w-full bg-background [&_.react-flow__edge-path]:stroke-muted-foreground"
       >
         <Background gap={20} size={1} color="var(--pattern-dot)" />
         <Panel position="top-left" className="!m-4 flex flex-col gap-1">
           <p className="text-xs font-medium text-foreground">Connections</p>
           <p className="text-xs text-muted-foreground">
-            {botConnections.length} configured · {relayingCount} relaying
+            {botConnections.length} configured · {activeCount} active
           </p>
         </Panel>
         <Panel position="top-right" className="!m-4">
@@ -189,10 +200,17 @@ function FlowCanvas({ catalog, botConnections }: Props) {
         </Panel>
       </ReactFlow>
       <AddBotConnectionSheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
+        open={addSheetOpen}
+        onOpenChange={setAddSheetOpen}
         botId={bot.id}
         availableIntegrations={availableIntegrations}
+      />
+      <BotConnectionSheet
+        open={selectedConnectionId !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedConnectionId(null)
+        }}
+        connection={selectedConnection}
       />
     </div>
   )

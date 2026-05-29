@@ -158,7 +158,6 @@ export function buildFlowGraph({
 
   const edgeDefaults = {
     type: 'smoothstep' as const,
-    animated: false,
     style: { strokeDasharray: '6 4', stroke: 'var(--border)' },
     markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--muted-foreground)' },
   }
@@ -169,12 +168,14 @@ export function buildFlowGraph({
       source: BOT_NODE_ID,
       target: STAT_RELAY_NODE_ID,
       ...edgeDefaults,
+      animated: statRelay.active,
     },
     ...connections.map((connection) => ({
       id: `edge-relay-${connection.id}`,
       source: STAT_RELAY_NODE_ID,
       target: connectionNodeId(connection.id),
       ...edgeDefaults,
+      animated: statRelay.active && connection.enabled,
     })),
   ]
 

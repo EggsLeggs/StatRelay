@@ -5,21 +5,16 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { createBotConnection } from '@/actions/botConnections'
+import { IntegrationSupportedStats } from '@/components/integration-supported-stats'
 import { Media } from '@/components/media/media'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import type { SupportedConnection } from '@/payload/payload-types'
-
-type Integration = {
-  id: SupportedConnection['id']
-  displayName: SupportedConnection['displayName']
-  branding: SupportedConnection['branding']
-}
+import type { CatalogIntegration } from '@/components/bot-integrations-view'
 
 type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
   botId: string
-  availableIntegrations: Integration[]
+  availableIntegrations: CatalogIntegration[]
 }
 
 export function AddBotConnectionSheet({
@@ -67,29 +62,32 @@ export function AddBotConnectionSheet({
               {availableIntegrations.map((integration) => (
                 <li
                   key={integration.id}
-                  className="flex items-center gap-3 rounded-lg border border-border bg-card p-3"
+                  className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3"
                 >
-                  <div
-                    className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
-                    style={{ backgroundColor: integration.branding.logoBackgroundColor }}
-                  >
-                    <Media
-                      imgClassName="object-cover"
-                      className="h-2/3 w-2/3"
-                      resource={integration.branding.logo}
-                    />
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md"
+                      style={{ backgroundColor: integration.branding.logoBackgroundColor }}
+                    >
+                      <Media
+                        imgClassName="object-cover"
+                        className="h-2/3 w-2/3"
+                        resource={integration.branding.logo}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{integration.displayName}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn-primary shrink-0 px-3 py-1.5 text-xs"
+                      disabled={isPending}
+                      onClick={() => handleConnect(integration.id)}
+                    >
+                      {pendingId === integration.id ? 'Connecting…' : 'Connect'}
+                    </button>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{integration.displayName}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-primary shrink-0 px-3 py-1.5 text-xs"
-                    disabled={isPending}
-                    onClick={() => handleConnect(integration.id)}
-                  >
-                    {pendingId === integration.id ? 'Connecting…' : 'Connect'}
-                  </button>
+                  <IntegrationSupportedStats integration={integration} />
                 </li>
               ))}
             </ul>

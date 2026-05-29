@@ -144,4 +144,8 @@
   .react-flow__panel {
     margin: 0;
   }
+
+  .react-flow__edge.animated .react-flow__edge-path {
+    animation-duration: 2.75s;
+  }
 }

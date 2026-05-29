@@ -4,6 +4,16 @@ import config from '@payload-config'
 
 import { BotIntegrationsView } from '@/components/bot-integrations-view'
 
+const integrationSelect = {
+  displayName: true,
+  branding: true,
+  apiConfiguration: {
+    postStats: {
+      bodyOptions: true,
+    },
+  },
+} as const
+
 export default async function BotIntegrationsPage({
   params,
 }: {
@@ -20,10 +30,7 @@ export default async function BotIntegrationsPage({
       draft: false,
       limit: 1000,
       pagination: false,
-      select: {
-        displayName: true,
-        branding: true,
-      },
+      select: integrationSelect,
     }),
     payload.find({
       collection: 'botConnections',
@@ -39,6 +46,7 @@ export default async function BotIntegrationsPage({
         enabled: true,
         relaying: true,
         lastRelayAt: true,
+        apiToken: true,
         integration: true,
       },
     }),
