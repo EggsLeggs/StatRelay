@@ -21,7 +21,7 @@ export default async function BotApiPage({ params }: { params: Promise<{ id: str
       userCount: true,
     },
     user: user ?? undefined,
-    overrideAccess: true,
+    overrideAccess: false,
   })
 
   return (
