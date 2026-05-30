@@ -43,11 +43,12 @@ type Props = {
 const primaryNav: NavItem[] = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutGrid, shortcut: 'd' },
   { href: '/dashboard/logs', label: 'Logs', icon: ScrollText, shortcut: 'l' },
-  { href: '/docs', label: 'Docs', icon: BookOpen, external: true },
 ]
 
+const docsNav: NavItem[] = [{ href: '/dashboard/docs', label: 'Docs', icon: BookOpen }]
+
 const settingsNav: NavItem[] = [
-  { href: '/dashboard/billing', label: 'Billing', icon: CreditCard, disabled: true },
+  { href: '/dashboard/billing', label: 'Billing', icon: CreditCard },
   {
     href: '/dashboard/integration-request',
     label: 'Request Integration',
@@ -210,6 +211,10 @@ export function AppSidebar({ userName, userEmail, userAvatar }: Props) {
 
       <nav className="flex flex-1 flex-col gap-1 px-2 py-2">
         {primaryNav.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
+        ))}
+
+        {docsNav.map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} collapsed={collapsed} />
         ))}
 

@@ -2,10 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { LogOut, User } from 'lucide-react'
+import { LogOut, Pause, Play, User } from 'lucide-react'
 import { useTheme } from 'next-themes'
 
 import { useAuth } from '@/providers/Auth'
+import { useConnectionAnimationsPaused } from '@/hooks/use-connection-animations-paused'
+import { useUserPreferences } from '@/providers/UserPreferences'
+import type { UserTheme } from '@/lib/user-preferences'
+import { CookiePreferencesButton } from '@/components/cookie-preferences-button'
 
 type Props = {
   userName: string
@@ -22,7 +26,9 @@ const themes = [
 
 export function UserMenu({ userName, userEmail, userAvatar, collapsed }: Props) {
   const { logout } = useAuth()
-  const { theme, setTheme } = useTheme()
+  const { theme } = useTheme()
+  const { setThemePreference } = useUserPreferences()
+  const [animationsPaused, setAnimationsPaused] = useConnectionAnimationsPaused()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -80,7 +86,7 @@ export function UserMenu({ userName, userEmail, userAvatar, collapsed }: Props) 
               <button
                 key={id}
                 type="button"
-                onClick={() => setTheme(id)}
+                onClick={() => setThemePreference(id as UserTheme)}
                 className="flex w-full items-center rounded-[5px] px-3 py-2 text-left text-xs hover:bg-secondary"
               >
                 <span
@@ -91,6 +97,22 @@ export function UserMenu({ userName, userEmail, userAvatar, collapsed }: Props) 
                 {label}
               </button>
             ))}
+          </div>
+          <div className="border-t border-border">
+            <p className="px-3 py-2 text-xs text-muted-foreground">Preferences</p>
+            <button
+              type="button"
+              onClick={() => setAnimationsPaused(!animationsPaused)}
+              className="flex w-full items-center gap-2 px-3 py-2 text-sm text-muted-foreground hover:bg-secondary"
+            >
+              {animationsPaused ? (
+                <Play className="h-4 w-4 shrink-0" />
+              ) : (
+                <Pause className="h-4 w-4 shrink-0" />
+              )}
+              {animationsPaused ? 'Play animations' : 'Pause animations'}
+            </button>
+            <CookiePreferencesButton />
           </div>
           <div className="border-t border-border" />
           <button

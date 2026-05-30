@@ -1,20 +1,11 @@
 'use server'
 
-import { headers as getHeaders } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-type ActionResult = { error: string | null }
+import { getAuthenticatedPayload } from '@/lib/payload-auth'
 
-async function getAuthenticatedPayload() {
-  const payload = await getPayload({ config })
-  const headers = await getHeaders()
-  const { user } = await payload.auth({ headers })
-  if (!user) {
-    throw new Error('Unauthorized')
-  }
-  return { payload, user }
-}
+type ActionResult = { error: string | null }
 
 async function assertBotOwnership(
   payload: Awaited<ReturnType<typeof getPayload>>,
@@ -92,11 +83,24 @@ export async function deleteBotConnection(id: string): Promise<ActionResult> {
   try {
     const { payload, user } = await getAuthenticatedPayload()
 
+    const existing = await payload.findByID({
+      collection: 'botConnections',
+      id,
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    const botId = typeof existing.bot === 'string' ? existing.bot : existing.bot?.id
+    if (!botId) {
+      return { error: 'Connection not found' }
+    }
+
+    await assertBotOwnership(payload, botId, user)
+
     await payload.delete({
       collection: 'botConnections',
       id,
-      user,
-      overrideAccess: false,
+      overrideAccess: true,
     })
 
     return { error: null }

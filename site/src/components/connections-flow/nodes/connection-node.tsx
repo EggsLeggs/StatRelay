@@ -2,7 +2,7 @@
 
 import { memo } from 'react'
 import { formatDistanceToNow } from 'date-fns'
-import { Circle, CircleOff } from 'lucide-react'
+import { Circle, CircleCheck, CircleOff } from 'lucide-react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 
 import { Media } from '@/components/media/media'
@@ -15,7 +15,16 @@ function ConnectionStatus({ data }: { data: ConnectionNodeData }) {
     return (
       <p className="flex items-center gap-1 text-xs text-muted-foreground">
         <CircleOff className="h-3 w-3 shrink-0" />
-        Disabled
+        Inactive
+      </p>
+    )
+  }
+
+  if (!data.configured) {
+    return (
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        <CircleOff className="h-3 w-3 shrink-0" />
+        Unconfigured
       </p>
     )
   }
@@ -39,7 +48,12 @@ function ConnectionStatus({ data }: { data: ConnectionNodeData }) {
     )
   }
 
-  return <p className="text-xs text-muted-foreground">Configured</p>
+  return (
+    <p className="flex items-center gap-1 text-xs text-muted-foreground">
+      <CircleCheck className="h-3 w-3 shrink-0" />
+      Configured
+    </p>
+  )
 }
 
 function ConnectionNodeComponent({ data }: NodeProps) {
@@ -47,7 +61,7 @@ function ConnectionNodeComponent({ data }: NodeProps) {
 
   return (
     <>
-      <Handle type="target" position={Position.Left} className="!bg-border !w-2 !h-2" />
+      <Handle type="target" position={Position.Left} />
       <FlowNodeCard
         className={cn(
           'cursor-pointer transition-shadow hover:ring-2 hover:ring-ring/30',

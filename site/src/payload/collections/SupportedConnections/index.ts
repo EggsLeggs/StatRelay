@@ -65,6 +65,23 @@ export const SupportedConnections: CollectionConfig = {
               required: true,
             },
             {
+              name: 'relayMinIntervalMs',
+              type: 'number',
+              defaultValue: 1000,
+              admin: {
+                description:
+                  'Minimum milliseconds between outbound relay requests to this service (global IP rate limit).',
+              },
+            },
+            {
+              name: 'lastRelaySentAt',
+              type: 'date',
+              admin: {
+                readOnly: true,
+                hidden: true,
+              },
+            },
+            {
               name: 'postStats',
               label: 'Post Stats Configuration',
               type: 'group',

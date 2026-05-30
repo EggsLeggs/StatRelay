@@ -9,6 +9,17 @@ import { LoaderCircle, X } from 'lucide-react'
 import { Card, CardDescription, CardTitle } from './ui/card'
 import Image from 'next/image'
 
+async function readErrorMessage(res: Response) {
+  try {
+    const data = await res.json()
+    if (typeof data?.message === 'string') return data.message
+  } catch {
+    // Fall back to status text when the response is not JSON.
+  }
+
+  return res.statusText || 'Something went wrong'
+}
+
 export function NewBotForm() {
   // TODO Swap out with add bot endpoint
   // const { state, formAction, isPending } = useResettableActionState<{
@@ -41,7 +52,7 @@ export function NewBotForm() {
       const data = await res.json()
       setBotDetails(data)
     } else {
-      setFindBotError(res.statusText)
+      setFindBotError(await readErrorMessage(res))
       setBotDetails(undefined)
       // setStep(1)
     }
@@ -63,7 +74,7 @@ export function NewBotForm() {
       const id = data.id
       window.location.href = `/dashboard/bot/${id}`
     } else {
-      setFindBotError(res.statusText)
+      setFindBotError(await readErrorMessage(res))
       setBotDetails(undefined)
     }
     setIsPending(false)

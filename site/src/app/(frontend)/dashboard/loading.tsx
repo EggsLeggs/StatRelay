@@ -1,9 +1,10 @@
-import { dashboardContentClassName } from '@/lib/dashboard-layout'
+import { dashboardContentClassName, dashboardScrollClassName } from '@/lib/dashboard-layout'
 import { cn } from '@/lib/utils'
 
 export default function DashboardLoading() {
   return (
-    <div className={cn(dashboardContentClassName, 'flex w-full flex-1 flex-col')}>
+    <div className={dashboardScrollClassName}>
+      <div className={cn(dashboardContentClassName, 'flex min-h-full w-full flex-col')}>
       <header className="mb-6 flex items-start justify-between gap-4">
         <div className="h-8 w-24 animate-pulse rounded-md bg-muted/40" aria-hidden />
         <div className="h-9 w-20 animate-pulse rounded-lg bg-muted/40" aria-hidden />
@@ -16,6 +17,7 @@ export default function DashboardLoading() {
             aria-hidden
           />
         ))}
+      </div>
       </div>
     </div>
   )

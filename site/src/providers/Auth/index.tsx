@@ -7,8 +7,6 @@ import type { User } from '@/payload/payload-types'
 import type { AuthContext, Login, Logout } from './types'
 
 import { rest } from './rest'
-import { redirect } from 'next/navigation'
-import { env } from '@/env'
 import qs from 'qs'
 
 const Context = createContext({} as AuthContext)
@@ -17,18 +15,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<null | User>()
   const [permissions, setPermissions] = useState<null | Permissions>(null)
 
-  const login = useCallback<Login>(async (redirectUrl) => {
+  const login = useCallback<Login>((redirectUrl) => {
     const state = {
       redirect: redirectUrl,
     }
 
-    redirect(`/api/users/oauth/discord?state=${encodeURIComponent(qs.stringify(state))}`)
+    window.location.assign(
+      `/api/users/oauth/discord?state=${encodeURIComponent(qs.stringify(state))}`,
+    )
+
+    return Promise.resolve()
   }, [])
 
   const logout = useCallback<Logout>(async () => {
     await rest(`/api/users/logout`)
     setUser(null)
-    redirect('/')
+    window.location.assign('/')
   }, [])
 
   // On mount, get user and set

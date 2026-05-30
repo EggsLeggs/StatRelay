@@ -34,3 +34,13 @@ export function recordRecentBot(bot: Omit<RecentBot, 'accessedAt'>) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
   window.dispatchEvent(new Event(RECENT_BOTS_UPDATED_EVENT))
 }
+
+export function removeRecentBot(id: string) {
+  if (typeof window === 'undefined') return
+
+  const updated = getRecentBots().filter((entry) => entry.id !== id)
+  if (updated.length === getRecentBots().length) return
+
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+  window.dispatchEvent(new Event(RECENT_BOTS_UPDATED_EVENT))
+}

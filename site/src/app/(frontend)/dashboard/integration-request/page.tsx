@@ -15,6 +15,7 @@ export default async function IntegrationRequestPage() {
       draft: false,
       limit: 1000,
       pagination: false,
+      depth: 1,
       overrideAccess: false,
       user,
     }),
@@ -27,8 +28,16 @@ export default async function IntegrationRequestPage() {
         displayName: true,
         branding: true,
       },
+      overrideAccess: false,
+      user,
     }),
   ])
 
-  return <IntegrationRequestView requests={requests.docs} integrations={integrations} />
+  return (
+    <IntegrationRequestView
+      requests={requests.docs}
+      integrations={integrations}
+      currentUserId={user?.id ?? ''}
+    />
+  )
 }

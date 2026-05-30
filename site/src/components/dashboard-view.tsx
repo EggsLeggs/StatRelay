@@ -6,6 +6,7 @@ import { BotCard } from '@/components/bot-card'
 import { DashboardEmptyState, DashboardPage } from '@/components/dashboard-page'
 import { DashboardTabs } from '@/components/dashboard-tabs'
 import { NewBotSheet } from '@/components/new-bot-sheet'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import type { Bot } from '@/payload/payload-types'
 
 type Tab = 'all' | 'active' | 'inactive'
@@ -59,11 +60,13 @@ export function DashboardView({ bots }: Props) {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((bot) => (
-            <BotCard key={bot.id} bot={bot} />
-          ))}
-        </div>
+        <TooltipProvider delayDuration={200}>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((bot, index) => (
+              <BotCard key={bot.id} bot={bot} priority={index === 0} />
+            ))}
+          </div>
+        </TooltipProvider>
       )}
 
       <NewBotSheet open={modalOpen} onOpenChange={setModalOpen} />

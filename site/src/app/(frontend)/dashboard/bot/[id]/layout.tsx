@@ -30,6 +30,15 @@ export default async function Layout({
     limit: 1,
     overrideAccess: false,
     user,
+    select: {
+      botId: true,
+      name: true,
+      avatar: true,
+      active: true,
+      owner: true,
+      updatedAt: true,
+      createdAt: true,
+    },
   })
 
   if (bots.totalDocs === 0) return redirect('/dashboard')

@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { NodeMouseHandler } from '@xyflow/react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { NodeMouseHandler, OnNodeDrag } from '@xyflow/react'
 import {
   Background,
   Panel,
@@ -13,6 +13,7 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 
+import { useConnectionsFlowLayoutSave } from '@/hooks/use-connections-flow-layout-save'
 import { AddBotConnectionSheet } from '@/components/add-bot-connection-sheet'
 import { BotConnectionSheet } from '@/components/bot-connection-sheet'
 import { useBot } from '@/components/bot-context'
@@ -23,9 +24,11 @@ import type { BotConnectionForFlow, CatalogIntegration } from '@/components/bot-
 import {
   buildFlowGraph,
   getDefaultPositions,
+  mergeNodePositions,
   nodesToLayoutPositions,
+  type FlowLayoutPosition,
 } from '@/lib/connections-flow-layout'
-import { clearFlowLayout, getFlowLayout, saveFlowLayout } from '@/lib/connections-flow-storage'
+import { useConnectionAnimationsPaused } from '@/hooks/use-connection-animations-paused'
 import type { BotConnection, SupportedConnection } from '@/payload/payload-types'
 import { Button } from '@/components/ui/button'
 
@@ -38,6 +41,7 @@ const nodeTypes = {
 type Props = {
   catalog: CatalogIntegration[]
   botConnections: BotConnectionForFlow[]
+  savedLayout: FlowLayoutPosition[] | null
 }
 
 function resolveIntegration(
@@ -49,11 +53,23 @@ function resolveIntegration(
   return null
 }
 
-function FlowCanvas({ catalog, botConnections }: Props) {
+function FlowCanvas({ catalog, botConnections, savedLayout: initialSavedLayout }: Props) {
   const { bot } = useBot()
-  const { fitView, setNodes, setEdges, getNodes } = useReactFlow()
+  const { fitView, setNodes, setEdges } = useReactFlow()
   const [addSheetOpen, setAddSheetOpen] = useState(false)
   const [selectedConnectionId, setSelectedConnectionId] = useState<string | null>(null)
+  const positionsDirtyRef = useRef(false)
+  const shouldCenterViewRef = useRef(true)
+  const savedLayoutRef = useRef(initialSavedLayout)
+  const { persistLayout, isSavingLayout } = useConnectionsFlowLayoutSave(bot.id)
+  const [animationsPaused] = useConnectionAnimationsPaused()
+  const animationsEnabled = !animationsPaused
+
+  useEffect(() => {
+    savedLayoutRef.current = initialSavedLayout
+    positionsDirtyRef.current = false
+    shouldCenterViewRef.current = true
+  }, [bot.id, initialSavedLayout])
 
   const selectedConnection = useMemo(
     () => botConnections.find((c) => c.id === selectedConnectionId) ?? null,
@@ -88,6 +104,7 @@ function FlowCanvas({ catalog, botConnections }: Props) {
             logoBackgroundColor: integration.branding.logoBackgroundColor,
             logo: integration.branding.logo,
             enabled: connection.enabled !== false,
+            configured: Boolean(connection.apiToken?.trim()),
             relaying: connection.relaying === true,
             lastRelayAt: connection.lastRelayAt ?? null,
           }
@@ -96,23 +113,47 @@ function FlowCanvas({ catalog, botConnections }: Props) {
     [botConnections],
   )
 
+  const connectionIdsKey = useMemo(
+    () =>
+      connectionNodes
+        .map((c) => c.id)
+        .sort()
+        .join(','),
+    [connectionNodes],
+  )
+
+  useEffect(() => {
+    shouldCenterViewRef.current = true
+  }, [connectionIdsKey])
+
   const buildGraph = useCallback(
-    (savedLayout: ReturnType<typeof getFlowLayout>) => {
+    (savedLayout: FlowLayoutPosition[] | null) => {
       return buildFlowGraph({
         bot: {
           name: bot.name ?? 'Untitled bot',
           botId: bot.botId ?? null,
+          internalId: bot.id,
           avatar: bot.avatar ?? null,
         },
         statRelay: {
           active: bot.active !== false,
+          internalId: bot.id,
         },
         connections: connectionNodes,
         savedLayout,
         onAddConnection: () => setAddSheetOpen(true),
+        animationsEnabled,
       })
     },
-    [bot, connectionNodes],
+    [
+      bot.active,
+      bot.avatar,
+      bot.botId,
+      bot.id,
+      bot.name,
+      connectionNodes,
+      animationsEnabled,
+    ],
   )
 
   const initialGraph = useMemo(() => buildGraph(null), [buildGraph])
@@ -121,41 +162,70 @@ function FlowCanvas({ catalog, botConnections }: Props) {
   const [edges, setEdgesState, onEdgesChange] = useEdgesState(initialGraph.edges)
 
   useEffect(() => {
-    const saved = getFlowLayout(bot.id)
+    const saved = savedLayoutRef.current
     const graph = buildGraph(saved)
-    setNodesState(graph.nodes)
+
+    setNodesState((current) =>
+      mergeNodePositions(graph.nodes, current, saved, positionsDirtyRef.current),
+    )
     setEdgesState(graph.edges)
+
+    if (!shouldCenterViewRef.current) return
+
+    shouldCenterViewRef.current = false
     requestAnimationFrame(() => {
       fitView({ padding: 0.25, duration: 200 })
     })
-  }, [bot.id, buildGraph, fitView, setNodesState, setEdgesState])
+  }, [bot.id, buildGraph, setNodesState, setEdgesState, fitView])
 
   const handleAutoArrange = useCallback(() => {
-    clearFlowLayout(bot.id)
+    positionsDirtyRef.current = false
+    savedLayoutRef.current = null
+    persistLayout(null)
     const defaultLayout = getDefaultPositions(connectionNodes.length)
     const graph = buildFlowGraph({
       bot: {
         name: bot.name ?? 'Untitled bot',
         botId: bot.botId ?? null,
+        internalId: bot.id,
         avatar: bot.avatar ?? null,
       },
       statRelay: {
         active: bot.active !== false,
+        internalId: bot.id,
       },
       connections: connectionNodes,
       savedLayout: defaultLayout,
       onAddConnection: () => setAddSheetOpen(true),
+      animationsEnabled,
     })
     setNodes(graph.nodes)
     setEdges(graph.edges)
     requestAnimationFrame(() => {
       fitView({ padding: 0.25, duration: 300 })
     })
-  }, [bot, connectionNodes, fitView, setNodes, setEdges])
+  }, [bot, connectionNodes, fitView, setNodes, setEdges, animationsEnabled, persistLayout])
 
-  const handleNodeDragStop = useCallback(() => {
-    saveFlowLayout(bot.id, nodesToLayoutPositions(getNodes()))
-  }, [bot.id, getNodes])
+  const nodesRef = useRef(nodes)
+  nodesRef.current = nodes
+
+  const handleNodeDragStop = useCallback<OnNodeDrag>(
+    (_event, _node, draggedNodes) => {
+      const draggedPositions = new Map(draggedNodes.map((node) => [node.id, node.position]))
+      const mergedNodes = nodesRef.current.map((node) => {
+        const position = draggedPositions.get(node.id)
+        return position ? { ...node, position } : node
+      })
+      const sourceNodes = mergedNodes.length > 0 ? mergedNodes : draggedNodes
+      if (sourceNodes.length === 0) return
+
+      const positions = nodesToLayoutPositions(sourceNodes)
+      positionsDirtyRef.current = true
+      savedLayoutRef.current = positions
+      persistLayout(positions)
+    },
+    [persistLayout],
+  )
 
   const handleNodeClick: NodeMouseHandler = useCallback((_event, node) => {
     if (node.type !== 'connection') return
@@ -165,7 +235,18 @@ function FlowCanvas({ catalog, botConnections }: Props) {
     }
   }, [])
 
-  const activeCount = connectionNodes.filter((c) => c.enabled).length
+  const connectionSummary = useMemo(() => {
+    const configuredCount = connectionNodes.filter((c) => c.configured).length
+    const unconfiguredCount = connectionNodes.filter((c) => !c.configured).length
+    const activeCount = connectionNodes.filter((c) => c.enabled).length
+
+    const parts: string[] = []
+    if (configuredCount > 0) parts.push(`${configuredCount} configured`)
+    if (unconfiguredCount > 0) parts.push(`${unconfiguredCount} unconfigured`)
+    parts.push(`${activeCount} active`)
+
+    return parts.join(' · ')
+  }, [connectionNodes])
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col">
@@ -188,12 +269,18 @@ function FlowCanvas({ catalog, botConnections }: Props) {
       >
         <Background gap={20} size={1} color="var(--pattern-dot)" />
         <Panel position="top-left" className="!m-4 flex flex-col gap-1">
-          <p className="text-xs font-medium text-foreground">Connections</p>
-          <p className="text-xs text-muted-foreground">
-            {botConnections.length} configured · {activeCount} active
-          </p>
+          <div className="flex items-center gap-2">
+            <p className="text-xs font-medium text-foreground">Connections</p>
+            {isSavingLayout ? (
+              <p className="text-xs text-muted-foreground">Saving layout…</p>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">{connectionSummary}</p>
         </Panel>
-        <Panel position="top-right" className="!m-4">
+        <Panel position="top-right" className="!m-4 flex gap-2">
+          <Button type="button" variant="secondary" size="sm" onClick={() => setAddSheetOpen(true)}>
+            Add connection
+          </Button>
           <Button type="button" variant="secondary" size="sm" onClick={handleAutoArrange}>
             Auto arrange
           </Button>

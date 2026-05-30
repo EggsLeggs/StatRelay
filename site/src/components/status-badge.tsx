@@ -17,7 +17,7 @@ const integrationStatusVariants: Record<
   ComponentProps<typeof Badge>['variant']
 > = {
   pending: 'muted',
-  accepted: 'secondary',
+  assigned: 'secondary',
   implemented: 'default',
   rejected: 'destructive',
 }

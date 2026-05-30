@@ -20,6 +20,7 @@ export function BotStatusToggle() {
   const isActive = bot.active !== false
   const [stateActive, setStateActive] = useState(isActive)
   const [updating, setUpdating] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     setStateActive(bot.active !== false)
@@ -29,6 +30,7 @@ export function BotStatusToggle() {
     if (updating || nextActive === stateActive) return
 
     const previous = stateActive
+    setError(null)
     setStateActive(nextActive)
     setUpdating(true)
 
@@ -41,7 +43,14 @@ export function BotStatusToggle() {
 
       if (!res.ok) {
         setStateActive(previous)
-        window.alert('Failed to update bot status. Please try again.')
+        let message = 'Failed to update bot status. Please try again.'
+        try {
+          const data = (await res.json()) as { message?: string; errors?: Array<{ message?: string }> }
+          message = data.message ?? data.errors?.[0]?.message ?? message
+        } catch {
+          // keep default message
+        }
+        setError(message)
         return
       }
 
@@ -51,7 +60,7 @@ export function BotStatusToggle() {
       router.refresh()
     } catch {
       setStateActive(previous)
-      window.alert('Something went wrong. Please try again.')
+      setError('Something went wrong. Please try again.')
     } finally {
       setUpdating(false)
     }
@@ -66,10 +75,10 @@ export function BotStatusToggle() {
           ) : (
             <CircleOff className="h-4 w-4" />
           )}
-          Status
+          {stateActive ? 'Active' : 'Inactive'}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-40 p-1" align="end">
+      <PopoverContent className="w-52 p-1" align="end">
         {statusOptions.map((option) => {
           const selected = option.key === 'active' ? stateActive : !stateActive
           return (
@@ -88,6 +97,7 @@ export function BotStatusToggle() {
             </button>
           )
         })}
+        {error ? <p className="px-2 py-1.5 text-xs text-destructive">{error}</p> : null}
       </PopoverContent>
     </Popover>
   )

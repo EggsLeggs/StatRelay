@@ -1,7 +1,36 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, PayloadRequest } from 'payload'
+import { APIError } from 'payload'
+
+import { canCreateBot, canSetBotActive } from '@/lib/billing'
+import type { Bot, User } from '@/payload/payload-types'
 
 import isOwner from './access/collection/isOwner'
 import { getNewBotInfo, postNewBotInfo } from './endpoints/details'
+import { postBotRelay } from './endpoints/relay'
+
+async function getOwnerBots(req: PayloadRequest, ownerId: string) {
+  const result = await req.payload.find({
+    collection: 'bots',
+    where: {
+      owner: { equals: ownerId },
+    },
+    limit: 100,
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+  })
+
+  return result.docs as Bot[]
+}
+
+async function getOwnerUser(req: PayloadRequest, ownerId: string): Promise<User> {
+  return req.payload.findByID({
+    collection: 'users',
+    id: ownerId,
+    depth: 0,
+    overrideAccess: true,
+  }) as Promise<User>
+}
 
 export const Bots: CollectionConfig = {
   slug: 'bots',
@@ -38,17 +67,123 @@ export const Bots: CollectionConfig = {
       relationTo: 'users',
       hasMany: false,
     },
+    {
+      name: 'authTokenHash',
+      type: 'text',
+      admin: {
+        hidden: true,
+        readOnly: true,
+        description: 'Hashed bearer token for posting stats to StatRelay.',
+      },
+    },
+    {
+      name: 'userCount',
+      type: 'number',
+      admin: {
+        readOnly: true,
+      },
+    },
+    {
+      name: 'serverCount',
+      type: 'number',
+      admin: {
+        readOnly: true,
+      },
+    },
+    {
+      name: 'shardCount',
+      type: 'number',
+      admin: {
+        readOnly: true,
+      },
+    },
+    {
+      name: 'statsUpdatedAt',
+      type: 'date',
+      admin: {
+        readOnly: true,
+      },
+    },
+    {
+      name: 'connectionsFlowLayout',
+      type: 'array',
+      admin: {
+        hidden: true,
+        description: 'Saved node positions for the connections flow canvas.',
+      },
+      fields: [
+        {
+          name: 'id',
+          type: 'text',
+          required: true,
+        },
+        {
+          name: 'x',
+          type: 'number',
+          required: true,
+        },
+        {
+          name: 'y',
+          type: 'number',
+          required: true,
+        },
+      ],
+    },
   ],
   hooks: {
     beforeChange: [
-      async ({ req: { user }, operation, data }) => {
-        if (operation === 'create' && user) {
-          data.owner = user.id
+      async ({ req, operation, data, originalDoc }) => {
+        const ownerId =
+          typeof data.owner === 'string'
+            ? data.owner
+            : data.owner?.id ??
+              (typeof originalDoc?.owner === 'string'
+                ? originalDoc.owner
+                : originalDoc?.owner?.id) ??
+              req.user?.id
+
+        if (!ownerId) {
+          return data
         }
+
+        if (operation === 'create' && req.user) {
+          data.owner = req.user.id
+
+          const ownerBots = await getOwnerBots(req, req.user.id)
+          const owner = await getOwnerUser(req, req.user.id)
+          const createCheck = canCreateBot(owner, ownerBots.length)
+
+          if (!createCheck.allowed) {
+            throw new APIError(createCheck.reason ?? 'Bot limit reached.', 403)
+          }
+
+          if (data.active !== false) {
+            const activeCheck = canSetBotActive(owner, ownerBots, 'new-bot', true)
+
+            if (!activeCheck.allowed) {
+              throw new APIError(activeCheck.reason ?? 'Cannot activate bot.', 403)
+            }
+          }
+        }
+
+        if (data.active === true) {
+          const owner = await getOwnerUser(req, ownerId)
+          const ownerBots = await getOwnerBots(req, ownerId)
+          const targetBotId = originalDoc?.id
+
+          if (targetBotId) {
+            const activeCheck = canSetBotActive(owner, ownerBots, targetBotId, true)
+
+            if (!activeCheck.allowed) {
+              throw new APIError(activeCheck.reason ?? 'Cannot activate bot.', 403)
+            }
+          }
+        }
+
         return data
       },
     ],
   },
-  endpoints: [getNewBotInfo, postNewBotInfo],
+  endpoints: [getNewBotInfo, postNewBotInfo, postBotRelay],
   timestamps: true,
 }

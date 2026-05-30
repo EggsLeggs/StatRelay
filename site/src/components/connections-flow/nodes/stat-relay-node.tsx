@@ -1,41 +1,58 @@
 'use client'
 
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { Atom, CircleCheck, CircleOff, Plus } from 'lucide-react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 
 import type { StatRelayNodeData } from '@/lib/connections-flow-layout'
 import { FlowNodeCard } from '@/components/connections-flow/nodes/flow-node-card'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
 
 function StatRelayNodeComponent({ data }: NodeProps) {
-  const { active, onAddConnection } = data as StatRelayNodeData
+  const { active, internalId, onAddConnection } = data as StatRelayNodeData
+  const [copied, setCopied] = useState(false)
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(internalId)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
+  }
+
+  const statusLabel = active ? 'Active' : 'Inactive'
+  const StatusIcon = active ? CircleCheck : CircleOff
 
   return (
     <>
-      <Handle type="target" position={Position.Left} className="!bg-border !w-2 !h-2" />
+      <Handle type="target" position={Position.Left} />
       <div className="relative">
-        <FlowNodeCard>
+        <FlowNodeCard
+          className="group/statrelay w-[244px] cursor-pointer pr-5 transition-shadow hover:ring-2 hover:ring-ring/30"
+          onClick={() => void handleCopy()}
+        >
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <Atom className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">Stat Relay</p>
-              <p
-                className={cn(
-                  'flex items-center gap-1 text-xs',
-                  active ? 'text-foreground' : 'text-muted-foreground',
-                )}
-              >
-                {active ? (
-                  <CircleCheck className="h-3 w-3 shrink-0" />
-                ) : (
-                  <CircleOff className="h-3 w-3 shrink-0" />
-                )}
-                {active ? 'Active' : 'Inactive'}
-              </p>
+              <p className="truncate text-sm font-medium leading-tight">StatRelay</p>
+              {copied ? (
+                <p className="truncate font-mono text-xs text-muted-foreground">Copied!</p>
+              ) : (
+                <div className="relative h-4 overflow-hidden">
+                  <div className="transition-transform duration-300 ease-out group-hover/statrelay:-translate-y-1/2">
+                    <p className="flex items-center gap-1 truncate text-xs leading-4 text-muted-foreground">
+                      <StatusIcon className="h-3 w-3 shrink-0" />
+                      {statusLabel}
+                    </p>
+                    <p
+                      className="flex items-center truncate font-mono text-[11px] leading-4 text-muted-foreground tabular-nums"
+                      title={internalId}
+                    >
+                      {internalId}
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </FlowNodeCard>
@@ -53,7 +70,7 @@ function StatRelayNodeComponent({ data }: NodeProps) {
           <Plus className="h-3.5 w-3.5" />
         </Button>
       </div>
-      <Handle type="source" position={Position.Right} className="!bg-border !w-2 !h-2 !right-0" />
+      <Handle type="source" position={Position.Right} className="!right-0" />
     </>
   )
 }

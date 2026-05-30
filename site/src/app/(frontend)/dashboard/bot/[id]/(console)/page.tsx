@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { BotIntegrationsView } from '@/components/bot-integrations-view'
+import { normalizeFlowLayout } from '@/lib/connections-flow-layout'
 
 const integrationSelect = {
   displayName: true,
@@ -24,7 +25,7 @@ export default async function BotIntegrationsPage({
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 
-  const [integrations, botConnections] = await Promise.all([
+  const [integrations, botConnections, bot] = await Promise.all([
     payload.find({
       collection: 'supportedConnections',
       draft: false,
@@ -50,12 +51,25 @@ export default async function BotIntegrationsPage({
         integration: true,
       },
     }),
+    payload.findByID({
+      collection: 'bots',
+      id,
+      depth: 0,
+      overrideAccess: false,
+      user: user ?? undefined,
+      select: {
+        connectionsFlowLayout: true,
+      },
+    }),
   ])
+
+  const savedLayout = normalizeFlowLayout(bot.connectionsFlowLayout)
 
   return (
     <BotIntegrationsView
       catalog={integrations.docs}
       botConnections={botConnections.docs}
+      savedLayout={savedLayout}
     />
   )
 }

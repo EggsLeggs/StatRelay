@@ -136,7 +136,7 @@
   .react-flow {
     width: 100%;
     height: 100%;
-    --xy-edge-stroke-default: var(--border);
+    --xy-edge-stroke-default: var(--muted-foreground);
     --xy-edge-stroke-selected: var(--muted-foreground);
     --xy-handle-background-color-default: var(--border);
   }
@@ -148,4 +148,132 @@
   .react-flow__edge.animated .react-flow__edge-path {
     animation-duration: 2.75s;
   }
+
+  .docs-prose,
+  .docs-prose.payload-richtext {
+    @apply text-sm leading-relaxed;
+  }
+
+  .docs-prose > *:first-child {
+    @apply mt-0;
+  }
+
+  .docs-prose h1 {
+    @apply mb-4 mt-8 text-2xl font-semibold tracking-tight text-foreground first:mt-0;
+  }
+
+  .docs-prose h2 {
+    @apply mb-3 mt-8 text-lg font-semibold text-foreground;
+  }
+
+  .docs-prose h2:not(:first-of-type) {
+    @apply border-t border-border pt-8;
+  }
+
+  .docs-prose h3 {
+    @apply mb-2 mt-6 text-base font-medium text-foreground;
+  }
+
+  .docs-prose p {
+    @apply mb-4 text-foreground;
+  }
+
+  .docs-prose ul {
+    @apply mb-4 list-disc space-y-2 pl-5 text-foreground;
+  }
+
+  .docs-prose ol {
+    @apply mb-4 list-decimal space-y-2 pl-5 text-foreground;
+  }
+
+  .docs-prose li {
+    @apply pl-1;
+  }
+
+  .docs-prose a {
+    @apply text-primary underline hover:no-underline;
+  }
+
+  .docs-prose strong {
+    @apply font-medium text-foreground;
+  }
+
+  .docs-prose code {
+    @apply rounded bg-muted px-1 py-0.5 font-mono text-xs text-foreground;
+  }
+
+  .docs-prose pre {
+    @apply mb-4 overflow-x-auto rounded-md border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed text-foreground;
+  }
+
+  .docs-prose pre code {
+    @apply bg-transparent p-0;
+  }
+
+  .docs-prose blockquote {
+    @apply mb-4 border-l-2 border-border pl-4 text-muted-foreground;
+  }
+
+  .docs-prose hr {
+    @apply my-8 border-border;
+  }
+
+  .legal-prose,
+  .legal-prose.payload-richtext {
+    @apply text-base leading-relaxed;
+  }
+
+  .legal-prose > *:first-child {
+    @apply mt-0;
+  }
+
+  .legal-prose h1 {
+    @apply mb-6 mt-10 text-2xl font-bold tracking-tight text-foreground first:mt-0;
+  }
+
+  .legal-prose h2 {
+    @apply mb-4 mt-10 text-xl font-bold text-foreground;
+  }
+
+  .legal-prose h3 {
+    @apply mb-3 mt-8 text-lg font-semibold text-foreground;
+  }
+
+  .legal-prose p {
+    @apply mb-4 text-foreground/90;
+  }
+
+  .legal-prose ul {
+    @apply mb-4 list-disc space-y-2 pl-6 text-foreground/90;
+  }
+
+  .legal-prose ol {
+    @apply mb-4 list-decimal space-y-2 pl-6 text-foreground/90;
+  }
+
+  .legal-prose li {
+    @apply pl-1;
+  }
+
+  .legal-prose a {
+    @apply text-primary underline underline-offset-4 hover:no-underline;
+  }
+
+  .legal-prose strong {
+    @apply font-semibold text-foreground;
+  }
+
+  .legal-prose blockquote {
+    @apply mb-4 border-l-2 border-border pl-4 text-muted-foreground;
+  }
+
+  .legal-prose hr {
+    @apply my-10 border-border;
+  }
+}
+
+.react-flow .react-flow__handle {
+  opacity: 0;
+  border: none;
+  background: transparent;
 }

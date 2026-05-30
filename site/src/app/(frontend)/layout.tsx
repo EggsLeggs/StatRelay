@@ -1,7 +1,9 @@
 import React from 'react'
 import './globals.css'
 import { AuthProvider } from '@/providers/Auth'
+import { ConsentManager } from '@/components/consent-manager'
 import { ThemeProvider } from '@/components/theme-provider'
+import { UserPreferencesProvider } from '@/providers/UserPreferences'
 
 export const metadata = {
   description: 'A stat dissemination platform Discord bots',
@@ -14,9 +16,13 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </ThemeProvider>
+        <ConsentManager>
+          <ThemeProvider>
+            <AuthProvider>
+              <UserPreferencesProvider>{children}</UserPreferencesProvider>
+            </AuthProvider>
+          </ThemeProvider>
+        </ConsentManager>
       </body>
     </html>
   )

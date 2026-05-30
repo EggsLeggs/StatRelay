@@ -3,7 +3,7 @@ import type React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { Atom, BookOpen, Bot, Logs, SquareArrowOutUpRight } from 'lucide-react'
+import { Atom, BookOpen, Bot, Logs } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -61,15 +61,14 @@ export function SidebarNav({ className, ...props }: SidebarNavProps) {
               Logs
             </Button>
           </Link>
-          <Link href="/docs" target="_blank">
+          <Link href="/dashboard/docs">
             <Button
-              variant={currentPath === '/docs' ? 'secondary' : 'ghost'}
+              variant={currentPath.startsWith('/dashboard/docs') ? 'secondary' : 'ghost'}
               className="w-full justify-start data-[selected=false]:text-secondary-foreground/50"
-              data-selected={currentPath === '/docs'}
+              data-selected={currentPath.startsWith('/dashboard/docs')}
             >
               <BookOpen className="mr-2 h-4 w-4" />
               Docs
-              <SquareArrowOutUpRight className="ml-auto h-4 w-4 text-secondary-foreground/30" />
             </Button>
           </Link>
         </div>

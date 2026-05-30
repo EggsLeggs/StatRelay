@@ -1,18 +1,27 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/payload/access/authenticated'
+import { canAccessAdminPanel } from '@/payload/access/isAdmin'
+import canAccessOwnBilling from './access/field/canAccessOwnBilling'
+import { canReadOwnMaxBots, canUpdateMaxBots } from './access/field/canAccessMaxBots'
+import canAccessOwnPreferences from './access/field/canAccessOwnPreferences'
+import {
+  cancelUserSubscriptionEndpoint,
+  generateUserCouponEndpoint,
+  unlinkStripeCustomerEndpoint,
+} from './endpoints/billing-admin'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   access: {
-    admin: authenticated,
+    admin: ({ req: { user } }) => canAccessAdminPanel(user),
     create: authenticated,
     delete: authenticated,
     read: authenticated,
     update: authenticated,
   },
   admin: {
-    defaultColumns: ['name', 'email'],
+    defaultColumns: ['name', 'email', 'maxBots'],
     useAsTitle: 'name',
   },
   auth: {
@@ -27,6 +36,117 @@ export const Users: CollectionConfig = {
       name: 'avatar',
       type: 'text',
     },
+    {
+      name: 'preferences',
+      type: 'group',
+      access: {
+        read: canAccessOwnPreferences,
+        update: canAccessOwnPreferences,
+      },
+      fields: [
+        {
+          name: 'theme',
+          type: 'select',
+          defaultValue: 'system',
+          options: [
+            { label: 'System', value: 'system' },
+            { label: 'Dark', value: 'dark' },
+            { label: 'Light', value: 'light' },
+          ],
+        },
+        {
+          name: 'connectionAnimationsPaused',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Pause connection flow animations',
+        },
+      ],
+    },
+    {
+      name: 'maxBots',
+      type: 'number',
+      defaultValue: 100,
+      min: 1,
+      required: true,
+      admin: {
+        description: 'Maximum number of bots this user can manage.',
+      },
+      access: {
+        read: canReadOwnMaxBots,
+        update: canUpdateMaxBots,
+      },
+    },
+    {
+      name: 'billing',
+      type: 'group',
+      access: {
+        read: canAccessOwnBilling,
+        update: () => false,
+      },
+      fields: [
+        {
+          name: 'stripeCustomerId',
+          type: 'text',
+          index: true,
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'stripeSubscriptionId',
+          type: 'text',
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'subscriptionStatus',
+          type: 'select',
+          defaultValue: 'none',
+          options: [
+            { label: 'None', value: 'none' },
+            { label: 'Active', value: 'active' },
+            { label: 'Trialing', value: 'trialing' },
+            { label: 'Past due', value: 'past_due' },
+            { label: 'Canceled', value: 'canceled' },
+            { label: 'Incomplete', value: 'incomplete' },
+          ],
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'subscriptionPeriodEnd',
+          type: 'date',
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'subscriptionCancelAtPeriodEnd',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'adminActions',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: 'src/payload/components/user-billing-admin-actions#default',
+            },
+            condition: (_data, _siblingData, { operation }) => operation === 'update',
+          },
+        },
+      ],
+    },
+  ],
+  endpoints: [
+    cancelUserSubscriptionEndpoint,
+    unlinkStripeCustomerEndpoint,
+    generateUserCouponEndpoint,
   ],
   timestamps: true,
 }

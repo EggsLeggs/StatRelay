@@ -1,13 +1,13 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import Link from 'next/link'
 import { format } from 'date-fns'
 import { Check, Filter, Search } from 'lucide-react'
 import type { PaginatedDocs } from 'payload'
 
 import { DashboardEmptyState, DashboardPage } from '@/components/dashboard-page'
 import { IntegrationRequestSheet } from '@/components/integration-request-sheet'
-import { IntegrationStatusBadge } from '@/components/status-badge'
 import { LogTimeline } from '@/components/log-timeline'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,7 +23,24 @@ import {
 import { cn } from '@/lib/utils'
 import type { ConnectionRequest, SupportedConnection } from '@/payload/payload-types'
 
-type StatusFilter = 'all' | ConnectionRequest['status']
+type StatusFilter = 'all' | 'all_requests' | ConnectionRequest['status']
+type ScopeFilter = 'all' | 'mine'
+
+type FilterOption = { value: StatusFilter; label: string }
+
+const viewFilterOptions: FilterOption[] = [
+  { value: 'all', label: 'Active requests' },
+  { value: 'all_requests', label: 'All requests' },
+]
+
+const statusFilterOptions: FilterOption[] = [
+  { value: 'pending', label: 'Pending' },
+  { value: 'assigned', label: 'Assigned' },
+  { value: 'implemented', label: 'Implemented' },
+  { value: 'rejected', label: 'Rejected' },
+]
+
+const filterOptions: FilterOption[] = [...viewFilterOptions, ...statusFilterOptions]
 
 type Props = {
   requests: ConnectionRequest[]
@@ -32,47 +49,61 @@ type Props = {
     displayName: SupportedConnection['displayName']
     branding: SupportedConnection['branding']
   }>
+  currentUserId: string
 }
 
-const statusOptions: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'All statuses' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'accepted', label: 'Accepted' },
-  { value: 'implemented', label: 'Implemented' },
-  { value: 'rejected', label: 'Rejected' },
-]
+function getCreatedById(request: ConnectionRequest): string | undefined {
+  if (!request.createdBy) return undefined
+  return typeof request.createdBy === 'string' ? request.createdBy : request.createdBy.id
+}
 
 function filterByStatus(requests: ConnectionRequest[], status: StatusFilter) {
-  if (status === 'all') return requests
+  if (status === 'all') {
+    return requests.filter(
+      (request) => request.status !== 'implemented' && request.status !== 'rejected',
+    )
+  }
+  if (status === 'all_requests') {
+    return requests
+  }
   return requests.filter((request) => request.status === status)
 }
 
-export function IntegrationRequestView({ requests, integrations }: Props) {
+function filterByScope(requests: ConnectionRequest[], scope: ScopeFilter, currentUserId: string) {
+  if (scope === 'all') return requests
+  return requests.filter((request) => getCreatedById(request) === currentUserId)
+}
+
+export function IntegrationRequestView({ requests, integrations, currentUserId }: Props) {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [scopeFilter, setScopeFilter] = useState<ScopeFilter>('all')
   const [search, setSearch] = useState('')
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const visible = useMemo(() => {
-    const byStatus = filterByStatus(requests, statusFilter)
+    const byScope = filterByScope(requests, scopeFilter, currentUserId)
+    const byStatus = filterByStatus(byScope, statusFilter)
     if (!search.trim()) return byStatus
 
     const query = search.toLowerCase()
     return byStatus.filter(
       (request) =>
         request.id.toLowerCase().includes(query) ||
-        request.connectionName.toLowerCase().includes(query),
+        request.connectionName.toLowerCase().includes(query) ||
+        (request.siteUrl?.toLowerCase().includes(query) ?? false),
     )
-  }, [requests, search, statusFilter])
+  }, [requests, search, statusFilter, scopeFilter, currentUserId])
 
   const statusLabel =
-    statusOptions.find((option) => option.value === statusFilter)?.label ?? 'All statuses'
+    filterOptions.find((option) => option.value === statusFilter)?.label ?? 'Active requests'
 
   const emptyMessage =
-    search.trim() || statusFilter !== 'all'
+    search.trim() || statusFilter !== 'all' || scopeFilter !== 'all'
       ? 'No requests match your filters.'
       : 'No integration requests yet.'
 
-  const showEmptyAction = !search.trim() && statusFilter === 'all'
+  const showEmptyAction =
+    !search.trim() && statusFilter === 'all' && scopeFilter === 'all'
 
   return (
     <DashboardPage
@@ -93,6 +124,28 @@ export function IntegrationRequestView({ requests, integrations }: Props) {
             className="pl-9"
           />
         </div>
+        <div className="flex rounded-md border border-border p-0.5">
+          <button
+            type="button"
+            onClick={() => setScopeFilter('all')}
+            className={cn(
+              'rounded-sm px-3 py-1.5 text-sm transition-colors',
+              scopeFilter === 'all' ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            All requests
+          </button>
+          <button
+            type="button"
+            onClick={() => setScopeFilter('mine')}
+            className={cn(
+              'rounded-sm px-3 py-1.5 text-sm transition-colors',
+              scopeFilter === 'mine' ? 'bg-muted font-medium' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            Mine only
+          </button>
+        </div>
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm">
@@ -100,8 +153,30 @@ export function IntegrationRequestView({ requests, integrations }: Props) {
               {statusLabel}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-44 p-1" align="end">
-            {statusOptions.map((option) => (
+          <PopoverContent className="w-52 p-1" align="end">
+            <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">View</p>
+            {viewFilterOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setStatusFilter(option.value)}
+                className={cn(
+                  'flex w-full items-center rounded-sm px-2 py-1.5 text-sm hover:bg-muted',
+                  statusFilter === option.value && 'bg-muted',
+                )}
+              >
+                <Check
+                  className={cn(
+                    'mr-2 h-4 w-4',
+                    statusFilter === option.value ? 'opacity-100' : 'opacity-0',
+                  )}
+                />
+                {option.label}
+              </button>
+            ))}
+            <div className="my-1 border-t border-border" />
+            <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">Status</p>
+            {statusFilterOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
@@ -143,29 +218,45 @@ export function IntegrationRequestView({ requests, integrations }: Props) {
                 <TableHead>Request ID</TableHead>
                 <TableHead>Integration name</TableHead>
                 <TableHead>Progress</TableHead>
-                <TableHead>Status</TableHead>
                 <TableHead>Created</TableHead>
                 <TableHead>Updated</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visible.map((request) => (
-                <TableRow key={request.id}>
-                  <TableCell className="font-medium">{request.id}</TableCell>
-                  <TableCell>{request.connectionName}</TableCell>
-                  <TableCell>
-                    <LogTimeline status={request.status} variant="integration" />
-                  </TableCell>
-                  <TableCell>
-                    <IntegrationStatusBadge status={request.status} />
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {format(new Date(request.createdAt), 'MMM d, yyyy')}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {format(new Date(request.updatedAt), 'MMM d, yyyy')}
-                  </TableCell>
-                </TableRow>
+                  <TableRow key={request.id} className="cursor-pointer hover:bg-muted/50">
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/dashboard/integration-request/${request.id}`}
+                        className="block"
+                      >
+                        {request.id.slice(0, 8)}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Link
+                        href={`/dashboard/integration-request/${request.id}`}
+                        className="block"
+                      >
+                        {request.connectionName}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <Link href={`/dashboard/integration-request/${request.id}`} className="block">
+                        <LogTimeline status={request.status} variant="integration" />
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      <Link href={`/dashboard/integration-request/${request.id}`} className="block">
+                        {format(new Date(request.createdAt), 'MMM d, yyyy')}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      <Link href={`/dashboard/integration-request/${request.id}`} className="block">
+                        {format(new Date(request.updatedAt), 'MMM d, yyyy')}
+                      </Link>
+                    </TableCell>
+                  </TableRow>
               ))}
             </TableBody>
           </Table>
@@ -176,6 +267,7 @@ export function IntegrationRequestView({ requests, integrations }: Props) {
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         integrations={integrations}
+        existingRequests={requests}
       />
     </DashboardPage>
   )

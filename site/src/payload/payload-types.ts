@@ -72,8 +72,10 @@ export interface Config {
     connectionRequests: ConnectionRequest;
     bots: Bot;
     botConnections: BotConnection;
+    relayLogs: RelayLog;
     users: User;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -85,8 +87,10 @@ export interface Config {
     connectionRequests: ConnectionRequestsSelect<false> | ConnectionRequestsSelect<true>;
     bots: BotsSelect<false> | BotsSelect<true>;
     botConnections: BotConnectionsSelect<false> | BotConnectionsSelect<true>;
+    relayLogs: RelayLogsSelect<false> | RelayLogsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -95,15 +99,29 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    docs: Doc;
+    terms: Term;
+    privacyPolicy: PrivacyPolicy;
+  };
+  globalsSelect: {
+    docs: DocsSelect<false> | DocsSelect<true>;
+    terms: TermsSelect<false> | TermsSelect<true>;
+    privacyPolicy: PrivacyPolicySelect<false> | PrivacyPolicySelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      relayConnection: TaskRelayConnection;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -161,6 +179,11 @@ export interface SupportedConnection {
   };
   apiConfiguration: {
     apiBaseUrl: string;
+    /**
+     * Minimum milliseconds between outbound relay requests to this service (global IP rate limit).
+     */
+    relayMinIntervalMs?: number | null;
+    lastRelaySentAt?: string | null;
     postStats: {
       /**
        * The string ":bot_id" will be replaced with the bot's ID.
@@ -191,18 +214,29 @@ export interface SupportedConnection {
 export interface ConnectionRequest {
   id: string;
   connectionName: string;
+  siteUrl: string;
   requestDescription: string;
-  status: 'pending' | 'accepted' | 'implemented' | 'rejected';
-  adminComments?:
-    | {
-        comment?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  status: 'pending' | 'assigned' | 'implemented' | 'rejected';
+  /**
+   * Message shown to the user when updating status (e.g. reason for rejection)
+   */
+  statusMessage?: string | null;
   /**
    * This will be set automatically when this document is created
    */
   createdBy?: (string | null) | User;
+  /**
+   * Auto-populated audit trail for the request timeline
+   */
+  activityLog?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -214,6 +248,21 @@ export interface User {
   id: string;
   name?: string | null;
   avatar?: string | null;
+  preferences?: {
+    theme?: ('system' | 'dark' | 'light') | null;
+    connectionAnimationsPaused?: boolean | null;
+  };
+  /**
+   * Maximum number of bots this user can manage.
+   */
+  maxBots: number;
+  billing?: {
+    stripeCustomerId?: string | null;
+    stripeSubscriptionId?: string | null;
+    subscriptionStatus?: ('none' | 'active' | 'trialing' | 'past_due' | 'canceled' | 'incomplete') | null;
+    subscriptionPeriodEnd?: string | null;
+    subscriptionCancelAtPeriodEnd?: boolean | null;
+  };
   sub?: string | null;
   access_token?: string | null;
   access_token_expiry_date?: string | null;
@@ -234,6 +283,24 @@ export interface Bot {
   avatar?: string | null;
   active?: boolean | null;
   owner?: (string | null) | User;
+  /**
+   * Hashed bearer token for posting stats to StatRelay.
+   */
+  authTokenHash?: string | null;
+  userCount?: number | null;
+  serverCount?: number | null;
+  shardCount?: number | null;
+  statsUpdatedAt?: string | null;
+  /**
+   * Saved node positions for the connections flow canvas.
+   */
+  connectionsFlowLayout?:
+    | {
+        id: string;
+        x: number;
+        y: number;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -257,6 +324,40 @@ export interface BotConnection {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "relayLogs".
+ */
+export interface RelayLog {
+  id: string;
+  bot: string | Bot;
+  owner: string | User;
+  status: 'received' | 'processing' | 'completed' | 'partial_failure' | 'failed' | 'rejected';
+  rejectionCode?: ('bot_inactive' | 'subscription_required') | null;
+  stats: {
+    serverCount: number;
+    shardCount: number;
+    userCount: number;
+  };
+  receivedAt: string;
+  completedAt?: string | null;
+  connections?:
+    | {
+        connection: string | BotConnection;
+        integrationName: string;
+        status: 'pending' | 'sending' | 'confirmed' | 'failed' | 'skipped';
+        skipReason?: ('disabled' | 'unconfigured' | 'bot_inactive') | null;
+        sentAt?: string | null;
+        confirmedAt?: string | null;
+        httpStatus?: number | null;
+        error?: string | null;
+        responseSnippet?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -271,6 +372,98 @@ export interface PayloadKv {
     | number
     | boolean
     | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: string;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'relayConnection';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'relayConnection') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -298,6 +491,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'botConnections';
         value: string | BotConnection;
+      } | null)
+    | ({
+        relationTo: 'relayLogs';
+        value: string | RelayLog;
       } | null)
     | ({
         relationTo: 'users';
@@ -380,6 +577,8 @@ export interface SupportedConnectionsSelect<T extends boolean = true> {
     | T
     | {
         apiBaseUrl?: T;
+        relayMinIntervalMs?: T;
+        lastRelaySentAt?: T;
         postStats?:
           | T
           | {
@@ -409,15 +608,12 @@ export interface SupportedConnectionsSelect<T extends boolean = true> {
  */
 export interface ConnectionRequestsSelect<T extends boolean = true> {
   connectionName?: T;
+  siteUrl?: T;
   requestDescription?: T;
   status?: T;
-  adminComments?:
-    | T
-    | {
-        comment?: T;
-        id?: T;
-      };
+  statusMessage?: T;
   createdBy?: T;
+  activityLog?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -431,6 +627,18 @@ export interface BotsSelect<T extends boolean = true> {
   avatar?: T;
   active?: T;
   owner?: T;
+  authTokenHash?: T;
+  userCount?: T;
+  serverCount?: T;
+  shardCount?: T;
+  statsUpdatedAt?: T;
+  connectionsFlowLayout?:
+    | T
+    | {
+        id?: T;
+        x?: T;
+        y?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -450,11 +658,62 @@ export interface BotConnectionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "relayLogs_select".
+ */
+export interface RelayLogsSelect<T extends boolean = true> {
+  bot?: T;
+  owner?: T;
+  status?: T;
+  rejectionCode?: T;
+  stats?:
+    | T
+    | {
+        serverCount?: T;
+        shardCount?: T;
+        userCount?: T;
+      };
+  receivedAt?: T;
+  completedAt?: T;
+  connections?:
+    | T
+    | {
+        connection?: T;
+        integrationName?: T;
+        status?: T;
+        skipReason?: T;
+        sentAt?: T;
+        confirmedAt?: T;
+        httpStatus?: T;
+        error?: T;
+        responseSnippet?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   avatar?: T;
+  preferences?:
+    | T
+    | {
+        theme?: T;
+        connectionAnimationsPaused?: T;
+      };
+  maxBots?: T;
+  billing?:
+    | T
+    | {
+        stripeCustomerId?: T;
+        stripeSubscriptionId?: T;
+        subscriptionStatus?: T;
+        subscriptionPeriodEnd?: T;
+        subscriptionCancelAtPeriodEnd?: T;
+      };
   sub?: T;
   access_token?: T;
   access_token_expiry_date?: T;
@@ -470,6 +729,37 @@ export interface UsersSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -504,6 +794,123 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Documentation shown at /dashboard/docs. Authenticated users only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "docs".
+ */
+export interface Doc {
+  id: string;
+  /**
+   * Use H1, H2, and H3 headings in the editor. Page navigation is built automatically from headings.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Terms and conditions shown at /terms. Public read; admin edit only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms".
+ */
+export interface Term {
+  id: string;
+  /**
+   * Use H1, H2, and H3 headings in the editor. Page navigation is built automatically from headings.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Privacy policy shown at /privacy. Public read; admin edit only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacyPolicy".
+ */
+export interface PrivacyPolicy {
+  id: string;
+  /**
+   * Use H1, H2, and H3 headings in the editor. Page navigation is built automatically from headings.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "docs_select".
+ */
+export interface DocsSelect<T extends boolean = true> {
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "terms_select".
+ */
+export interface TermsSelect<T extends boolean = true> {
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacyPolicy_select".
+ */
+export interface PrivacyPolicySelect<T extends boolean = true> {
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
@@ -512,6 +919,17 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRelayConnection".
+ */
+export interface TaskRelayConnection {
+  input: {
+    relayLogId: string;
+    connectionId: string;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

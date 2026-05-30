@@ -33,7 +33,6 @@ const navItems: NavItem[] = [
     title: 'Billing',
     href: '/dashboard/billing',
     icon: Money,
-    disabled: true,
   },
   {
     title: 'Request Integration',
