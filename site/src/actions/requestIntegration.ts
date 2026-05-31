@@ -22,15 +22,6 @@ export const requestIntegration = async (
   message: null | string
   formFields: RequestFormFields | null
 }> => {
-  const user = await getPayloadUser()
-  if (!user) {
-    return {
-      error: 'You must be logged in to request an integration',
-      message: null,
-      formFields: null,
-    }
-  }
-
   const name = formData.get('name')
   const url = formData.get('url')
   const description = formData.get('description')

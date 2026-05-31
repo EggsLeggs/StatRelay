@@ -47,7 +47,7 @@ export default buildConfig({
   }),
   sharp,
   jobs: {
-    // Serverless: run via /api/cron/relay-jobs (Vercel cron). CF: same URL from external scheduler.
+    // Serverless: relay POST triggers jobs via waitUntil; /api/cron/relay-jobs drains retries every 5 min.
     tasks: [
       {
         slug: 'relayConnection',

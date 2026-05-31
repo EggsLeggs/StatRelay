@@ -2,35 +2,28 @@
 
 import { headers as getHeaders } from 'next/headers.js'
 
-import { stripe } from '@/lib/stripe'
+import { env } from '@/env'
 import { getPayloadUser, payloadClient } from '@/lib/payload'
+import { resolveStripeCustomerId } from '@/lib/stripe-customer'
+import { getStripeClient } from '@/lib/stripe-client'
 
 export async function fetchClientSecret() {
   const headers = await getHeaders()
-
-  const origin = headers.get('origin')
+  const origin = headers.get('origin') ?? env.SITE_URL
   const user = await getPayloadUser(headers)
 
   if (!user) {
     throw new Error('User not authenticated')
   }
 
-  if (!user.stripeID) {
-    throw new Error('User does not have a Stripe ID')
-  }
+  const stripe = getStripeClient()
+  const stripeCustomerId = await resolveStripeCustomerId(stripe, payloadClient, user)
 
-  // get price ID
-  const stripeConfig = await payloadClient.findGlobal({
-    slug: 'stripe',
-    overrideAccess: true,
-  })
-
-  // Create Checkout Sessions from body params.
   const session = await stripe.checkout.sessions.create({
     ui_mode: 'embedded',
     line_items: [
       {
-        price: stripeConfig.stripeMembershipPriceId,
+        price: env.STRIPE_PRICE_ID_PRO,
         quantity: 1,
       },
     ],
@@ -42,12 +35,22 @@ export async function fetchClientSecret() {
     },
     allow_promotion_codes: true,
     client_reference_id: user.id,
-    customer: user.stripeID,
-  })
+    customer: stripeCustomerId,
+    metadata: {
+      payloadUserId: user.id,
+    },
+    subscription_data: {
+      metadata: {
+        payloadUserId: user.id,
+      },
+    },
+  } as unknown as Parameters<typeof stripe.checkout.sessions.create>[0])
 
-  if (!session.client_secret) {
+  const clientSecret = (session as { client_secret?: string | null }).client_secret
+
+  if (!clientSecret) {
     throw new Error('Stripe session did not return a client_secret')
   }
 
-  return session.client_secret
+  return clientSecret
 }

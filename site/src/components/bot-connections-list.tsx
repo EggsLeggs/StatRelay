@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Media } from './media/media'
-import type { Bot, SupportedConnection } from '@/payload/payload-types'
+import type { BotConnection, SupportedConnection } from '@/payload/payload-types'
 import { Plugs } from '@phosphor-icons/react/dist/csr/Plugs'
 import { EmptyState } from './empty-state'
 import { Badge } from '@/components/ui/badge'
@@ -19,8 +19,6 @@ import {
 } from '@/components/ui/dialog'
 import { removeConnection } from '@/actions/removeConnection'
 import { Trash } from '@phosphor-icons/react/dist/csr/Trash'
-
-type BotConnection = NonNullable<Bot['connections']>[number]
 
 interface BotConnectionsListProps {
   connections: BotConnection[]
@@ -50,8 +48,8 @@ export function BotConnectionsList({ connections, botId, isEditable }: BotConnec
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  const handleRemoveClick = (supportedConnectionId: string, displayName: string) => {
-    setPendingRemoval({ id: supportedConnectionId, name: displayName })
+  const handleRemoveClick = (integrationId: string, displayName: string) => {
+    setPendingRemoval({ id: integrationId, name: displayName })
     setError(null)
     setConfirmDialogOpen(true)
   }
@@ -79,7 +77,6 @@ export function BotConnectionsList({ connections, botId, isEditable }: BotConnec
         setError(result.error)
         setRemovingId(null)
       } else {
-        // Success - close dialog and refresh data
         setConfirmDialogOpen(false)
         setPendingRemoval(null)
         setRemovingId(null)
@@ -102,13 +99,13 @@ export function BotConnectionsList({ connections, botId, isEditable }: BotConnec
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         {connections.map((connection) => {
-          const supportedConnection = connection.supportedConnection as SupportedConnection
-          const hasToken = Boolean(connection.connectionAuthToken)
-          const connectionId =
-            typeof connection.supportedConnection === 'string'
-              ? connection.supportedConnection
+          const supportedConnection = connection.integration as SupportedConnection
+          const hasToken = Boolean(connection.apiToken)
+          const integrationId =
+            typeof connection.integration === 'string'
+              ? connection.integration
               : supportedConnection.id
-          const isRemoving = removingId === connectionId && isPending
+          const isRemoving = removingId === integrationId && isPending
 
           return (
             <div key={connection.id} className="flex items-center gap-3 rounded-lg border p-4">
@@ -132,12 +129,12 @@ export function BotConnectionsList({ connections, botId, isEditable }: BotConnec
                     {hasToken ? 'Active' : 'No Token'}
                   </Badge>
                 </div>
-                {connection.connectionAuthToken && (
+                {connection.apiToken && (
                   <p className="text-sm text-muted-foreground font-mono">
-                    {maskToken(connection.connectionAuthToken)}
+                    {maskToken(connection.apiToken)}
                   </p>
                 )}
-                {!connection.connectionAuthToken && supportedConnection.branding?.pageUrl && (
+                {!connection.apiToken && supportedConnection.branding?.pageUrl && (
                   <a
                     href={supportedConnection.branding.pageUrl}
                     className="text-sm text-muted-foreground underline hover:text-primary"
@@ -152,7 +149,7 @@ export function BotConnectionsList({ connections, botId, isEditable }: BotConnec
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => handleRemoveClick(connectionId, supportedConnection.displayName)}
+                  onClick={() => handleRemoveClick(integrationId, supportedConnection.displayName)}
                   disabled={isRemoving}
                   className="shrink-0 text-muted-foreground hover:text-destructive"
                 >

@@ -9,20 +9,23 @@ export async function BotConnections({ botId }: BotConnectionsProps) {
   const payload = payloadClient
   const user = await getPayloadUser()
 
-  const bot = await payload.findByID({
-    collection: 'bots',
-    id: botId,
+  const connections = await payload.find({
+    collection: 'botConnections',
+    where: {
+      bot: { equals: botId },
+    },
+    depth: 2,
+    limit: 100,
+    pagination: false,
     overrideAccess: false,
     user,
-    depth: 2,
   })
 
   return (
     <BotConnectionsList
-      connections={bot.connections ?? []}
+      connections={connections.docs}
       botId={botId}
       isEditable={true}
     />
   )
 }
-

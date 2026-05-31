@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
-import { getPayload } from 'payload'
 
-import config from '@payload-config'
 import { env } from '@/env'
+import { runRelayJobs } from '@/lib/run-relay-jobs'
 import { timingSafeEqualString } from '@/lib/timing-safe-equal'
+
+export const maxDuration = 60
 
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
@@ -13,12 +14,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
   }
 
-  const payload = await getPayload({ config })
-
-  const result = await payload.jobs.run({
-    allQueues: true,
-    limit: 100,
-  })
+  const result = await runRelayJobs()
 
   return NextResponse.json({
     ok: true,

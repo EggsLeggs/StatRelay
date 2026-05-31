@@ -115,6 +115,16 @@ export const Users: CollectionConfig = {
       },
     },
     {
+      name: 'flags',
+      type: 'select',
+      hasMany: true,
+      defaultValue: [],
+      options: [{ label: 'Banned', value: 'banned' }],
+      admin: {
+        description: 'Administrative flags applied to this user.',
+      },
+    },
+    {
       name: 'billing',
       type: 'group',
       access: {

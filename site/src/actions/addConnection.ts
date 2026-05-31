@@ -1,15 +1,14 @@
 'use server'
 
-import { APIError } from 'payload'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
 import {
   acquireUserBotMutationLock,
   releaseUserBotMutationLock,
 } from '@/lib/bot-mutation-lock'
-import { getPayloadUser, payloadClient } from '@/lib/payload'
-import type { Bot, SupportedConnection } from '@/payload/payload-types'
-
-type ConnectionEntry = NonNullable<Bot['connections']>[number]
+import { mapBotConnectionError } from '@/lib/bot-connection-errors'
+import { getPayloadUser } from '@/lib/payload'
 
 export const addConnection = async (
   _state: { error: string | null; message: string | null },
@@ -51,52 +50,59 @@ export const addConnection = async (
     }
   }
 
+  const payload = await getPayload({ config })
+
   try {
-    await acquireUserBotMutationLock(payloadClient, user.id)
+    await acquireUserBotMutationLock(payload, user.id)
 
     try {
-      const bot = await payloadClient.findByID({
+      const bots = await payload.find({
         collection: 'bots',
-        id: botId,
+        where: {
+          and: [{ id: { equals: botId } }, { owner: { equals: user.id } }],
+        },
+        limit: 1,
+        depth: 0,
         overrideAccess: false,
         user,
       })
 
-      if (!bot) {
+      if (bots.totalDocs === 0) {
         return {
           error: 'Bot not found or you do not have permission to access it',
           message: null,
         }
       }
 
-      const existingConnections = bot.connections ?? []
-      const isDuplicate = existingConnections.some((conn: ConnectionEntry) => {
-        const connId = typeof conn.supportedConnection === 'string'
-          ? conn.supportedConnection
-          : (conn.supportedConnection as SupportedConnection).id
-        return connId === supportedConnectionId
+      const existing = await payload.find({
+        collection: 'botConnections',
+        where: {
+          and: [
+            { bot: { equals: botId } },
+            { integration: { equals: supportedConnectionId } },
+          ],
+        },
+        limit: 1,
+        depth: 0,
+        overrideAccess: false,
+        user,
       })
 
-      if (isDuplicate) {
+      if (existing.totalDocs > 0) {
         return {
           error: 'This connection already exists for this bot',
           message: null,
         }
       }
 
-      const updatedConnections = [
-        ...existingConnections,
-        {
-          supportedConnection: supportedConnectionId,
-          connectionAuthToken: connectionAuthToken.trim(),
-        },
-      ]
-
-      await payloadClient.update({
-        collection: 'bots',
-        id: botId,
+      await payload.create({
+        collection: 'botConnections',
         data: {
-          connections: updatedConnections,
+          bot: botId,
+          integration: supportedConnectionId,
+          apiToken: connectionAuthToken.trim(),
+          enabled: true,
+          relaying: false,
         },
         overrideAccess: false,
         user,
@@ -107,21 +113,12 @@ export const addConnection = async (
         message: 'Connection added successfully',
       }
     } finally {
-      await releaseUserBotMutationLock(payloadClient, user.id)
+      await releaseUserBotMutationLock(payload, user.id)
     }
   } catch (error) {
-    if (error instanceof APIError && error.status === 409) {
-      return {
-        error: error.message,
-        message: null,
-      }
-    }
-
-    console.error('Error adding connection:', error)
     return {
-      error: 'Failed to add connection. Please try again.',
+      error: mapBotConnectionError(error) ?? 'Failed to add connection. Please try again.',
       message: null,
     }
   }
 }
-

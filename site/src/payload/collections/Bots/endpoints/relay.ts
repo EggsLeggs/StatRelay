@@ -2,6 +2,7 @@ import type { Endpoint, PayloadRequest } from 'payload'
 
 import { verifyBotAuthToken } from '@/lib/bot-auth-token'
 import { processRelayIntake } from '@/lib/relay-intake'
+import { triggerRelayJobs } from '@/lib/trigger-relay-jobs'
 import type { PartialRelayStats, RelayStats } from '@/lib/relay-stats'
 import {
   checkBotRelayRateLimit,
@@ -207,6 +208,8 @@ export const postBotRelay: Endpoint = {
         result.httpStatus,
       )
     }
+
+    triggerRelayJobs(req.payload, result.queued)
 
     return jsonResponse(
       {

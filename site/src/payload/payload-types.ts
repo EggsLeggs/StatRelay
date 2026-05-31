@@ -267,6 +267,10 @@ export interface User {
    * Maximum number of bots this user can manage.
    */
   maxBots: number;
+  /**
+   * Administrative flags applied to this user.
+   */
+  flags?: 'banned'[] | null;
   billing?: {
     stripeCustomerId?: string | null;
     stripeSubscriptionId?: string | null;
@@ -724,6 +728,7 @@ export interface UsersSelect<T extends boolean = true> {
             };
       };
   maxBots?: T;
+  flags?: T;
   billing?:
     | T
     | {

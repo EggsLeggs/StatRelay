@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { endOfDay, format, startOfDay } from 'date-fns'
-import { Bot, CalendarIcon, Check, Filter, Search } from 'lucide-react'
+import { Bot as BotIcon, CalendarIcon, Check, Filter, Search } from 'lucide-react'
 import type { DateRange } from 'react-day-picker'
 
 import { DashboardEmptyState, DashboardPage } from '@/components/dashboard-page'
@@ -48,9 +48,11 @@ const statusOptions: { value: StatusFilter; label: string }[] = [
   { value: 'rejected', label: 'Rejected' },
 ]
 
+type BotFilterOption = Pick<Bot, 'id' | 'name' | 'avatar'>
+
 type Props = {
   logs: RelayLog[]
-  bots: Bot[]
+  bots: BotFilterOption[]
   integrationBrandingByName: IntegrationBrandingByName
 }
 
@@ -76,7 +78,7 @@ function filterByDateRange(logs: RelayLog[], range: DateRange | undefined) {
   })
 }
 
-function getBotDisplayName(bot: Bot): string {
+function getBotDisplayName(bot: Pick<Bot, 'name'>): string {
   return bot.name?.trim() || 'Unnamed bot'
 }
 
@@ -185,7 +187,7 @@ export function LogsView({ logs, bots, integrationBrandingByName }: Props) {
                     className="h-4 w-4 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <Bot className="h-4 w-4 shrink-0" />
+                  <BotIcon className="h-4 w-4 shrink-0" />
                 )}
                 {botLabel}
               </Button>

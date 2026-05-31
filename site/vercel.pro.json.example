@@ -1,0 +1,15 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/relay-jobs",
+      "schedule": "*/5 * * * *"
+    }
+  ],
+  "installCommand": "bun install",
+  "buildCommand": "bun run build",
+  "functions": {
+    "src/app/api/cron/relay-jobs/route.ts": {
+      "maxDuration": 60
+    }
+  }
+}

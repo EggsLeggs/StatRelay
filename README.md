@@ -66,7 +66,15 @@ Copy the webhook signing secret printed by the CLI into `STRIPE_WEBHOOKS_ENDPOIN
 
 ### Vercel (primary)
 
-The app is configured for Vercel with standalone Next.js output. Set all variables from `site/.env.example` in the Vercel project settings. `vercel.json` schedules `/api/cron/relay-jobs` every minute to drain Payload relay job queues; Vercel sends `Authorization: Bearer <CRON_SECRET>` automatically when `CRON_SECRET` is configured.
+The app is configured for Vercel with standalone Next.js output. Set all variables from `site/.env.example` in the Vercel project settings.
+
+**Relay job queues (cost-conscious):** When a bot POSTs stats, Payload queues per-integration jobs (`relay-{integrationId}`) and `waitUntil` runs them immediately after the response — no cron wait for normal traffic.
+
+**Draining retries (pick one):**
+- **Free on Hobby:** Schedule an external ping to `GET /api/cron/relay-jobs` every 5 minutes (e.g. [cron-job.org](https://cron-job.org)) with header `Authorization: Bearer <CRON_SECRET>`. This avoids Vercel Pro cron charges entirely.
+- **Vercel Pro ($20/seat/mo):** Add to `vercel.json`: `"crons": [{ "path": "/api/cron/relay-jobs", "schedule": "*/5 * * * *" }]`. Required for commercial use anyway (Stripe billing).
+
+**Plan note:** Hobby prohibits commercial use and limits Vercel cron to once/day. Use MongoDB Atlas **M0 (free)** for low-traffic starts.
 
 ### Docker
 

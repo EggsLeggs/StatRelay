@@ -79,7 +79,7 @@ export function IntegrationRequestTableClient({
                     variant={
                       integrationRequest.status === 'implemented'
                         ? 'success'
-                        : integrationRequest.status === 'accepted'
+                        : integrationRequest.status === 'assigned'
                           ? 'warning'
                           : integrationRequest.status === 'rejected'
                             ? 'destructive'

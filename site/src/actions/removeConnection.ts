@@ -1,15 +1,13 @@
 'use server'
 
-import { APIError } from 'payload'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
 import {
   acquireUserBotMutationLock,
   releaseUserBotMutationLock,
 } from '@/lib/bot-mutation-lock'
-import { getPayloadUser, payloadClient } from '@/lib/payload'
-import type { Bot, SupportedConnection } from '@/payload/payload-types'
-
-type ConnectionEntry = NonNullable<Bot['connections']>[number]
+import { getPayloadUser } from '@/lib/payload'
 
 export const removeConnection = async (
   _state: { error: string | null; message: string | null },
@@ -43,46 +41,55 @@ export const removeConnection = async (
     }
   }
 
+  const payload = await getPayload({ config })
+
   try {
-    await acquireUserBotMutationLock(payloadClient, user.id)
+    await acquireUserBotMutationLock(payload, user.id)
 
     try {
-      const bot = await payloadClient.findByID({
+      const bots = await payload.find({
         collection: 'bots',
-        id: botId,
+        where: {
+          and: [{ id: { equals: botId } }, { owner: { equals: user.id } }],
+        },
+        limit: 1,
+        depth: 0,
         overrideAccess: false,
         user,
       })
 
-      if (!bot) {
+      if (bots.totalDocs === 0) {
         return {
           error: 'Bot not found or you do not have permission to access it',
           message: null,
         }
       }
 
-      const existingConnections = bot.connections ?? []
-
-      const filteredConnections = existingConnections.filter((conn: ConnectionEntry) => {
-        const connId = typeof conn.supportedConnection === 'string'
-          ? conn.supportedConnection
-          : (conn.supportedConnection as SupportedConnection).id
-        return connId !== supportedConnectionId
+      const existing = await payload.find({
+        collection: 'botConnections',
+        where: {
+          and: [
+            { bot: { equals: botId } },
+            { integration: { equals: supportedConnectionId } },
+          ],
+        },
+        limit: 1,
+        depth: 0,
+        overrideAccess: false,
+        user,
       })
 
-      if (filteredConnections.length === existingConnections.length) {
+      const connection = existing.docs[0]
+      if (!connection) {
         return {
           error: 'Connection not found',
           message: null,
         }
       }
 
-      await payloadClient.update({
-        collection: 'bots',
-        id: botId,
-        data: {
-          connections: filteredConnections,
-        },
+      await payload.delete({
+        collection: 'botConnections',
+        id: connection.id,
         overrideAccess: false,
         user,
       })
@@ -92,16 +99,9 @@ export const removeConnection = async (
         message: 'Connection removed successfully',
       }
     } finally {
-      await releaseUserBotMutationLock(payloadClient, user.id)
+      await releaseUserBotMutationLock(payload, user.id)
     }
   } catch (error) {
-    if (error instanceof APIError && error.status === 409) {
-      return {
-        error: error.message,
-        message: null,
-      }
-    }
-
     console.error('Error removing connection:', error)
     return {
       error: 'Failed to remove connection. Please try again.',
@@ -109,4 +109,3 @@ export const removeConnection = async (
     }
   }
 }
-
