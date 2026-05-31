@@ -79,24 +79,21 @@ async function resolveUser(
 }
 
 async function updateUserBilling(payload: Payload, userId: string, billing: BillingUpdate) {
-  const existing = await payload.findByID({
-    collection: 'users',
-    id: userId,
-    depth: 0,
-    overrideAccess: true,
-  })
+  const $set: Record<string, unknown> = {
+    updatedAt: new Date().toISOString(),
+  }
 
-  await payload.update({
-    collection: 'users',
-    id: userId,
-    data: {
-      billing: {
-        ...existing.billing,
-        ...billing,
-      },
-    },
-    overrideAccess: true,
-  })
+  for (const [key, value] of Object.entries(billing)) {
+    if (value !== undefined) {
+      $set[`billing.${key}`] = value
+    }
+  }
+
+  if (Object.keys($set).length === 1) {
+    return
+  }
+
+  await payload.db.collections.users.updateOne({ _id: userId }, { $set })
 }
 
 function subscriptionPeriodEnd(subscription: Stripe.Subscription): string | null {
