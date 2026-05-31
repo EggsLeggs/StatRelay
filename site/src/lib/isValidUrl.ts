@@ -121,5 +121,5 @@ export async function assertPublicRelayTarget(url: string): Promise<void> {
 }
 
 export function isValidDiscordSnowflake(value: string | undefined | null): boolean {
-  return typeof value === 'string' && /^\d+$/.test(value)
+  return typeof value === 'string' && /^\d{17,20}$/.test(value)
 }

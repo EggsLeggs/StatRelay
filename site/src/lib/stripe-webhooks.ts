@@ -243,6 +243,8 @@ export async function handleInvoicePaymentFailed(payload: Payload, invoice: Stri
   await updateUserBilling(payload, user.id, {
     subscriptionStatus: 'past_due',
   })
+
+  await enforceFreePlanActiveBotLimit(payload, user.id)
 }
 
 export function createStripeWebhookHandlers() {

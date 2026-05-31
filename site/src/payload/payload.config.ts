@@ -17,6 +17,7 @@ import { Bots } from '@/payload/collections/Bots'
 import { BotConnections } from '@/payload/collections/BotConnections'
 import { RelayLogs } from '@/payload/collections/RelayLogs'
 import { relayConnectionTaskHandler } from '@/lib/relay-connection-job'
+import { ensureBotIndexes } from '@/lib/ensure-bot-indexes'
 import { DocsGlobal } from '@/payload/globals/Docs'
 import { TermsGlobal } from '@/payload/globals/Terms'
 import { PrivacyPolicyGlobal } from '@/payload/globals/PrivacyPolicy'
@@ -25,6 +26,9 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  onInit: async () => {
+    await ensureBotIndexes()
+  },
   admin: {
     user: Users.slug,
     importMap: {

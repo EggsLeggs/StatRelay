@@ -2,6 +2,7 @@
 // Post - Creates a new bot
 
 import fetchWithCredentials from '@/payload/lib/fetchWithCredentials'
+import { isValidDiscordSnowflake } from '@/lib/isValidUrl'
 import { Endpoint, PayloadRequest } from 'payload'
 
 const ALREADY_MANAGED_MESSAGE = 'You already manage this bot.'
@@ -13,10 +14,6 @@ function jsonResponse(body: unknown, status: number) {
       'Content-Type': 'application/json',
     },
   })
-}
-
-function isValidDiscordBotId(id: string): boolean {
-  return /^\d+$/.test(id)
 }
 
 async function findOwnedBot(req: PayloadRequest, discordBotId: string) {
@@ -45,7 +42,7 @@ export const getNewBotInfo: Endpoint = {
       return new Response('No bot id provided', { status: 400 })
     }
 
-    if (!isValidDiscordBotId(id)) {
+    if (!isValidDiscordSnowflake(id)) {
       return jsonResponse({ message: 'Invalid bot id' }, 400)
     }
 
@@ -90,7 +87,7 @@ export const postNewBotInfo: Endpoint = {
       return new Response('No bot id provided', { status: 400 })
     }
 
-    if (!isValidDiscordBotId(id)) {
+    if (!isValidDiscordSnowflake(id)) {
       return jsonResponse({ message: 'Invalid bot id' }, 400)
     }
 

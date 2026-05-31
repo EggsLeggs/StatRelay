@@ -33,6 +33,7 @@ function parseBearerToken(req: PayloadRequest): string | null {
 }
 
 const STAT_FIELDS = ['serverCount', 'shardCount', 'userCount'] as const
+const MAX_STAT_VALUE = 1_000_000_000
 
 function parseStatsBody(body: unknown):
   | { ok: true; stats: PartialRelayStats }
@@ -51,6 +52,10 @@ function parseStatsBody(body: unknown):
 
     if (typeof record[field] !== 'number' || !Number.isFinite(record[field])) {
       return { ok: false, message: `${field} must be a finite number.` }
+    }
+
+    if (record[field] < 0 || record[field] > MAX_STAT_VALUE) {
+      return { ok: false, message: `${field} must be between 0 and ${MAX_STAT_VALUE}.` }
     }
 
     stats[field] = record[field] as number

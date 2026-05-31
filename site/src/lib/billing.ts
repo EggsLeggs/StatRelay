@@ -74,7 +74,7 @@ export function canRelayStats(
 export function canSetBotActive(
   user: User,
   ownerBots: Bot[],
-  targetBotId: string,
+  targetBotId: string | null,
   nextActive: boolean,
 ): { allowed: boolean; reason?: string } {
   if (!nextActive) {
@@ -86,7 +86,7 @@ export function canSetBotActive(
   }
 
   const otherActiveBots = ownerBots.filter(
-    (bot) => bot.id !== targetBotId && isBotActive(bot),
+    (bot) => (targetBotId === null || bot.id !== targetBotId) && isBotActive(bot),
   )
 
   if (otherActiveBots.length >= FREE_MAX_ACTIVE_BOTS) {

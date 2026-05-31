@@ -2,6 +2,10 @@ import type { CollectionConfig, PayloadRequest } from 'payload'
 import { APIError } from 'payload'
 
 import { canCreateBot, canSetBotActive } from '@/lib/billing'
+import {
+  acquireUserBotMutationLock,
+  releaseUserBotMutationLock,
+} from '@/lib/bot-mutation-lock'
 import type { Bot, User } from '@/payload/payload-types'
 
 import isOwner from './access/collection/isOwner'
@@ -31,6 +35,26 @@ async function getOwnerUser(req: PayloadRequest, ownerId: string): Promise<User>
     depth: 0,
     overrideAccess: true,
   }) as Promise<User>
+}
+
+async function runBotLimitChecksWithLock(
+  req: PayloadRequest,
+  ownerId: string,
+  check: () => Promise<void>,
+): Promise<void> {
+  let lockOwnerId: string | undefined
+
+  try {
+    await acquireUserBotMutationLock(req.payload, ownerId)
+    lockOwnerId = ownerId
+    await check()
+    req.context = { ...(req.context ?? {}), botMutationLockOwnerId: ownerId }
+    lockOwnerId = undefined
+  } finally {
+    if (lockOwnerId) {
+      await releaseUserBotMutationLock(req.payload, lockOwnerId)
+    }
+  }
 }
 
 export const Bots: CollectionConfig = {
@@ -157,38 +181,53 @@ export const Bots: CollectionConfig = {
         if (operation === 'create' && req.user) {
           data.owner = req.user.id
 
-          const ownerBots = await getOwnerBots(req, req.user.id)
-          const owner = await getOwnerUser(req, req.user.id)
-          const createCheck = canCreateBot(owner, ownerBots.length)
+          await runBotLimitChecksWithLock(req, req.user.id, async () => {
+            const ownerBots = await getOwnerBots(req, req.user!.id)
+            const owner = await getOwnerUser(req, req.user!.id)
+            const createCheck = canCreateBot(owner, ownerBots.length)
 
-          if (!createCheck.allowed) {
-            throw new APIError(createCheck.reason ?? 'Bot limit reached.', 403)
-          }
-
-          if (data.active !== false) {
-            const activeCheck = canSetBotActive(owner, ownerBots, 'new-bot', true)
-
-            if (!activeCheck.allowed) {
-              throw new APIError(activeCheck.reason ?? 'Cannot activate bot.', 403)
+            if (!createCheck.allowed) {
+              throw new APIError(createCheck.reason ?? 'Bot limit reached.', 403)
             }
-          }
+
+            if (data.active !== false) {
+              const activeCheck = canSetBotActive(owner, ownerBots, null, true)
+
+              if (!activeCheck.allowed) {
+                throw new APIError(activeCheck.reason ?? 'Cannot activate bot.', 403)
+              }
+            }
+          })
         }
 
         if (data.active === true) {
-          const owner = await getOwnerUser(req, ownerId)
-          const ownerBots = await getOwnerBots(req, ownerId)
-          const targetBotId = originalDoc?.id
+          await runBotLimitChecksWithLock(req, ownerId, async () => {
+            const owner = await getOwnerUser(req, ownerId)
+            const ownerBots = await getOwnerBots(req, ownerId)
+            const targetBotId = originalDoc?.id
 
-          if (targetBotId) {
-            const activeCheck = canSetBotActive(owner, ownerBots, targetBotId, true)
+            if (targetBotId) {
+              const activeCheck = canSetBotActive(owner, ownerBots, targetBotId, true)
 
-            if (!activeCheck.allowed) {
-              throw new APIError(activeCheck.reason ?? 'Cannot activate bot.', 403)
+              if (!activeCheck.allowed) {
+                throw new APIError(activeCheck.reason ?? 'Cannot activate bot.', 403)
+              }
             }
-          }
+          })
         }
 
         return data
+      },
+    ],
+    afterChange: [
+      async ({ req }) => {
+        const ownerId = req.context?.botMutationLockOwnerId as string | undefined
+        if (!ownerId) {
+          return
+        }
+
+        await releaseUserBotMutationLock(req.payload, ownerId)
+        delete req.context!.botMutationLockOwnerId
       },
     ],
   },
