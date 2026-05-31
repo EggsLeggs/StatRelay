@@ -7,6 +7,7 @@ import type { Bot, User } from '@/payload/payload-types'
 import isOwner from './access/collection/isOwner'
 import { getNewBotInfo, postNewBotInfo } from './endpoints/details'
 import { postBotRelay } from './endpoints/relay'
+import { isValidDiscordSnowflake } from '@/lib/isValidUrl'
 
 async function getOwnerBots(req: PayloadRequest, ownerId: string) {
   const result = await req.payload.find({
@@ -47,6 +48,10 @@ export const Bots: CollectionConfig = {
     {
       name: 'botId',
       type: 'text',
+      validate: (value: string | undefined | null) =>
+        value == null || value === '' || isValidDiscordSnowflake(value)
+          ? true
+          : 'Bot ID must be numeric.',
     },
     {
       name: 'name',

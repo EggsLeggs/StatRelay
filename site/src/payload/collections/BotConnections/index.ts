@@ -1,5 +1,10 @@
 import type { CollectionConfig } from 'payload'
 
+import {
+  decryptConnectionApiToken,
+  encryptConnectionApiToken,
+  isEncryptedConnectionApiToken,
+} from '@/lib/connection-api-token'
 import isBotOwner from './access/isBotOwner'
 
 export const BotConnections: CollectionConfig = {
@@ -48,6 +53,34 @@ export const BotConnections: CollectionConfig = {
       type: 'text',
       admin: {
         description: 'Per-integration API token or credentials for relaying stats.',
+      },
+      hooks: {
+        beforeChange: [
+          ({ value }) => {
+            if (typeof value !== 'string' || !value.trim()) {
+              return value
+            }
+
+            if (isEncryptedConnectionApiToken(value)) {
+              return value
+            }
+
+            return encryptConnectionApiToken(value)
+          },
+        ],
+        afterRead: [
+          ({ value }) => {
+            if (typeof value !== 'string' || !value) {
+              return value
+            }
+
+            if (!isEncryptedConnectionApiToken(value)) {
+              return value
+            }
+
+            return decryptConnectionApiToken(value)
+          },
+        ],
       },
     },
   ],

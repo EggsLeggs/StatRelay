@@ -1,6 +1,8 @@
 import mongoose from 'mongoose'
+import type { Payload } from 'payload'
 
-import type { Bot } from '@/payload/payload-types'
+import { DEFAULT_RELAY_MIN_INTERVAL_MS } from '@/lib/relay-log-utils'
+import type { Bot, SupportedConnection } from '@/payload/payload-types'
 
 /** Minimum interval between accepted relay requests per bot. */
 export const MIN_BOT_RELAY_INTERVAL_MS = 10_000
@@ -100,3 +102,52 @@ export async function checkIpRelayRateLimit(ip: string): Promise<{
 }
 
 export const RELAY_MAX_BODY_BYTES = 1024
+
+type ClaimRelaySendSlotResult =
+  | { claimed: true }
+  | { claimed: false; retryAt: Date }
+
+export async function claimRelaySendSlot(
+  payload: Payload,
+  integrationId: string,
+  minIntervalMs: number = DEFAULT_RELAY_MIN_INTERVAL_MS,
+): Promise<ClaimRelaySendSlotResult> {
+  const now = Date.now()
+  const cutoff = new Date(now - minIntervalMs).toISOString()
+  const sentAt = new Date(now).toISOString()
+
+  const result = await payload.db.collections.supportedConnections.updateOne(
+    {
+      _id: integrationId,
+      $or: [
+        { 'apiConfiguration.lastRelaySentAt': { $exists: false } },
+        { 'apiConfiguration.lastRelaySentAt': null },
+        { 'apiConfiguration.lastRelaySentAt': { $lte: cutoff } },
+      ],
+    },
+    {
+      $set: {
+        'apiConfiguration.lastRelaySentAt': sentAt,
+        updatedAt: sentAt,
+      },
+    },
+  )
+
+  if (result.modifiedCount === 1) {
+    return { claimed: true }
+  }
+
+  const integration = (await payload.findByID({
+    collection: 'supportedConnections',
+    id: integrationId,
+    depth: 0,
+    overrideAccess: true,
+  })) as SupportedConnection
+
+  const lastSentAt = integration.apiConfiguration?.lastRelaySentAt
+  const retryAt = lastSentAt
+    ? new Date(new Date(lastSentAt).getTime() + minIntervalMs)
+    : new Date(now + minIntervalMs)
+
+  return { claimed: false, retryAt }
+}

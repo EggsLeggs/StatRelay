@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/payload/access/authenticated'
 import { isAdmin } from '@/payload/access/isAdmin'
-import { isValidHttpUrl } from '@/lib/isValidUrl'
+import { isValidHttpUrl, isValidRelayApiBaseUrl, isValidRelayEndpoint } from '@/lib/isValidUrl'
 
 export const SupportedConnections: CollectionConfig = {
   slug: 'supportedConnections',
@@ -64,6 +64,10 @@ export const SupportedConnections: CollectionConfig = {
               name: 'apiBaseUrl',
               type: 'text',
               required: true,
+              validate: (value: string | undefined | null) =>
+                value && isValidRelayApiBaseUrl(value)
+                  ? true
+                  : 'API base URL must be a public HTTPS URL.',
             },
             {
               name: 'relayMinIntervalMs',
@@ -91,6 +95,10 @@ export const SupportedConnections: CollectionConfig = {
                   name: 'endpoint',
                   type: 'text',
                   required: true,
+                  validate: (value: string | undefined | null) =>
+                    isValidRelayEndpoint(value)
+                      ? true
+                      : 'Endpoint must be an absolute path without traversal segments.',
                   admin: {
                     description: 'The string ":bot_id" will be replaced with the bot\'s ID.',
                   },

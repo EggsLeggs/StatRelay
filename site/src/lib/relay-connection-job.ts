@@ -8,6 +8,7 @@ import {
   integrationRelayQueue,
   updateRelayLogConnectionEntry,
 } from '@/lib/relay-log-utils'
+import { claimRelaySendSlot } from '@/lib/relay-rate-limit'
 import { sendRelayRequest, type RelayStats } from '@/lib/relay-stats'
 import type { Bot, BotConnection, RelayLog, SupportedConnection } from '@/payload/payload-types'
 
@@ -103,33 +104,18 @@ export const relayConnectionTaskHandler: TaskHandler<'relayConnection'> = async 
 
   const minInterval =
     integration.apiConfiguration.relayMinIntervalMs ?? DEFAULT_RELAY_MIN_INTERVAL_MS
-  const lastSentAt = integration.apiConfiguration.lastRelaySentAt
-  const now = Date.now()
 
-  if (lastSentAt) {
-    const nextAllowed = new Date(lastSentAt).getTime() + minInterval
-    if (now < nextAllowed) {
-      await req.payload.jobs.queue({
-        task: 'relayConnection',
-        input: { relayLogId, connectionId },
-        queue: integrationRelayQueue(integration.id),
-        waitUntil: new Date(nextAllowed),
-      })
-      return { output: { rateLimited: true } }
-    }
+  const slot = await claimRelaySendSlot(req.payload, integration.id, minInterval)
+
+  if (!slot.claimed) {
+    await req.payload.jobs.queue({
+      task: 'relayConnection',
+      input: { relayLogId, connectionId },
+      queue: integrationRelayQueue(integration.id),
+      waitUntil: slot.retryAt,
+    })
+    return { output: { rateLimited: true } }
   }
-
-  await req.payload.update({
-    collection: 'supportedConnections',
-    id: integration.id,
-    data: {
-      apiConfiguration: {
-        ...integration.apiConfiguration,
-        lastRelaySentAt: new Date(now).toISOString(),
-      },
-    },
-    overrideAccess: true,
-  })
 
   const sentAt = new Date().toISOString()
 

@@ -15,6 +15,10 @@ function jsonResponse(body: unknown, status: number) {
   })
 }
 
+function isValidDiscordBotId(id: string): boolean {
+  return /^\d+$/.test(id)
+}
+
 async function findOwnedBot(req: PayloadRequest, discordBotId: string) {
   const { user } = req
   if (!user) return null
@@ -39,6 +43,10 @@ export const getNewBotInfo: Endpoint = {
     const { id } = req.routeParams as { id: string }
     if (!id) {
       return new Response('No bot id provided', { status: 400 })
+    }
+
+    if (!isValidDiscordBotId(id)) {
+      return jsonResponse({ message: 'Invalid bot id' }, 400)
     }
 
     if (!req.user) {
@@ -80,6 +88,10 @@ export const postNewBotInfo: Endpoint = {
     const { id } = req.routeParams as { id: string }
     if (!id) {
       return new Response('No bot id provided', { status: 400 })
+    }
+
+    if (!isValidDiscordBotId(id)) {
+      return jsonResponse({ message: 'Invalid bot id' }, 400)
     }
 
     if (!req.user) {

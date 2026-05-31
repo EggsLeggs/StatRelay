@@ -1,5 +1,6 @@
 import type { Bot, BotConnection, SupportedConnection } from '@/payload/payload-types'
 import type { StatField } from '@/lib/integration-stats'
+import { assertPublicRelayTarget, isValidDiscordSnowflake } from '@/lib/isValidUrl'
 
 export type RelayStats = {
   serverCount: number
@@ -67,8 +68,11 @@ export function buildRelayHeaders(
 }
 
 export function buildRelayUrl(integration: SupportedConnection, bot: Bot): string {
+  const botId = bot.botId ?? bot.id
+  const safeBotId = isValidDiscordSnowflake(botId) ? botId : encodeURIComponent(botId)
+
   const endpoint = replacePlaceholders(integration.apiConfiguration.postStats.endpoint, {
-    ':bot_id': bot.botId ?? bot.id,
+    ':bot_id': safeBotId,
   })
 
   const baseUrl = integration.apiConfiguration.apiBaseUrl.replace(/\/$/, '')
@@ -90,6 +94,8 @@ export async function sendRelayRequest(
   const body = buildRelayBody(integration, stats)
 
   try {
+    await assertPublicRelayTarget(url)
+
     const response = await fetch(url, {
       method: 'POST',
       headers,
