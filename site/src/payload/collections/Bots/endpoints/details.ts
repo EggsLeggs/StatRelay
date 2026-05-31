@@ -2,6 +2,7 @@
 // Post - Creates a new bot
 
 import fetchWithCredentials from '@/payload/lib/fetchWithCredentials'
+import { discordAppIconUrl } from '@/lib/discord-cdn'
 import { isValidDiscordSnowflake } from '@/lib/isValidUrl'
 import { Endpoint, PayloadRequest } from 'payload'
 
@@ -125,9 +126,7 @@ export const postNewBotInfo: Endpoint = {
       data: {
         botId: id,
         name: json.name,
-        avatar: json.icon
-          ? `https://cdn.discordapp.com/avatars/${json.id}/${json.icon}.png`
-          : null,
+        avatar: discordAppIconUrl(json.id, json.icon),
       },
       req,
     })

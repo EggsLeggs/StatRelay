@@ -89,6 +89,10 @@ export const ConnectionRequests: CollectionConfig = {
             {
               name: 'activityLog',
               type: 'json',
+              access: {
+                create: () => false,
+                update: () => false,
+              },
               admin: {
                 readOnly: true,
                 description: 'Auto-populated audit trail for the request timeline',
@@ -116,11 +120,9 @@ export const ConnectionRequests: CollectionConfig = {
     ],
     beforeChange: [
       ({ req, operation, data, originalDoc }) => {
-        const activityLog = Array.isArray(data.activityLog)
-          ? [...data.activityLog]
-          : Array.isArray(originalDoc?.activityLog)
-            ? [...originalDoc.activityLog]
-            : []
+        const activityLog = Array.isArray(originalDoc?.activityLog)
+          ? [...originalDoc.activityLog]
+          : []
 
         if (req.user) {
           const actor = getActivityActorFromUser(req.user as User)

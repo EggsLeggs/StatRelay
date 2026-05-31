@@ -1,6 +1,7 @@
 import type { Bot, BotConnection, SupportedConnection } from '@/payload/payload-types'
 import type { StatField } from '@/lib/integration-stats'
-import { assertPublicRelayTarget, isValidDiscordSnowflake } from '@/lib/isValidUrl'
+import { fetchPublicRelayTarget } from '@/lib/relay-fetch'
+import { isValidDiscordSnowflake } from '@/lib/isValidUrl'
 
 export type RelayStats = {
   serverCount: number
@@ -94,9 +95,7 @@ export async function sendRelayRequest(
   const body = buildRelayBody(integration, stats)
 
   try {
-    await assertPublicRelayTarget(url)
-
-    const response = await fetch(url, {
+    const response = await fetchPublicRelayTarget(url, {
       method: 'POST',
       headers,
       body: JSON.stringify(body),

@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { getAuthenticatedPayload } from '@/lib/payload-auth'
+import { mapBotConnectionError } from '@/lib/bot-connection-errors'
 
 type ActionResult = { error: string | null }
 
@@ -70,7 +71,7 @@ export async function createBotConnection(
     return { error: null, id: doc.id }
   } catch (err) {
     return {
-      error: err instanceof Error ? err.message : 'Failed to create connection',
+      error: mapBotConnectionError(err) ?? (err instanceof Error ? err.message : 'Failed to create connection'),
     }
   }
 }

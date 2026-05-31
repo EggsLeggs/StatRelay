@@ -291,7 +291,7 @@ export interface Bot {
   id: string;
   botId?: string | null;
   name: string;
-  avatar: string;
+  avatar?: string | null;
   active?: boolean | null;
   owner?: (string | null) | User;
   /**

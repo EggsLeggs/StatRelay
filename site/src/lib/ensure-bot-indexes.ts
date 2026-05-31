@@ -20,5 +20,13 @@ export async function ensureBotIndexes(): Promise<void> {
     },
   )
 
+  await db.collection('botConnections').createIndex(
+    { bot: 1, integration: 1 },
+    {
+      unique: true,
+      name: 'botConnections_bot_integration_unique',
+    },
+  )
+
   botIndexesEnsured = true
 }
