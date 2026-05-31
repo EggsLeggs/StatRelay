@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { authenticated } from '@/payload/access/authenticated'
 import { canAccessAdminPanel } from '@/payload/access/isAdmin'
+import { isSelfOrAdmin } from '@/payload/access/isSelfOrAdmin'
 import canAccessOwnBilling from './access/field/canAccessOwnBilling'
 import { canReadOwnMaxBots, canUpdateMaxBots } from './access/field/canAccessMaxBots'
 import canAccessOwnPreferences from './access/field/canAccessOwnPreferences'
@@ -16,10 +16,10 @@ export const Users: CollectionConfig = {
   slug: 'users',
   access: {
     admin: ({ req: { user } }) => canAccessAdminPanel(user),
-    create: authenticated,
-    delete: authenticated,
-    read: authenticated,
-    update: authenticated,
+    create: () => false,
+    delete: isSelfOrAdmin,
+    read: isSelfOrAdmin,
+    update: isSelfOrAdmin,
   },
   admin: {
     defaultColumns: ['name', 'email', 'maxBots'],

@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/payload/access/authenticated'
 import { isAdmin, isAdminUser } from '@/payload/access/isAdmin'
+import canRead from './access/collection/canRead'
 import { isValidHttpUrl } from '@/lib/isValidUrl'
 import { sanitizeActivityLogForUser } from '@/lib/integration-request-audit'
 import {
@@ -17,7 +18,7 @@ export const ConnectionRequests: CollectionConfig = {
   access: {
     create: authenticated,
     delete: canDelete,
-    read: authenticated,
+    read: canRead,
     update: isAdmin,
   },
   admin: {

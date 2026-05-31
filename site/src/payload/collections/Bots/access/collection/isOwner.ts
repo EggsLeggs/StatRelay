@@ -1,11 +1,11 @@
 import { Bot } from '@/payload/payload-types'
 import { Access } from 'payload'
 
-const isOwner: Access<Bot> = async ({ req: { user } }) => {
-  // Scenario #1 - User is owner of the note
+const isOwner: Access<Bot> = ({ req: { user } }) => {
+  if (!user) return false
   return {
     owner: {
-      equals: user?.id,
+      equals: user.id,
     },
   }
 }

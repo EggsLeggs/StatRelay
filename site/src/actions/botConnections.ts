@@ -83,24 +83,11 @@ export async function deleteBotConnection(id: string): Promise<ActionResult> {
   try {
     const { payload, user } = await getAuthenticatedPayload()
 
-    const existing = await payload.findByID({
-      collection: 'botConnections',
-      id,
-      depth: 0,
-      overrideAccess: true,
-    })
-
-    const botId = typeof existing.bot === 'string' ? existing.bot : existing.bot?.id
-    if (!botId) {
-      return { error: 'Connection not found' }
-    }
-
-    await assertBotOwnership(payload, botId, user)
-
     await payload.delete({
       collection: 'botConnections',
       id,
-      overrideAccess: true,
+      user,
+      overrideAccess: false,
     })
 
     return { error: null }

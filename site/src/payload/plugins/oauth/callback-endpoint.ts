@@ -159,6 +159,7 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
           collection: authCollection,
           data: userInfo,
           showHiddenFields: true,
+          overrideAccess: true,
         })
         user = result as unknown as User
       } else {
@@ -170,6 +171,7 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
           id: user.id,
           data: userInfo,
           showHiddenFields: true,
+          overrideAccess: true,
         })
         user = result as unknown as User
       }
