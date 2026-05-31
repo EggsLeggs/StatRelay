@@ -1,8 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useAuth } from '@/providers/Auth'
-import { LogOut } from 'lucide-react'
+import { useAuth } from '@/components/providers/Auth'
+import { SignOut } from '@phosphor-icons/react/dist/csr/SignOut'
 
 export const UserCard = () => {
   const { user, logout } = useAuth()
@@ -27,7 +27,7 @@ export const UserCard = () => {
         onClick={logout}
         className="bg-orange-500 hover:bg-orange-600 text-white text-center rounded-b-md max-h-0 overflow-hidden transition-all duration-300 group-hover:max-h-10 group-hover:py-1.5 cursor-pointer flex items-center gap-2 justify-center"
       >
-        <LogOut className="h-4 w-4" />
+        <SignOut className="h-4 w-4" weight="regular" />
         <p>Logout</p>
       </div>
     </div>

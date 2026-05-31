@@ -8,7 +8,7 @@ import {
 } from '@/lib/bot-mutation-lock'
 import type { Bot, User } from '@/payload/payload-types'
 
-import isOwner from './access/collection/isOwner'
+import ownerOrAdmin from './access/collection/owner'
 import { getNewBotInfo, postNewBotInfo } from './endpoints/details'
 import { postBotRelay } from './endpoints/relay'
 import { isValidDiscordSnowflake } from '@/lib/isValidUrl'
@@ -67,6 +67,7 @@ export const Bots: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
+    group: 'User Collections',
   },
   fields: [
     {
@@ -80,10 +81,12 @@ export const Bots: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
+      required: true,
     },
     {
       name: 'avatar',
       type: 'text',
+      required: true,
     },
     {
       name: 'active',

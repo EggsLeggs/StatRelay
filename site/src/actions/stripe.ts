@@ -1,0 +1,53 @@
+'use server'
+
+import { headers as getHeaders } from 'next/headers.js'
+
+import { stripe } from '@/lib/stripe'
+import { getPayloadUser, payloadClient } from '@/lib/payload'
+
+export async function fetchClientSecret() {
+  const headers = await getHeaders()
+
+  const origin = headers.get('origin')
+  const user = await getPayloadUser(headers)
+
+  if (!user) {
+    throw new Error('User not authenticated')
+  }
+
+  if (!user.stripeID) {
+    throw new Error('User does not have a Stripe ID')
+  }
+
+  // get price ID
+  const stripeConfig = await payloadClient.findGlobal({
+    slug: 'stripe',
+    overrideAccess: true,
+  })
+
+  // Create Checkout Sessions from body params.
+  const session = await stripe.checkout.sessions.create({
+    ui_mode: 'embedded',
+    line_items: [
+      {
+        price: stripeConfig.stripeMembershipPriceId,
+        quantity: 1,
+      },
+    ],
+    mode: 'subscription',
+    return_url: `${origin}/dashboard/billing/{CHECKOUT_SESSION_ID}`,
+    automatic_tax: { enabled: true },
+    customer_update: {
+      address: 'auto',
+    },
+    allow_promotion_codes: true,
+    client_reference_id: user.id,
+    customer: user.stripeID,
+  })
+
+  if (!session.client_secret) {
+    throw new Error('Stripe session did not return a client_secret')
+  }
+
+  return session.client_secret
+}

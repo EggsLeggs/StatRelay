@@ -268,6 +268,8 @@ export interface User {
   access_token_expiry_date?: string | null;
   refresh_token?: string | null;
   email: string;
+  stripeID?: string | null;
+  skipSync?: boolean | null;
   updatedAt: string;
   createdAt: string;
   collection: 'users';
@@ -464,6 +466,23 @@ export interface PayloadJob {
   processing?: boolean | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-kv".
+ */
+export interface PayloadKv {
+  id: string;
+  key: string;
+  data:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -719,6 +738,8 @@ export interface UsersSelect<T extends boolean = true> {
   access_token_expiry_date?: T;
   refresh_token?: T;
   email?: T;
+  stripeID?: T;
+  skipSync?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -930,6 +951,26 @@ export interface TaskRelayConnection {
     connectionId: string;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stripe".
+ */
+export interface Stripe {
+  id: string;
+  stripeMembershipPriceId: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stripe_select".
+ */
+export interface StripeSelect<T extends boolean = true> {
+  stripeMembershipPriceId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

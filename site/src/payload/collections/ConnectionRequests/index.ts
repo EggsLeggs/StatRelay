@@ -24,6 +24,7 @@ export const ConnectionRequests: CollectionConfig = {
   admin: {
     defaultColumns: ['connectionName', 'status'],
     useAsTitle: 'connectionName',
+    group: 'Admin Collections',
   },
   fields: [
     {

@@ -1,4 +1,3 @@
-import { headers as getHeaders } from 'next/headers.js'
 import { redirect } from 'next/navigation'
 import { getPayload, Where } from 'payload'
 import config from '@payload-config'
@@ -18,10 +17,17 @@ export default async function Layout({
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
 
-  const where: Where = {
-    id: {
-      equals: id,
-    },
+  let bot
+  try {
+    bot = await payload.findByID({
+      collection: 'bots',
+      id: id,
+      overrideAccess: false,
+      user,
+    })
+  } catch (error) {
+    console.error('🤖 ⤳ ⚠️ Error fetching bot (user may not have access):', error)
+    return redirect('/dashboard')
   }
 
   const bots = await payload.find({

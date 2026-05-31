@@ -41,12 +41,12 @@ export default buildConfig({
   collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots, BotConnections, RelayLogs],
   globals: [DocsGlobal, TermsGlobal, PrivacyPolicyGlobal],
   editor: lexicalEditor(),
-  secret: env.PAYLOAD_SECRET,
+  secret: serverEnv.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
-    url: env.MONGODB_URI,
+    url: serverEnv.MONGODB_URI,
   }),
   sharp,
   jobs: {
@@ -64,8 +64,14 @@ export default buildConfig({
     ],
   },
   plugins: [
-    // storage-adapter-placeholder
     discordOAuth,
     stripeBillingPlugin,
   ],
+  onInit: async (payload) => {
+    if (typeof window === 'undefined') {
+      await loadSecrets()
+      console.info('🔐 ⤳ ✅ Secrets loaded during Payload initialization')
+    }
+    payload.logger.info('Payload initialized successfully! 🚀')
+  },
 })

@@ -15,6 +15,7 @@ export const SupportedConnections: CollectionConfig = {
   admin: {
     defaultColumns: ['displayName'],
     useAsTitle: 'displayName',
+    group: 'Admin Collections',
   },
   fields: [
     {

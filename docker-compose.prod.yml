@@ -1,0 +1,28 @@
+services:
+  site:
+    build:
+      context: ./site
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    depends_on:
+      - mongo
+    env_file:
+      - ./site/.env
+    environment:
+      - NODE_ENV=production
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:8.0.4
+    ports:
+      - '27017:27017'
+    command:
+      - --storageEngine=wiredTiger
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+

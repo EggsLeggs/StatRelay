@@ -28,6 +28,12 @@ export interface PluginTypes {
   excludeEmailFromJwtToken?: boolean
 
   /**
+   * Force include email in jwt token even if useEmailAsIdentity is false.
+   * @default false
+   */
+  overrideIncludeEmail?: boolean
+
+  /**
    * URL to the server. This is used to redirect users after login.
    * Must not have trailing slash.
    * Must start with http:// or https://

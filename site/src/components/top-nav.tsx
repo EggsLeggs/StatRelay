@@ -3,13 +3,25 @@ import { usePathname } from 'next/navigation'
 import { Button } from './ui/button'
 import Link from 'next/link'
 import React from 'react'
+import Image from 'next/image'
+import { useTheme } from 'next-themes'
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+} from './ui/dropdown-menu'
 
 import type { Icon } from '@phosphor-icons/react/dist/lib/types'
 import { Money } from '@phosphor-icons/react/dist/csr/Money'
 import { House } from '@phosphor-icons/react/dist/csr/House'
 import { Notepad } from '@phosphor-icons/react/dist/csr/Notepad'
 import { SealQuestion } from '@phosphor-icons/react/dist/csr/SealQuestion'
-import { Atom } from 'lucide-react'
+import { Moon } from '@phosphor-icons/react/dist/csr/Moon'
+import { Sun } from '@phosphor-icons/react/dist/csr/Sun'
+import { useAuth } from '@/components/providers/Auth'
 
 type NavItem = {
   title: string
@@ -43,14 +55,13 @@ const navItems: NavItem[] = [
 
 export function TopNav() {
   return (
-    <div className="flex items-center justify-between px-4 py-5 border-b-3 border-border bg-secondary text-secondary-foreground">
-      <div className="flex items-center gap-3">
+    <header className="flex items-center justify-between px-6 py-3 border-b border-border">
+      <nav className="flex items-center gap-1">
         <Link
-          className="items-center flex gap-2 px-4 hover:text-accent-foreground mr-12"
+          className="items-center flex gap-2 px-2 hover:opacity-80 transition-opacity mr-6 min-h-9"
           href="/dashboard"
         >
-          <Atom className="size-8" />
-          <h1 className="text-3xl font-bold tracking-tight">StatRelay</h1>
+          <Image src="/logo-full.svg" alt="StatRelay Logo" height="190" width="190" />
         </Link>
         {navItems.map((item) =>
           item.disabled ? (
@@ -61,8 +72,9 @@ export function TopNav() {
             </Link>
           ),
         )}
-      </div>
-    </div>
+      </nav>
+      <UserButton />
+    </header>
   )
 }
 
@@ -70,12 +82,65 @@ const NavButton = ({ navItem, disabled = false }: { navItem: NavItem; disabled?:
   const currentPath = usePathname() === navItem.href
 
   return (
-    <Button variant={currentPath ? 'default' : 'ghost'} size="lg" disabled={disabled}>
-      <navItem.icon
-        className="mr-1 min-h-[22px] min-w-[22px]"
-        weight={currentPath ? 'fill' : 'regular'}
-      />
+    <Button 
+      className="h-9" 
+      variant={currentPath ? 'default' : 'ghost'} 
+      disabled={disabled}
+    >
+      <navItem.icon className="min-w-[20px]" weight={currentPath ? 'fill' : 'regular'} />
       <span>{navItem.title}</span>
     </Button>
+  )
+}
+
+const UserButton = () => {
+  const { user, logout } = useAuth()
+  const { setTheme, theme } = useTheme()
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className="ml-auto group flex items-center gap-2 px-2 h-9"
+        >
+          <span className="text-sm hidden sm:block">
+            {user?.name || user?.email}
+          </span>
+          <span className="inline-flex items-center justify-center rounded-md bg-muted text-foreground w-8 h-8 text-base font-medium">
+            {user?.avatar ? (
+              <Image
+                src={user.avatar}
+                alt={user.name || user.email || 'User'}
+                className="rounded-md object-cover"
+                width={32}
+                height={32}
+              />
+            ) : (
+              (user?.name?.[0] || user?.email?.[0] || '?').toUpperCase()
+            )}
+          </span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+          {theme === 'dark' ? (
+            <>
+              <Sun className="mr-2 size-4" weight="regular" />
+              <span>Light Mode</span>
+            </>
+          ) : (
+            <>
+              <Moon className="mr-2 size-4" weight="regular" />
+              <span>Dark Mode</span>
+            </>
+          )}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => logout()} variant="destructive">
+          Logout
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

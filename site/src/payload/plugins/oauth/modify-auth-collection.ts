@@ -95,7 +95,7 @@ export const modifyAuthCollection = (
     typeof existingCollectionConfig.auth !== 'boolean' &&
     existingCollectionConfig.auth !== undefined &&
     existingCollectionConfig.auth.disableLocalStrategy === true &&
-    pluginOptions.useEmailAsIdentity === true &&
+    (pluginOptions.useEmailAsIdentity === true || pluginOptions.overrideIncludeEmail === true) &&
     fields.every((field: any) => field.name !== 'email')
   ) {
     const existingEmailField = fields.find((field) => 'name' in field && field.name === 'email')
@@ -104,7 +104,7 @@ export const modifyAuthCollection = (
         name: 'email',
         type: 'email',
         required: true,
-        unique: true,
+        unique: pluginOptions.useEmailAsIdentity === true,
         index: true,
         access: {
           read: canAccessOwnOAuthField,

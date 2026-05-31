@@ -28,6 +28,15 @@ export const Users: CollectionConfig = {
   auth: {
     disableLocalStrategy: true,
   },
+  hooks: {
+    beforeChange: [handleBanFlag],
+    afterLogin: [checkBanStatus],
+  },
+  admin: {
+    defaultColumns: ['name', 'email', 'flags'],
+    useAsTitle: 'name',
+    group: 'User Collections',
+  },
   fields: [
     {
       name: 'name',
