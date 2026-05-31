@@ -1,16 +1,16 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '@/payload/access/authenticated'
-import { isValidHttpUrl } from '@/lib/isValidUrl'
-import { admin } from '@/payload/access/admin'
+import { isAdmin } from '@/payload/access/isAdmin'
+import { isValidHttpUrl, isValidRelayApiBaseUrl, isValidRelayEndpoint } from '@/lib/isValidUrl'
 
 export const SupportedConnections: CollectionConfig = {
   slug: 'supportedConnections',
   access: {
-    create: admin,
-    delete: admin,
+    create: isAdmin,
+    delete: isAdmin,
     read: authenticated,
-    update: admin,
+    update: isAdmin,
   },
   admin: {
     defaultColumns: ['displayName'],
@@ -65,6 +65,27 @@ export const SupportedConnections: CollectionConfig = {
               name: 'apiBaseUrl',
               type: 'text',
               required: true,
+              validate: (value: string | undefined | null) =>
+                value && isValidRelayApiBaseUrl(value)
+                  ? true
+                  : 'API base URL must be a public HTTPS URL.',
+            },
+            {
+              name: 'relayMinIntervalMs',
+              type: 'number',
+              defaultValue: 1000,
+              admin: {
+                description:
+                  'Minimum milliseconds between outbound relay requests to this service (global IP rate limit).',
+              },
+            },
+            {
+              name: 'lastRelaySentAt',
+              type: 'date',
+              admin: {
+                readOnly: true,
+                hidden: true,
+              },
             },
             {
               name: 'postStats',
@@ -75,6 +96,10 @@ export const SupportedConnections: CollectionConfig = {
                   name: 'endpoint',
                   type: 'text',
                   required: true,
+                  validate: (value: string | undefined | null) =>
+                    isValidRelayEndpoint(value)
+                      ? true
+                      : 'Endpoint must be an absolute path without traversal segments.',
                   admin: {
                     description: 'The string ":bot_id" will be replaced with the bot\'s ID.',
                   },

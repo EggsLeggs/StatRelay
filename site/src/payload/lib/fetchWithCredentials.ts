@@ -1,5 +1,5 @@
 import { serverEnv } from '@/env.server'
-import { PayloadRequest } from 'payload'
+import { logoutOperation, PayloadRequest } from 'payload'
 
 const fetchWithCredentials = async (
   path: string,
@@ -35,7 +35,10 @@ const fetchWithCredentials = async (
     })
 
     if (!refreshResponse.ok) {
-      await fetch('/api/users/logout', { method: 'POST', credentials: 'include' })
+      await logoutOperation({
+        collection: req.payload.collections.users,
+        req,
+      })
       throw new Error('Failed to refresh access token')
     }
 
@@ -43,7 +46,17 @@ const fetchWithCredentials = async (
     user.access_token = newTokens.access_token
     user.access_token_expiry_date = new Date(Date.now() + newTokens.expires_in * 1000).toISOString()
     user.refresh_token = newTokens.refresh_token
-    req.payload.update({ collection: 'users', id: user.id, data: { ...user } })
+    await req.payload.update({
+      collection: 'users',
+      id: user.id,
+      req,
+      overrideAccess: true,
+      data: {
+        access_token: user.access_token,
+        access_token_expiry_date: user.access_token_expiry_date,
+        refresh_token: user.refresh_token,
+      },
+    })
   }
 
   if (isTokenExpired()) {

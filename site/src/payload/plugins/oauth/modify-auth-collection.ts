@@ -2,6 +2,7 @@ import { AuthStrategy, type CollectionConfig } from 'payload'
 import { createAuthStrategy } from './auth-strategy'
 import { createAuthorizeEndpoint } from './authorize-endpoint'
 import { createCallbackEndpoint } from './callback-endpoint'
+import { canAccessOwnOAuthField } from './oauth-field-access'
 import { PluginTypes } from './types'
 
 export const modifyAuthCollection = (
@@ -27,7 +28,7 @@ export const modifyAuthCollection = (
       type: 'text',
       index: true,
       access: {
-        read: () => true,
+        read: canAccessOwnOAuthField,
         create: () => true,
         update: () => false,
       },
@@ -43,8 +44,9 @@ export const modifyAuthCollection = (
       name: fieldNames.accessToken,
       type: 'text',
       index: true,
+      hidden: true,
       access: {
-        read: () => true,
+        read: canAccessOwnOAuthField,
         create: () => true,
         update: () => false,
       },
@@ -60,8 +62,9 @@ export const modifyAuthCollection = (
       name: fieldNames.accessTokenExpiryDate,
       type: 'date',
       index: true,
+      hidden: true,
       access: {
-        read: () => true,
+        read: canAccessOwnOAuthField,
         create: () => true,
         update: () => false,
       },
@@ -77,8 +80,9 @@ export const modifyAuthCollection = (
       name: fieldNames.refreshToken,
       type: 'text',
       index: true,
+      hidden: true,
       access: {
-        read: () => true,
+        read: () => false,
         create: () => true,
         update: () => false,
       },
@@ -102,6 +106,10 @@ export const modifyAuthCollection = (
         required: true,
         unique: pluginOptions.useEmailAsIdentity === true,
         index: true,
+        access: {
+          read: canAccessOwnOAuthField,
+          update: () => false,
+        },
       })
     }
   }

@@ -1,11 +1,8 @@
 import type { AccessArgs } from 'payload'
 
 import type { User } from '@/payload/payload-types'
-import { serverEnv } from '@/env.server'
+import { isAdminUser } from '@/payload/access/isAdmin'
 
 type isAdmin = (args: AccessArgs<User>) => boolean
 
-export const admin: isAdmin = ({ req: { user } }) => {
-  if (user && user.sub === serverEnv.PAYLOAD_ADMIN_DISCORD_ID) return true
-  return false
-}
+export const admin: isAdmin = ({ req: { user } }) => isAdminUser(user)

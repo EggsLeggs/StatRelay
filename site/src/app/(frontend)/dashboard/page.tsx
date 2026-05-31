@@ -1,18 +1,22 @@
-import { BotGrid } from '@/components/bot-grid'
-import { DashboardHeader } from '@/components/dashboard-header'
-import { PageLayout } from '@/components/page-layout'
-import { payloadClient } from '@/lib/payload'
+import { headers as getHeaders } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
-export default async function BotDashboard() {
-  const { docs: bots } = await payloadClient.find({
+import { DashboardView } from '@/components/dashboard-view'
+
+export default async function DashboardPage() {
+  const payload = await getPayload({ config })
+  const headers = await getHeaders()
+  const { user } = await payload.auth({ headers })
+
+  const { docs: bots } = await payload.find({
     collection: 'bots',
+    draft: false,
     limit: 1000,
     pagination: false,
+    overrideAccess: false,
+    user,
   })
 
-  return (
-    <PageLayout header={<DashboardHeader bots={bots} />}>
-      <BotGrid />
-    </PageLayout>
-  )
+  return <DashboardView bots={bots} />
 }

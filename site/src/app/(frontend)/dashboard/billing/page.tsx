@@ -1,37 +1,57 @@
-import Checkout from '@/components/embedded-checkout-form'
-import { PageLayout } from '@/components/page-layout'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
-import { DialogTitle } from '@radix-ui/react-dialog'
-import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
+import { headers as getHeaders } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
-export default function BillingDashboard() {
-  return (
-    <PageLayout header={<PageHeader />}>
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button>Manage Billing</Button>
-        </DialogTrigger>
-        <DialogContent>
-          <VisuallyHidden>
-            <DialogTitle>Billing</DialogTitle>
-          </VisuallyHidden>
-          <Checkout />
-        </DialogContent>
-      </Dialog>
-    </PageLayout>
-  )
+import { BillingView } from '@/components/billing-view'
+import { getBillingSummary, getMaxBots } from '@/lib/billing'
+import { syncBillingFromStripe } from '@/lib/stripe-sync'
+
+type Props = {
+  searchParams: Promise<{
+    success?: string
+    canceled?: string
+  }>
 }
 
-const PageHeader = () => {
+export default async function BillingPage({ searchParams }: Props) {
+  const params = await searchParams
+  const payload = await getPayload({ config })
+  const headers = await getHeaders()
+  const { user } = await payload.auth({ headers })
+
+  if (!user) {
+    redirect('/login')
+  }
+
+  let currentUser = user
+
+  if (currentUser.billing?.stripeCustomerId) {
+    currentUser = await syncBillingFromStripe(payload, user)
+  }
+
+  const maxBots = getMaxBots(currentUser)
+
+  const bots = await payload.find({
+    collection: 'bots',
+    where: {
+      owner: { equals: currentUser.id },
+    },
+    limit: maxBots,
+    pagination: false,
+    depth: 0,
+    overrideAccess: false,
+    user: currentUser,
+  })
+
+  const summary = getBillingSummary(currentUser, bots.docs)
+
   return (
-    <div className="flex items-center justify-between w-full">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-medium">Billing</h1>
-        <p className="text-sm text-muted-foreground">
-          Manage your subscription and payments
-        </p>
-      </div>
-    </div>
+    <BillingView
+      user={currentUser}
+      summary={summary}
+      checkoutSuccess={params.success === '1'}
+      checkoutCanceled={params.canceled === '1'}
+    />
   )
 }

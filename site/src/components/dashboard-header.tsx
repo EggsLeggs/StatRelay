@@ -1,10 +1,13 @@
 'use client'
 
+import { useState } from 'react'
+
 import { Bot } from '@/payload/payload-types'
 import { Pulse } from '@phosphor-icons/react/dist/csr/Pulse'
 import { NewBotSheet } from './new-bot-sheet'
 
 export const DashboardHeader = ({ bots }: { bots: Bot[] }) => {
+  const [modalOpen, setModalOpen] = useState(false)
   const activeBots = bots.length
   return (
     <div className="flex items-end justify-between gap-4 w-full">
@@ -15,7 +18,10 @@ export const DashboardHeader = ({ bots }: { bots: Bot[] }) => {
           {activeBots} active stat relays
         </p>
       </div>
-      <NewBotSheet />
+      <button type="button" onClick={() => setModalOpen(true)} className="btn-primary">
+        + New
+      </button>
+      <NewBotSheet open={modalOpen} onOpenChange={setModalOpen} />
     </div>
   )
 }

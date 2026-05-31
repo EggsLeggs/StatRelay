@@ -1,23 +1,43 @@
-import { PageLayout } from '@/components/page-layout'
-import { IntegrationRequestTable } from '@/components/integration-request-table'
-import { IntegrationRequestSheet } from '@/components/integration-request-sheet'
+import { headers as getHeaders } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
-export default function IntegrationRequestDashboard() {
+import { IntegrationRequestView } from '@/components/integration-request-view'
+
+export default async function IntegrationRequestPage() {
+  const payload = await getPayload({ config })
+  const headers = await getHeaders()
+  const { user } = await payload.auth({ headers })
+
+  const [requests, integrations] = await Promise.all([
+    payload.find({
+      collection: 'connectionRequests',
+      draft: false,
+      limit: 1000,
+      pagination: false,
+      depth: 1,
+      overrideAccess: false,
+      user,
+    }),
+    payload.find({
+      collection: 'supportedConnections',
+      draft: false,
+      limit: 1000,
+      pagination: false,
+      select: {
+        displayName: true,
+        branding: true,
+      },
+      overrideAccess: false,
+      user,
+    }),
+  ])
+
   return (
-    <PageLayout
-      header={
-        <div className="flex items-center justify-between w-full">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-3xl font-medium">Integration Requests</h1>
-            <p className="text-sm text-muted-foreground">
-              Request new bot listing platforms to be added to StatRelay
-            </p>
-          </div>
-          <IntegrationRequestSheet />
-        </div>
-      }
-    >
-      <IntegrationRequestTable />
-    </PageLayout>
+    <IntegrationRequestView
+      requests={requests.docs}
+      integrations={integrations}
+      currentUserId={user!.id}
+    />
   )
 }

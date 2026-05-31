@@ -3,11 +3,7 @@ import type React from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { Atom } from '@phosphor-icons/react/dist/csr/Atom'
-import { BookOpen } from '@phosphor-icons/react/dist/csr/BookOpen'
-import { Robot } from '@phosphor-icons/react/dist/csr/Robot'
-import { List } from '@phosphor-icons/react/dist/csr/List'
-import { ArrowSquareOut } from '@phosphor-icons/react/dist/csr/ArrowSquareOut'
+import { Atom, BookOpen, Bot, Logs } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -40,7 +36,7 @@ export function SidebarNav({ className, ...props }: SidebarNavProps) {
     <nav className={cn('flex space-y-1 lg:space-y-2 flex-col', className)} {...props}>
       <div className="px-3 py-2">
         <Link className="items-center flex gap-2 mb-6 px-4 hover:text-orange-500" href="/dashboard">
-          <Atom className="h-6 w-6" weight="regular" />
+          <Atom className="h-6 w-6" />
           <h2 className="text-lg font-bold tracking-tight">StatRelay</h2>
         </Link>
         <div className="space-y-1">
@@ -50,7 +46,7 @@ export function SidebarNav({ className, ...props }: SidebarNavProps) {
               className="w-full justify-start data-[selected=false]:text-secondary-foreground/50"
               data-selected={currentPath === '/dashboard'}
             >
-              <Robot className="mr-2 h-4 w-4" weight="regular" />
+              <Bot className="mr-2 h-4 w-4" />
               Configure
               {botCount ? <span className="ml-auto text-muted-foreground">{botCount}</span> : null}
             </Button>
@@ -61,19 +57,18 @@ export function SidebarNav({ className, ...props }: SidebarNavProps) {
               className="w-full justify-start data-[selected=false]:text-secondary-foreground/50"
               data-selected={currentPath === '/dashboard/logs'}
             >
-              <List className="mr-2 h-4 w-4" weight="regular" />
+              <Logs className="mr-2 h-4 w-4" />
               Logs
             </Button>
           </Link>
-          <Link href="/docs" target="_blank">
+          <Link href="/dashboard/docs">
             <Button
-              variant={currentPath === '/docs' ? 'secondary' : 'ghost'}
+              variant={currentPath.startsWith('/dashboard/docs') ? 'secondary' : 'ghost'}
               className="w-full justify-start data-[selected=false]:text-secondary-foreground/50"
-              data-selected={currentPath === '/docs'}
+              data-selected={currentPath.startsWith('/dashboard/docs')}
             >
-              <BookOpen className="mr-2 h-4 w-4" weight="regular" />
+              <BookOpen className="mr-2 h-4 w-4" />
               Docs
-              <ArrowSquareOut className="ml-auto h-4 w-4 text-secondary-foreground/30" weight="regular" />
             </Button>
           </Link>
         </div>
