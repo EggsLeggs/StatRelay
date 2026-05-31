@@ -344,7 +344,7 @@ export interface RelayLog {
         connection: string | BotConnection;
         integrationName: string;
         status: 'pending' | 'sending' | 'confirmed' | 'failed' | 'skipped';
-        skipReason?: ('disabled' | 'unconfigured' | 'bot_inactive') | null;
+        skipReason?: ('disabled' | 'unconfigured' | 'bot_inactive' | 'superseded') | null;
         sentAt?: string | null;
         confirmedAt?: string | null;
         httpStatus?: number | null;

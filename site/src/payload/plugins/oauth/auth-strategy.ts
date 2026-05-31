@@ -22,17 +22,19 @@ export const createAuthStrategy = (
 
         let jwtUser: JWTPayload | null = null
         try {
-          const secret = payload.config.secret
-
           const { payload: verifiedPayload } = await jwtVerify(
             token,
-            new TextEncoder().encode(secret),
+            new TextEncoder().encode(payload.secret),
             { algorithms: ['HS256'] },
           )
           jwtUser = verifiedPayload
         } catch (e: any) {
-          // Handle token expiration
-          if (e.code === 'ERR_JWT_EXPIRED') return { user: null }
+          if (
+            e.code === 'ERR_JWT_EXPIRED' ||
+            e.code === 'ERR_JWS_SIGNATURE_VERIFICATION_FAILED'
+          ) {
+            return { user: null }
+          }
           throw e
         }
         if (!jwtUser) return { user: null }

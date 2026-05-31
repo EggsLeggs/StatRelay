@@ -32,21 +32,22 @@ export async function findPendingRelayJob(
     where: {
       and: [
         { taskSlug: { equals: 'relayConnection' } },
+        { 'input.connectionId': { equals: connectionId } },
         { completedAt: { exists: false } },
         { hasError: { not_equals: true } },
       ],
     },
-    limit: 100,
+    limit: 1,
     pagination: false,
     overrideAccess: true,
   })
 
-  return (
-    (result.docs as PayloadJob[]).find((job) => {
-      const input = getRelayConnectionJobInput(job)
-      return input?.connectionId === connectionId
-    }) ?? null
-  )
+  const job = result.docs[0] as PayloadJob | undefined
+  if (!job || !getRelayConnectionJobInput(job)) {
+    return null
+  }
+
+  return job
 }
 
 export async function retargetPendingRelayJob(

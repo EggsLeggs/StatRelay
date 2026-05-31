@@ -69,7 +69,7 @@ export const BotConnections: CollectionConfig = {
           },
         ],
         afterRead: [
-          ({ value }) => {
+          ({ value, req }) => {
             if (typeof value !== 'string' || !value) {
               return value
             }
@@ -78,7 +78,15 @@ export const BotConnections: CollectionConfig = {
               return value
             }
 
-            return decryptConnectionApiToken(value)
+            try {
+              return decryptConnectionApiToken(value)
+            } catch (error) {
+              req.payload.logger.warn({
+                err: error,
+                msg: 'Failed to decrypt botConnections.apiToken',
+              })
+              return null
+            }
           },
         ],
       },

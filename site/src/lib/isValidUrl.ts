@@ -19,25 +19,37 @@ const BLOCKED_RELAY_HOSTNAMES = new Set([
   'metadata.goog',
 ])
 
+function isPrivateIpv4(ip: string): boolean {
+  const [a, b] = ip.split('.').map(Number)
+
+  if (a === 10) return true
+  if (a === 172 && b >= 16 && b <= 31) return true
+  if (a === 192 && b === 168) return true
+  if (a === 127) return true
+  if (a === 169 && b === 254) return true
+  if (a === 0) return true
+
+  return false
+}
+
 export function isPrivateIp(ip: string): boolean {
+  const lower = ip.toLowerCase()
+  const mappedPrefix = '::ffff:'
+
+  if (lower.startsWith(mappedPrefix)) {
+    const embeddedIpv4 = ip.slice(mappedPrefix.length)
+    if (isIP(embeddedIpv4) === 4) {
+      return isPrivateIpv4(embeddedIpv4)
+    }
+  }
+
   const version = isIP(ip)
 
   if (version === 4) {
-    const [a, b] = ip.split('.').map(Number)
-
-    if (a === 10) return true
-    if (a === 172 && b >= 16 && b <= 31) return true
-    if (a === 192 && b === 168) return true
-    if (a === 127) return true
-    if (a === 169 && b === 254) return true
-    if (a === 0) return true
-
-    return false
+    return isPrivateIpv4(ip)
   }
 
   if (version === 6) {
-    const lower = ip.toLowerCase()
-
     if (lower === '::1') return true
     if (lower.startsWith('fe80:')) return true
     if (lower.startsWith('fc') || lower.startsWith('fd')) return true

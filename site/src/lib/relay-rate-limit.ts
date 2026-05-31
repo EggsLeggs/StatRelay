@@ -21,11 +21,29 @@ async function ensureIpRateLimitIndex(): Promise<void> {
   const db = mongoose.connection.db
   if (!db) return
 
-  await db.collection(IP_RATE_LIMIT_COLLECTION).createIndex(
-    { createdAt: 1 },
-    { expireAfterSeconds: Math.ceil(IP_RATE_LIMIT_WINDOW_MS / 1000) },
-  )
-  ipRateLimitIndexEnsured = true
+  const collection = db.collection(IP_RATE_LIMIT_COLLECTION)
+  const desiredTtlSeconds = Math.ceil(IP_RATE_LIMIT_WINDOW_MS / 1000)
+
+  try {
+    await collection.createIndex({ createdAt: 1 }, { expireAfterSeconds: desiredTtlSeconds })
+    ipRateLimitIndexEnsured = true
+  } catch (error) {
+    const indexes = await collection.indexes()
+    const createdAtIndex = indexes.find((index) => index.key?.createdAt === 1)
+
+    if (createdAtIndex?.expireAfterSeconds === desiredTtlSeconds) {
+      ipRateLimitIndexEnsured = true
+      return
+    }
+
+    console.warn(
+      `[relay-rate-limit] Failed to ensure TTL index on ${IP_RATE_LIMIT_COLLECTION}:`,
+      error,
+      createdAtIndex
+        ? `existing createdAt index has expireAfterSeconds=${createdAtIndex.expireAfterSeconds ?? 'none'}`
+        : 'no createdAt index found',
+    )
+  }
 }
 
 export function getClientIp(headers: Headers): string {

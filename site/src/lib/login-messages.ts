@@ -11,7 +11,7 @@ export function getLoginMessage(reason: string | null): {
   title?: string
   description?: string
 } {
-  if (!reason || !(reason in LOGIN_MESSAGE_REASONS)) {
+  if (!reason || !Object.hasOwn(LOGIN_MESSAGE_REASONS, reason)) {
     return {}
   }
 
