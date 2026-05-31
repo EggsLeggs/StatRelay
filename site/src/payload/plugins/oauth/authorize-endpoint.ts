@@ -1,6 +1,11 @@
 import crypto from 'crypto'
 import type { Endpoint } from 'payload'
 import type { PluginTypes } from './types'
+import {
+  buildOAuthCsrfCookie,
+  buildOAuthStateWithCsrf,
+  createOAuthCsrfToken,
+} from './security'
 
 export const createAuthorizeEndpoint = (pluginOptions: PluginTypes): Endpoint => ({
   method: 'get',
@@ -22,12 +27,11 @@ export const createAuthorizeEndpoint = (pluginOptions: PluginTypes): Endpoint =>
     url.searchParams.append('scope', scope)
     url.searchParams.append('response_type', responseType)
     url.searchParams.append('access_type', accessType)
-    if (req.searchParams && req.searchParams.has('state')) {
-      const state = req.searchParams.get('state')
-      if (state) {
-        url.searchParams.append('state', state)
-      }
-    }
+
+    const csrfToken = createOAuthCsrfToken()
+    const existingState = req.searchParams?.get('state') ?? undefined
+    url.searchParams.set('state', buildOAuthStateWithCsrf(existingState, csrfToken))
+
     if (pluginOptions.prompt) {
       url.searchParams.append('prompt', pluginOptions.prompt)
     }
@@ -40,6 +44,12 @@ export const createAuthorizeEndpoint = (pluginOptions: PluginTypes): Endpoint =>
 
     url.searchParams.append('nonce', crypto.randomBytes(16).toString('hex'))
 
-    return Response.redirect(url.toString())
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: url.toString(),
+        'Set-Cookie': buildOAuthCsrfCookie(csrfToken, pluginOptions.serverURL),
+      },
+    })
   },
 })

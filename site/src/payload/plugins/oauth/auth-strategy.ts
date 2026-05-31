@@ -1,4 +1,3 @@
-import crypto from 'crypto'
 import { JWTPayload, jwtVerify } from 'jose'
 import {
   AuthStrategy,
@@ -23,11 +22,7 @@ export const createAuthStrategy = (
 
         let jwtUser: JWTPayload | null = null
         try {
-          const secret = crypto
-            .createHash('sha256')
-            .update(payload.config.secret)
-            .digest('hex')
-            .slice(0, 32)
+          const secret = payload.config.secret
 
           const { payload: verifiedPayload } = await jwtVerify(
             token,
@@ -60,11 +55,7 @@ export const createAuthStrategy = (
             where: { email: { equals: jwtUser.email } },
           })
           if (usersQuery.docs.length === 0) {
-            // coerce to User because `userCollection` is a valid auth collection, checked by `modify-auth-collection.ts` already
-            user = (await payload.create({
-              collection: userCollection,
-              data: jwtUser as any,
-            })) as unknown as TypedUser
+            return { user: null }
           } else {
             user = usersQuery.docs[0] as unknown as TypedUser
           }
@@ -80,10 +71,7 @@ export const createAuthStrategy = (
             where: { [subFieldName]: { equals: jwtUser[subFieldName] } },
           })
           if (usersQuery.docs.length === 0) {
-            user = (await payload.create({
-              collection: userCollection,
-              data: jwtUser as any,
-            })) as unknown as TypedUser
+            return { user: null }
           } else {
             user = usersQuery.docs[0] as unknown as TypedUser
           }

@@ -14,6 +14,7 @@ import type {
 } from 'payload'
 import { generatePayloadCookie, getFieldsToSign } from 'payload'
 import { defaultGetTokenData } from './default-get-token'
+import { buildExpiredOAuthCsrfCookie, validateOAuthCsrf } from './security'
 import type { PluginTypes } from './types'
 
 export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] => {
@@ -42,6 +43,10 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
             req.method === 'POST' ? 'form-data' : JSON.stringify(req.query)
           }`,
         )
+      }
+
+      if (!validateOAuthCsrf(req)) {
+        throw new Error('Invalid OAuth CSRF token')
       }
 
       // /////////////////////////////////////
@@ -238,11 +243,13 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
       // /////////////////////////////////////
       // success redirect
       // /////////////////////////////////////
+      const responseHeaders = new Headers()
+      responseHeaders.append('Set-Cookie', cookie)
+      responseHeaders.append('Set-Cookie', buildExpiredOAuthCsrfCookie(pluginOptions.serverURL))
+      responseHeaders.set('Location', await pluginOptions.successRedirect(req, jwtToken))
+
       return new Response(null, {
-        headers: {
-          'Set-Cookie': cookie,
-          Location: await pluginOptions.successRedirect(req, jwtToken),
-        },
+        headers: responseHeaders,
         status: 302,
       })
     } catch (error) {

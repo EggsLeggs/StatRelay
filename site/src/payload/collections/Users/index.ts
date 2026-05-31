@@ -10,6 +10,7 @@ import {
   generateUserCouponEndpoint,
   unlinkStripeCustomerEndpoint,
 } from './endpoints/billing-admin'
+import { revokeDiscordTokensOnLogout } from './hooks/revokeDiscordTokensOnLogout'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -148,5 +149,8 @@ export const Users: CollectionConfig = {
     unlinkStripeCustomerEndpoint,
     generateUserCouponEndpoint,
   ],
+  hooks: {
+    afterLogout: [revokeDiscordTokensOnLogout],
+  },
   timestamps: true,
 }

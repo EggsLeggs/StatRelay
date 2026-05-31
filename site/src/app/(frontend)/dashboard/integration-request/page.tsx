@@ -37,7 +37,7 @@ export default async function IntegrationRequestPage() {
     <IntegrationRequestView
       requests={requests.docs}
       integrations={integrations}
-      currentUserId={user?.id ?? ''}
+      currentUserId={user!.id}
     />
   )
 }

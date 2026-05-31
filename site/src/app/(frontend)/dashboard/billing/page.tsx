@@ -1,4 +1,5 @@
 import { headers as getHeaders } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
@@ -20,7 +21,7 @@ export default async function BillingPage({ searchParams }: Props) {
   const { user } = await payload.auth({ headers })
 
   if (!user) {
-    return null
+    redirect('/login')
   }
 
   let currentUser = user

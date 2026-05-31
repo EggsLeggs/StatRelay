@@ -3,6 +3,7 @@ import { OAuth2Plugin } from './plugin'
 import { defaultGetTokenData } from './default-get-token'
 import { env } from '@/env'
 import qs from 'qs'
+import { isSafeRedirect } from './security'
 
 const scopes = [
   'email',
@@ -42,26 +43,18 @@ export const discordOAuth = OAuth2Plugin({
    * Leave this blank should you wish to use the default getToken function
    */
   getTokenData: async (code: string, req: PayloadRequest) => {
-    const redirectUri = `${process.env.NEXT_PUBLIC_URL || 'http://localhost:3000'}/api/users/oauth/discord/callback`
+    const redirectUri = `${env.SITE_URL}/api/users/oauth/discord/callback`
     const tokenData = await defaultGetTokenData(
       'https://discord.com/api/oauth2/token',
-      process.env.DISCORD_CLIENT_ID || '',
-      process.env.DISCORD_CLIENT_SECRET || '',
+      env.DISCORD_CLIENT_ID,
+      env.DISCORD_CLIENT_SECRET,
       redirectUri,
       code,
       scopes,
     )
-    ////////////////////////////////////////////////////////////////////////////
-    // Consider this section afterToken hook
-    ////////////////////////////////////////////////////////////////////////////
-    req.payload.logger.info(`Received token: ${tokenData.access_token} 👀`)
-    if (req.user) {
-      req.payload.update({
-        collection: 'users',
-        id: req.user.id,
-        data: {},
-      })
-    }
+    req.payload.logger.info(
+      `Received token: token_type=${tokenData.token_type} scopes=${tokenData.scope}`,
+    )
 
     return tokenData
   },
@@ -69,7 +62,12 @@ export const discordOAuth = OAuth2Plugin({
     const searchParams = req.query
     const state = typeof searchParams.state === 'string' && qs.parse(searchParams.state)
     if (state) {
-      if (state.redirect) return state.redirect as string
+      if (
+        state.redirect &&
+        isSafeRedirect(state.redirect as string, env.SITE_URL)
+      ) {
+        return state.redirect as string
+      }
       if (state.adminPanel === 'true') return '/admin'
     }
     return '/dashboard'
