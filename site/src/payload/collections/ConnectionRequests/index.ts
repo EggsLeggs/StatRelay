@@ -108,7 +108,7 @@ export const ConnectionRequests: CollectionConfig = {
         }
 
         if (Array.isArray(doc.activityLog)) {
-          doc.activityLog = sanitizeActivityLogForUser(doc.activityLog, req.user?.id)
+          doc.activityLog = sanitizeActivityLogForUser(doc.activityLog)
         }
 
         return doc

@@ -68,15 +68,10 @@ export function getActivityActorLabel(event: IntegrationRequestActivityEvent): s
 
 export function sanitizeActivityLogForUser(
   activityLog: unknown,
-  currentUserId: string | undefined,
 ): IntegrationRequestActivityEvent[] {
   if (!activityLog || !Array.isArray(activityLog)) return []
 
   return activityLog.filter(isValidActivityEvent).map((event) => {
-    if (currentUserId && event.actorUserId === currentUserId) {
-      return event
-    }
-
     const { actorName: _actorName, actorUserId: _actorUserId, ...rest } = event
     return rest
   })
@@ -98,6 +93,14 @@ function createLegacyActivityEvent(
 }
 
 function buildLegacyTimeline(request: ConnectionRequest): IntegrationRequestActivityEvent[] {
+  const submittedDetails: Record<string, string> = {}
+  if (request.requestDescription) {
+    submittedDetails.requestDescription = request.requestDescription
+  }
+  if (request.siteUrl) {
+    submittedDetails.siteUrl = request.siteUrl
+  }
+
   const events: IntegrationRequestActivityEvent[] = [
     createLegacyActivityEvent({
       timestamp: request.createdAt,
@@ -105,10 +108,7 @@ function buildLegacyTimeline(request: ConnectionRequest): IntegrationRequestActi
       action: 'request_submitted',
       summary: `submitted integration request for "${request.connectionName}"`,
       status: 'success',
-      details: {
-        requestDescription: request.requestDescription,
-        siteUrl: request.siteUrl,
-      },
+      ...(Object.keys(submittedDetails).length > 0 ? { details: submittedDetails } : {}),
     }),
   ]
 
@@ -120,6 +120,14 @@ function buildLegacyTimeline(request: ConnectionRequest): IntegrationRequestActi
       rejected: 'rejected the request',
     }
 
+    const statusDetails: Record<string, string> = {
+      previousStatus: 'pending',
+      newStatus: request.status,
+    }
+    if (request.statusMessage) {
+      statusDetails.statusMessage = request.statusMessage
+    }
+
     events.push(
       createLegacyActivityEvent({
         timestamp: request.updatedAt,
@@ -127,11 +135,7 @@ function buildLegacyTimeline(request: ConnectionRequest): IntegrationRequestActi
         action: 'status_changed',
         summary: statusSummary[request.status],
         status: request.status === 'rejected' ? 'warning' : 'success',
-        details: {
-          previousStatus: 'pending',
-          newStatus: request.status,
-          statusMessage: request.statusMessage ?? undefined,
-        },
+        details: statusDetails,
       }),
     )
   }
