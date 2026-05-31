@@ -258,11 +258,12 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
       // /////////////////////////////////////
       // failure redirect
       // /////////////////////////////////////
+      const responseHeaders = new Headers()
+      responseHeaders.append('Set-Cookie', buildExpiredOAuthCsrfCookie(pluginOptions.serverURL))
+      responseHeaders.set('Location', await pluginOptions.failureRedirect(req, error))
+
       return new Response(null, {
-        headers: {
-          'Content-Type': 'application/json',
-          Location: await pluginOptions.failureRedirect(req, error),
-        },
+        headers: responseHeaders,
         status: 302,
       })
     }

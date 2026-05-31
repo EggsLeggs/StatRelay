@@ -2,6 +2,8 @@ import crypto from 'crypto'
 import qs from 'qs'
 import { parseCookies, type PayloadRequest } from 'payload'
 
+import { timingSafeEqualString } from '@/lib/timing-safe-equal'
+
 export const OAUTH_CSRF_COOKIE = 'oauth-csrf'
 
 export function isSafeRedirect(url: string, siteUrl: string): boolean {
@@ -51,5 +53,5 @@ export function validateOAuthCsrf(req: PayloadRequest): boolean {
   }
 
   const cookieCsrf = parseCookies(req.headers).get(OAUTH_CSRF_COOKIE)
-  return Boolean(cookieCsrf && cookieCsrf === state.csrf)
+  return Boolean(cookieCsrf && timingSafeEqualString(cookieCsrf, state.csrf))
 }
