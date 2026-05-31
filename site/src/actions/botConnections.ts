@@ -111,7 +111,7 @@ export async function deleteBotConnection(id: string): Promise<ActionResult> {
       collection: 'botConnections',
       id,
       user,
-      overrideAccess: true,
+      overrideAccess: false,
     })
 
     return { error: null }

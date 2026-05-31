@@ -12,11 +12,14 @@ import { claimRelaySendSlot } from '@/lib/relay-rate-limit'
 import { sendRelayRequest, type RelayStats } from '@/lib/relay-stats'
 import type { Bot, BotConnection, RelayLog, SupportedConnection } from '@/payload/payload-types'
 
+const MAX_RATE_LIMIT_RETRIES = 10
+
 export const relayConnectionTaskHandler: TaskHandler<'relayConnection'> = async ({
   input,
   req,
 }) => {
-  const { relayLogId, connectionId } = input
+  const { relayLogId, connectionId, rateLimitRetries: rawRateLimitRetries } = input
+  const rateLimitRetries = rawRateLimitRetries ?? 0
 
   const relayLog = (await req.payload.findByID({
     collection: 'relayLogs',
@@ -108,9 +111,18 @@ export const relayConnectionTaskHandler: TaskHandler<'relayConnection'> = async 
   const slot = await claimRelaySendSlot(req.payload, integration.id, minInterval)
 
   if (!slot.claimed) {
+    if (rateLimitRetries >= MAX_RATE_LIMIT_RETRIES) {
+      await updateRelayLogConnectionEntry(req.payload, relayLogId, connectionId, {
+        status: 'skipped',
+        skipReason: 'max_retries_exceeded',
+      })
+      await finalizeRelayLogStatus(req.payload, relayLogId)
+      return { output: { rateLimited: true, maxRetriesExceeded: true } }
+    }
+
     await req.payload.jobs.queue({
       task: 'relayConnection',
-      input: { relayLogId, connectionId },
+      input: { relayLogId, connectionId, rateLimitRetries: rateLimitRetries + 1 },
       queue: integrationRelayQueue(integration.id),
       waitUntil: slot.retryAt,
     })

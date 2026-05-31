@@ -105,6 +105,7 @@ export const RelayLogs: CollectionConfig = {
             { label: 'Unconfigured', value: 'unconfigured' },
             { label: 'Bot inactive', value: 'bot_inactive' },
             { label: 'Superseded', value: 'superseded' },
+            { label: 'Max retries exceeded', value: 'max_retries_exceeded' },
           ],
         },
         { name: 'sentAt', type: 'date' },
