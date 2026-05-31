@@ -13,7 +13,7 @@ export const env = createEnv({
     STRIPE_SECRET_KEY: z.string().min(1),
     STRIPE_WEBHOOKS_ENDPOINT_SECRET: z.string().min(1),
     STRIPE_PRICE_ID_PRO: z.string().min(1),
-    CRON_SECRET: z.string().min(1),
+    CRON_SECRET: z.string().min(32),
     BOT_TOKEN_PEPPER: z.string().min(32),
   },
   client: {
