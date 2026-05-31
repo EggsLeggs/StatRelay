@@ -1,15 +1,24 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 
-import { processRelayIntake } from '@/lib/relay-intake'
 import { verifyBotAuthToken } from '@/lib/bot-auth-token'
+import { processRelayIntake } from '@/lib/relay-intake'
 import type { PartialRelayStats, RelayStats } from '@/lib/relay-stats'
+import {
+  checkBotRelayRateLimit,
+  checkIpRelayRateLimit,
+  getClientIp,
+  RELAY_MAX_BODY_BYTES,
+} from '@/lib/relay-rate-limit'
 import type { Bot, User } from '@/payload/payload-types'
 
-function jsonResponse(body: unknown, status: number) {
+const AUTH_FAILURE_DELAY_MS = 50
+
+function jsonResponse(body: unknown, status: number, headers?: Record<string, string>) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json',
+      ...headers,
     },
   })
 }
@@ -45,6 +54,10 @@ function parseStatsBody(body: unknown):
     }
 
     stats[field] = record[field] as number
+  }
+
+  if (typeof stats.serverCount !== 'number') {
+    return { ok: false, message: 'serverCount is required.' }
   }
 
   if (Object.keys(stats).length === 0) {
@@ -83,6 +96,15 @@ async function getBotWithOwner(req: PayloadRequest, botId: string) {
   return { bot, owner }
 }
 
+async function delayAuthFailure(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, AUTH_FAILURE_DELAY_MS))
+}
+
+async function unauthorizedResponse(): Promise<Response> {
+  await delayAuthFailure()
+  return jsonResponse({ message: 'Invalid credentials.' }, 401)
+}
+
 export const postBotRelay: Endpoint = {
   path: '/:id/relay',
   method: 'post',
@@ -98,6 +120,14 @@ export const postBotRelay: Endpoint = {
       return jsonResponse({ message: 'Missing or invalid Authorization header.' }, 401)
     }
 
+    const contentLength = req.headers.get('content-length')
+    if (contentLength) {
+      const bytes = Number.parseInt(contentLength, 10)
+      if (Number.isFinite(bytes) && bytes > RELAY_MAX_BODY_BYTES) {
+        return jsonResponse({ message: 'Request body too large.' }, 413)
+      }
+    }
+
     let body: unknown
     try {
       body = req.json ? await req.json() : null
@@ -110,6 +140,17 @@ export const postBotRelay: Endpoint = {
       return jsonResponse({ message: parsedStats.message }, 400)
     }
 
+    const clientIp = getClientIp(req.headers)
+    const ipLimit = await checkIpRelayRateLimit(clientIp)
+    if (!ipLimit.allowed) {
+      const retryAfterSec = Math.ceil((ipLimit.retryAfterMs ?? 1000) / 1000)
+      return jsonResponse(
+        { message: 'Too many requests. Try again later.' },
+        429,
+        { 'Retry-After': String(retryAfterSec) },
+      )
+    }
+
     let bot: Bot
     let owner: User | null
 
@@ -118,16 +159,29 @@ export const postBotRelay: Endpoint = {
       bot = loaded.bot
       owner = loaded.owner
     } catch {
-      return jsonResponse({ message: 'Bot not found.' }, 404)
+      return unauthorizedResponse()
     }
 
-    if (!owner) {
-      return jsonResponse({ message: 'Bot owner not found.' }, 404)
+    if (!owner || !bot.authTokenHash || !verifyBotAuthToken(token, bot.authTokenHash)) {
+      return unauthorizedResponse()
     }
 
-    if (!bot.authTokenHash || !verifyBotAuthToken(token, bot.authTokenHash)) {
-      return jsonResponse({ message: 'Invalid auth token.' }, 401)
+    const botLimit = checkBotRelayRateLimit(bot)
+    if (!botLimit.allowed) {
+      const retryAfterSec = Math.ceil((botLimit.retryAfterMs ?? 1000) / 1000)
+      return jsonResponse(
+        { message: 'Relay requests are too frequent for this bot.' },
+        429,
+        { 'Retry-After': String(retryAfterSec) },
+      )
     }
+
+    await req.payload.update({
+      collection: 'bots',
+      id: bot.id,
+      data: { statsUpdatedAt: new Date().toISOString() },
+      overrideAccess: true,
+    })
 
     const result = await processRelayIntake({
       payload: req.payload,

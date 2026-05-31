@@ -1,0 +1,102 @@
+import mongoose from 'mongoose'
+
+import type { Bot } from '@/payload/payload-types'
+
+/** Minimum interval between accepted relay requests per bot. */
+export const MIN_BOT_RELAY_INTERVAL_MS = 10_000
+
+/** IP rate limit window and max requests within the window. */
+const IP_RATE_LIMIT_WINDOW_MS = 60_000
+const IP_RATE_LIMIT_MAX_REQUESTS = 30
+
+const IP_RATE_LIMIT_COLLECTION = 'relay_ip_rate_limits'
+
+let ipRateLimitIndexEnsured = false
+
+async function ensureIpRateLimitIndex(): Promise<void> {
+  if (ipRateLimitIndexEnsured) return
+
+  const db = mongoose.connection.db
+  if (!db) return
+
+  await db.collection(IP_RATE_LIMIT_COLLECTION).createIndex(
+    { createdAt: 1 },
+    { expireAfterSeconds: Math.ceil(IP_RATE_LIMIT_WINDOW_MS / 1000) },
+  )
+  ipRateLimitIndexEnsured = true
+}
+
+export function getClientIp(headers: Headers): string {
+  const forwarded = headers.get('x-forwarded-for')
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim()
+    if (first) return first
+  }
+
+  const realIp = headers.get('x-real-ip')?.trim()
+  if (realIp) return realIp
+
+  return 'unknown'
+}
+
+export function checkBotRelayRateLimit(bot: Pick<Bot, 'statsUpdatedAt'>): {
+  allowed: boolean
+  retryAfterMs?: number
+} {
+  if (!bot.statsUpdatedAt) {
+    return { allowed: true }
+  }
+
+  const lastAccepted = new Date(bot.statsUpdatedAt).getTime()
+  const elapsed = Date.now() - lastAccepted
+
+  if (elapsed >= MIN_BOT_RELAY_INTERVAL_MS) {
+    return { allowed: true }
+  }
+
+  return {
+    allowed: false,
+    retryAfterMs: MIN_BOT_RELAY_INTERVAL_MS - elapsed,
+  }
+}
+
+export async function checkIpRelayRateLimit(ip: string): Promise<{
+  allowed: boolean
+  retryAfterMs?: number
+}> {
+  if (ip === 'unknown') {
+    return { allowed: true }
+  }
+
+  const db = mongoose.connection.db
+  if (!db) {
+    return { allowed: true }
+  }
+
+  await ensureIpRateLimitIndex()
+
+  const col = db.collection(IP_RATE_LIMIT_COLLECTION)
+  const windowStart = new Date(Date.now() - IP_RATE_LIMIT_WINDOW_MS)
+
+  const recentCount = await col.countDocuments({
+    ip,
+    createdAt: { $gte: windowStart },
+  })
+
+  if (recentCount >= IP_RATE_LIMIT_MAX_REQUESTS) {
+    const oldest = await col.findOne(
+      { ip, createdAt: { $gte: windowStart } },
+      { sort: { createdAt: 1 } },
+    )
+    const retryAfterMs = oldest
+      ? Math.max(0, oldest.createdAt.getTime() + IP_RATE_LIMIT_WINDOW_MS - Date.now())
+      : IP_RATE_LIMIT_WINDOW_MS
+
+    return { allowed: false, retryAfterMs }
+  }
+
+  await col.insertOne({ ip, createdAt: new Date() })
+  return { allowed: true }
+}
+
+export const RELAY_MAX_BODY_BYTES = 1024

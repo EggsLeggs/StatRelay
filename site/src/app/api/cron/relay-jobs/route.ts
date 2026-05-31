@@ -7,10 +7,8 @@ import { env } from '@/env'
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization')
   const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null
-  const urlSecret = new URL(request.url).searchParams.get('secret')
 
-  const provided = bearer ?? urlSecret
-  if (!provided || provided !== env.CRON_SECRET) {
+  if (!bearer || bearer !== env.CRON_SECRET) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
   }
 
@@ -18,7 +16,7 @@ export async function GET(request: Request) {
 
   const result = await payload.jobs.run({
     allQueues: true,
-    limit: 25,
+    limit: 100,
   })
 
   return NextResponse.json({

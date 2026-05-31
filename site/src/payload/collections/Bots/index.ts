@@ -70,6 +70,9 @@ export const Bots: CollectionConfig = {
     {
       name: 'authTokenHash',
       type: 'text',
+      access: {
+        read: () => false,
+      },
       admin: {
         hidden: true,
         readOnly: true,

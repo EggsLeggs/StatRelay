@@ -14,6 +14,7 @@ export const env = createEnv({
     STRIPE_WEBHOOKS_ENDPOINT_SECRET: z.string().min(1),
     STRIPE_PRICE_ID_PRO: z.string().min(1),
     CRON_SECRET: z.string().min(1),
+    BOT_TOKEN_PEPPER: z.string().min(32),
   },
   client: {
     NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY: z.string().optional(),
@@ -30,6 +31,7 @@ export const env = createEnv({
     STRIPE_WEBHOOKS_ENDPOINT_SECRET: process.env.STRIPE_WEBHOOKS_ENDPOINT_SECRET,
     STRIPE_PRICE_ID_PRO: process.env.STRIPE_PRICE_ID_PRO,
     CRON_SECRET: process.env.CRON_SECRET,
+    BOT_TOKEN_PEPPER: process.env.BOT_TOKEN_PEPPER,
     NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY: process.env.NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY,
   },
 })

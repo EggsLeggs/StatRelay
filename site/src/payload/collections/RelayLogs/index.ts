@@ -104,6 +104,7 @@ export const RelayLogs: CollectionConfig = {
             { label: 'Disabled', value: 'disabled' },
             { label: 'Unconfigured', value: 'unconfigured' },
             { label: 'Bot inactive', value: 'bot_inactive' },
+            { label: 'Superseded', value: 'superseded' },
           ],
         },
         { name: 'sentAt', type: 'date' },

@@ -1,6 +1,11 @@
 import type { Payload } from 'payload'
 
 import { canRelayStats, isBotActive } from '@/lib/billing'
+import {
+  findPendingRelayJob,
+  markRelayLogConnectionSuperseded,
+  retargetPendingRelayJob,
+} from '@/lib/relay-job-utils'
 import { integrationRelayQueue } from '@/lib/relay-log-utils'
 import type { PartialRelayStats, RelayStats } from '@/lib/relay-stats'
 import type { Bot, BotConnection, RelayLog, User } from '@/payload/payload-types'
@@ -91,16 +96,31 @@ function planConnectionEntry(
   }
 }
 
+function resolveBillingServerCount(stats: RelayStats, bot: Bot): number {
+  return Math.max(stats.serverCount, bot.serverCount ?? 0)
+}
+
+function resolveStatsToStore(statsToStore: PartialRelayStats, bot: Bot): PartialRelayStats {
+  const stored: PartialRelayStats = { ...statsToStore }
+
+  if (stored.serverCount !== undefined) {
+    stored.serverCount = Math.max(stored.serverCount, bot.serverCount ?? 0)
+  }
+
+  return stored
+}
+
 async function storeBotStats(
   payload: Payload,
   botId: string,
   stats: PartialRelayStats,
+  bot: Bot,
 ): Promise<Bot> {
   return payload.update({
     collection: 'bots',
     id: botId,
     data: {
-      ...stats,
+      ...resolveStatsToStore(stats, bot),
       statsUpdatedAt: new Date().toISOString(),
     },
     overrideAccess: true,
@@ -166,12 +186,10 @@ export async function processRelayIntake({
     }
   }
 
-  const entitlementBot = { ...bot, serverCount: stats.serverCount }
+  const entitlementBot = { ...bot, serverCount: resolveBillingServerCount(stats, bot) }
   const relayCheck = canRelayStats(owner, entitlementBot)
 
   if (!relayCheck.allowed) {
-    await storeBotStats(payload, bot.id, storedStats)
-
     const relayLog = (await payload.create({
       collection: 'relayLogs',
       data: {
@@ -193,11 +211,11 @@ export async function processRelayIntake({
       relayLogId: relayLog.id,
       code: 'subscription_required',
       message: relayCheck.reason ?? 'This bot cannot relay stats on StatRelay.',
-      statsStored: true,
+      statsStored: false,
     }
   }
 
-  await storeBotStats(payload, bot.id, storedStats)
+  await storeBotStats(payload, bot.id, storedStats, bot)
 
   const queueable = connectionEntries.filter((entry) => entry.status === 'pending')
   const initialStatus = queueable.length > 0 ? 'processing' : 'completed'
@@ -226,6 +244,22 @@ export async function processRelayIntake({
 
     const integrationId = getIntegrationId(connection)
     if (!integrationId) continue
+
+    const pendingJob = await findPendingRelayJob(payload, connectionId)
+    if (pendingJob) {
+      const previousInput = pendingJob.input as { relayLogId?: string } | undefined
+      if (previousInput?.relayLogId && previousInput.relayLogId !== relayLog.id) {
+        await markRelayLogConnectionSuperseded(
+          payload,
+          previousInput.relayLogId,
+          connectionId,
+        )
+      }
+
+      await retargetPendingRelayJob(payload, pendingJob, relayLog.id)
+      queued += 1
+      continue
+    }
 
     await payload.jobs.queue({
       task: 'relayConnection',

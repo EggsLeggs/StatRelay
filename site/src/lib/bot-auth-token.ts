@@ -15,14 +15,25 @@ export function generateBotAuthToken(): string {
 }
 
 export function hashBotAuthToken(token: string): string {
+  return crypto.createHmac('sha256', env.BOT_TOKEN_PEPPER).update(token).digest('hex')
+}
+
+function legacyHashBotAuthToken(token: string): string {
   return crypto.createHash('sha256').update(token).update(env.PAYLOAD_SECRET).digest('hex')
 }
 
-export function verifyBotAuthToken(token: string, hash: string): boolean {
-  const computed = hashBotAuthToken(token)
+function timingSafeHashMatch(computed: string, hash: string): boolean {
   if (computed.length !== hash.length) {
     return false
   }
 
   return crypto.timingSafeEqual(Buffer.from(computed), Buffer.from(hash))
+}
+
+export function verifyBotAuthToken(token: string, hash: string): boolean {
+  if (timingSafeHashMatch(hashBotAuthToken(token), hash)) {
+    return true
+  }
+
+  return timingSafeHashMatch(legacyHashBotAuthToken(token), hash)
 }
