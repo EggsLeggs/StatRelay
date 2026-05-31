@@ -1,6 +1,11 @@
-import crypto from 'crypto'
 import { JWTPayload, jwtVerify } from 'jose'
-import { AuthStrategy, AuthStrategyResult, CollectionSlug, User, parseCookies } from 'payload'
+import {
+  AuthStrategy,
+  AuthStrategyResult,
+  CollectionSlug,
+  TypedUser,
+  parseCookies,
+} from 'payload'
 import { PluginTypes } from './types'
 
 export const createAuthStrategy = (
@@ -17,21 +22,19 @@ export const createAuthStrategy = (
 
         let jwtUser: JWTPayload | null = null
         try {
-          const secret = crypto
-            .createHash('sha256')
-            .update(payload.config.secret)
-            .digest('hex')
-            .slice(0, 32)
-
           const { payload: verifiedPayload } = await jwtVerify(
             token,
-            new TextEncoder().encode(secret),
+            new TextEncoder().encode(payload.secret),
             { algorithms: ['HS256'] },
           )
           jwtUser = verifiedPayload
         } catch (e: any) {
-          // Handle token expiration
-          if (e.code === 'ERR_JWT_EXPIRED') return { user: null }
+          if (
+            e.code === 'ERR_JWT_EXPIRED' ||
+            e.code === 'ERR_JWS_SIGNATURE_VERIFICATION_FAILED'
+          ) {
+            return { user: null }
+          }
           throw e
         }
         if (!jwtUser) return { user: null }
@@ -42,7 +45,7 @@ export const createAuthStrategy = (
         const userCollection = ((typeof jwtUser.collection === 'string' && jwtUser.collection) ||
           pluginOptions.authCollection ||
           'users') as CollectionSlug
-        let user: User | null = null
+        let user: TypedUser | null = null
 
         if (pluginOptions.useEmailAsIdentity) {
           if (typeof jwtUser.email !== 'string') {
@@ -54,14 +57,9 @@ export const createAuthStrategy = (
             where: { email: { equals: jwtUser.email } },
           })
           if (usersQuery.docs.length === 0) {
-            // coerce to User because `userCollection` is a valid auth collection, checked by `modify-auth-collection.ts` already
-            user = (await payload.create({
-              collection: userCollection,
-              data: jwtUser as any,
-            })) as unknown as User
+            return { user: null }
           } else {
-            // coerce to User because payload warns that some collection may not have property `collection` - i.e. `PayloadMigration;
-            user = usersQuery.docs[0] as unknown as User
+            user = usersQuery.docs[0] as unknown as TypedUser
           }
         } else {
           if (typeof jwtUser[subFieldName] !== 'string') {
@@ -75,21 +73,14 @@ export const createAuthStrategy = (
             where: { [subFieldName]: { equals: jwtUser[subFieldName] } },
           })
           if (usersQuery.docs.length === 0) {
-            // coerce to User because payload warns that some collection may not have property `collection` - i.e. `PayloadMigration;
-            user = (await payload.create({
-              collection: userCollection,
-              data: jwtUser as any,
-            })) as unknown as User
+            return { user: null }
           } else {
-            // coerce to User because payload warns that some collection may not have property `collection` - i.e. `PayloadMigration;
-            user = usersQuery.docs[0] as unknown as User
+            user = usersQuery.docs[0] as unknown as TypedUser
           }
         }
-        user.collection = userCollection
-
-        // Return the user object
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return { user: user as any }
+        return {
+          user: { ...user, collection: userCollection } as TypedUser,
+        }
       } catch (e) {
         payload.logger.error(e)
         return { user: null }
