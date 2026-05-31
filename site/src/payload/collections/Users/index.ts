@@ -69,6 +69,35 @@ export const Users: CollectionConfig = {
           defaultValue: false,
           label: 'Pause connection flow animations',
         },
+        {
+          name: 'recentBots',
+          type: 'array',
+          maxRows: 5,
+          admin: {
+            description: 'Recently accessed bots shown in the sidebar.',
+          },
+          fields: [
+            {
+              name: 'id',
+              type: 'text',
+              required: true,
+            },
+            {
+              name: 'name',
+              type: 'text',
+              required: true,
+            },
+            {
+              name: 'avatar',
+              type: 'text',
+            },
+            {
+              name: 'accessedAt',
+              type: 'number',
+              required: true,
+            },
+          ],
+        },
       ],
     },
     {

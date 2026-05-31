@@ -3,8 +3,7 @@ import { fileURLToPath } from 'node:url'
 import createJiti from 'jiti'
 const jiti = createJiti(fileURLToPath(import.meta.url))
 
-jiti('./src/env.client')
-jiti('./src/env.server')
+jiti('./src/env')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -43,12 +42,6 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['@phosphor-icons/react'],
-  },
-  webpack: (config, { isServer }) => {
-    if (isServer) {
-      config.externals = [...(config.externals || []), '@google-cloud/tasks']
-    }
-    return config
   },
 }
 

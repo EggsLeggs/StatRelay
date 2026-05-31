@@ -1,7 +1,7 @@
 import { PayloadRequest } from 'payload'
 import { OAuth2Plugin } from './plugin'
 import { defaultGetTokenData } from './default-get-token'
-import { serverEnv } from '@/env.server'
+import { env } from '@/env'
 import qs from 'qs'
 import { isSafeRedirect } from './security'
 
@@ -22,9 +22,9 @@ export const discordOAuth = OAuth2Plugin({
   useEmailAsIdentity: false,
   overrideIncludeEmail: true,
   excludeEmailFromJwtToken: false,
-  serverURL: serverEnv.SITE_URL,
-  clientId: serverEnv.DISCORD_CLIENT_ID,
-  clientSecret: serverEnv.DISCORD_CLIENT_SECRET,
+  serverURL: env.SITE_URL,
+  clientId: env.DISCORD_CLIENT_ID,
+  clientSecret: env.DISCORD_CLIENT_SECRET,
   authorizePath: '/oauth/discord',
   callbackPath: '/oauth/discord/callback',
   authCollection: 'users',
@@ -46,11 +46,11 @@ export const discordOAuth = OAuth2Plugin({
    * Leave this blank should you wish to use the default getToken function
    */
   getTokenData: async (code: string, _req: PayloadRequest) => {
-    const redirectUri = `${serverEnv.SITE_URL}/api/users/oauth/discord/callback`
+    const redirectUri = `${env.SITE_URL}/api/users/oauth/discord/callback`
     return defaultGetTokenData(
       'https://discord.com/api/oauth2/token',
-      serverEnv.DISCORD_CLIENT_ID,
-      serverEnv.DISCORD_CLIENT_SECRET,
+      env.DISCORD_CLIENT_ID,
+      env.DISCORD_CLIENT_SECRET,
       redirectUri,
       code,
       scopes,

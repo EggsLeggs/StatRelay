@@ -1,3 +1,8 @@
+import {
+  normalizeRecentBots,
+  type RecentBot,
+} from '@/lib/recent-bots'
+
 export const USER_THEME_OPTIONS = ['system', 'dark', 'light'] as const
 
 export type UserTheme = (typeof USER_THEME_OPTIONS)[number]
@@ -5,11 +10,13 @@ export type UserTheme = (typeof USER_THEME_OPTIONS)[number]
 export type UserPreferences = {
   theme: UserTheme
   connectionAnimationsPaused: boolean
+  recentBots: RecentBot[]
 }
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   theme: 'system',
   connectionAnimationsPaused: false,
+  recentBots: [],
 }
 
 export function isUserTheme(value: unknown): value is UserTheme {
@@ -22,6 +29,12 @@ export function isUserTheme(value: unknown): value is UserTheme {
 export type UserPreferencesInput = {
   theme?: UserTheme | null
   connectionAnimationsPaused?: boolean | null
+  recentBots?: Array<{
+    id?: string | null
+    name?: string | null
+    avatar?: string | null
+    accessedAt?: number | null
+  }> | null
 }
 
 export function normalizeUserPreferences(
@@ -33,5 +46,6 @@ export function normalizeUserPreferences(
       typeof value?.connectionAnimationsPaused === 'boolean'
         ? value.connectionAnimationsPaused
         : DEFAULT_USER_PREFERENCES.connectionAnimationsPaused,
+    recentBots: normalizeRecentBots(value?.recentBots),
   }
 }

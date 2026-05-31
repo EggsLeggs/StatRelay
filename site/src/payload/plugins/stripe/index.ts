@@ -1,4 +1,4 @@
-import { serverEnv } from '@/env.server'
+import { env } from '@/env'
 import { stripePlugin } from '@payloadcms/plugin-stripe'
 import {
   handleCheckoutSessionCompleted,
@@ -7,8 +7,8 @@ import {
 } from './webhooks'
 
 export const stripe = stripePlugin({
-  stripeSecretKey: serverEnv.STRIPE_SECRET_KEY,
-  stripeWebhooksEndpointSecret: serverEnv.STRIPE_WEBHOOKS_ENDPOINT_SECRET,
+  stripeSecretKey: env.STRIPE_SECRET_KEY,
+  stripeWebhooksEndpointSecret: env.STRIPE_WEBHOOKS_ENDPOINT_SECRET,
   webhooks: {
     'checkout.session.completed': handleCheckoutSessionCompleted,
     'customer.subscription.updated': handleSubscriptionUpdated,

@@ -1,6 +1,7 @@
 'use server'
 
 import { getAuthenticatedPayload } from '@/lib/payload-auth'
+import type { RecentBot } from '@/lib/recent-bots'
 import {
   normalizeUserPreferences,
   type UserPreferences,
@@ -10,6 +11,7 @@ import {
 export type UserPreferencesPatch = {
   theme?: UserTheme
   connectionAnimationsPaused?: boolean
+  recentBots?: RecentBot[]
 }
 
 type ActionResult = { error: string | null; preferences?: UserPreferences }

@@ -5,42 +5,48 @@ export type RecentBot = {
   accessedAt: number
 }
 
-const STORAGE_KEY = 'statrelay:recent-bots'
-const MAX_RECENT_BOTS = 5
-export const RECENT_BOTS_UPDATED_EVENT = 'statrelay:recent-bots-updated'
+export const MAX_RECENT_BOTS = 5
 
-export function getRecentBots(): RecentBot[] {
-  if (typeof window === 'undefined') return []
+export function normalizeRecentBots(value: unknown): RecentBot[] {
+  if (!Array.isArray(value)) return []
 
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as RecentBot[]
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+  return value
+    .map((entry) => {
+      if (!entry || typeof entry !== 'object') return null
+      const bot = entry as Partial<RecentBot>
+      if (typeof bot.id !== 'string' || typeof bot.name !== 'string') return null
+      if (typeof bot.accessedAt !== 'number') return null
+
+      return {
+        id: bot.id,
+        name: bot.name,
+        avatar: typeof bot.avatar === 'string' ? bot.avatar : null,
+        accessedAt: bot.accessedAt,
+      }
+    })
+    .filter((entry): entry is RecentBot => entry !== null)
+    .slice(0, MAX_RECENT_BOTS)
 }
 
-export function recordRecentBot(bot: Omit<RecentBot, 'accessedAt'>) {
-  if (typeof window === 'undefined') return
-
-  const existing = getRecentBots().filter((entry) => entry.id !== bot.id)
-  const updated: RecentBot[] = [
-    { ...bot, accessedAt: Date.now() },
-    ...existing,
-  ].slice(0, MAX_RECENT_BOTS)
-
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
-  window.dispatchEvent(new Event(RECENT_BOTS_UPDATED_EVENT))
+export function upsertRecentBot(
+  bots: RecentBot[],
+  bot: Omit<RecentBot, 'accessedAt'>,
+): RecentBot[] {
+  const existing = bots.filter((entry) => entry.id !== bot.id)
+  return [{ ...bot, accessedAt: Date.now() }, ...existing].slice(0, MAX_RECENT_BOTS)
 }
 
-export function removeRecentBot(id: string) {
-  if (typeof window === 'undefined') return
+export function removeRecentBotFromList(bots: RecentBot[], id: string): RecentBot[] {
+  return bots.filter((entry) => entry.id !== id)
+}
 
-  const updated = getRecentBots().filter((entry) => entry.id !== id)
-  if (updated.length === getRecentBots().length) return
-
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
-  window.dispatchEvent(new Event(RECENT_BOTS_UPDATED_EVENT))
+export function recentBotsAreEqual(a: RecentBot[], b: RecentBot[]): boolean {
+  if (a.length !== b.length) return false
+  return a.every(
+    (entry, index) =>
+      entry.id === b[index]?.id &&
+      entry.name === b[index]?.name &&
+      entry.avatar === b[index]?.avatar &&
+      entry.accessedAt === b[index]?.accessedAt,
+  )
 }
