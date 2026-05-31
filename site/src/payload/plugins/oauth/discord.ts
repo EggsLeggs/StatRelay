@@ -3,6 +3,7 @@ import { OAuth2Plugin } from './plugin'
 import { defaultGetTokenData } from './default-get-token'
 import { serverEnv } from '@/env.server'
 import qs from 'qs'
+import { isSafeRedirect } from './security'
 
 const scopes = [
   'email',
@@ -44,35 +45,27 @@ export const discordOAuth = OAuth2Plugin({
    * `getToken` function (i.e. add hooks to run after getting the token)
    * Leave this blank should you wish to use the default getToken function
    */
-  getTokenData: async (code: string, req: PayloadRequest) => {
-    const redirectUri = `${serverEnv.SITE_URL || 'http://localhost:3000'}/api/users/oauth/discord/callback`
-    const tokenData = await defaultGetTokenData(
+  getTokenData: async (code: string, _req: PayloadRequest) => {
+    const redirectUri = `${serverEnv.SITE_URL}/api/users/oauth/discord/callback`
+    return defaultGetTokenData(
       'https://discord.com/api/oauth2/token',
-      serverEnv.DISCORD_CLIENT_ID || '',
-      serverEnv.DISCORD_CLIENT_SECRET || '',
+      serverEnv.DISCORD_CLIENT_ID,
+      serverEnv.DISCORD_CLIENT_SECRET,
       redirectUri,
       code,
       scopes,
     )
-    ////////////////////////////////////////////////////////////////////////////
-    // Consider this section afterToken hook
-    ////////////////////////////////////////////////////////////////////////////
-    req.payload.logger.info(`Received token: ${tokenData.access_token} 👀`)
-    if (req.user) {
-      req.payload.update({
-        collection: 'users',
-        id: req.user.id,
-        data: {},
-      })
-    }
-
-    return tokenData
   },
   successRedirect: (req: PayloadRequest, _accessToken?: string) => {
     const searchParams = req.query
     const state = typeof searchParams.state === 'string' && qs.parse(searchParams.state)
     if (state) {
-      if (state.redirect) return state.redirect as string
+      if (
+        state.redirect &&
+        isSafeRedirect(state.redirect as string, env.SITE_URL)
+      ) {
+        return state.redirect as string
+      }
       if (state.adminPanel === 'true') return '/admin'
     }
     return '/dashboard'

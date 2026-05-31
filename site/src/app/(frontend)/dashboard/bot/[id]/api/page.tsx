@@ -1,30 +1,38 @@
-import { ApiEndpointDocs } from '@/components/api-endpoint-docs'
-import { PageLayout } from '@/components/page-layout'
+import { headers as getHeaders } from 'next/headers'
+import { getPayload } from 'payload'
+import config from '@payload-config'
 
-const BotAPIDashboardPage = async ({ params }: { params: Promise<{ id: string }> }) => {
+import { BotApiView } from '@/components/bot-api-view'
+import { env } from '@/env'
+
+export default async function BotApiPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
+  const payload = await getPayload({ config })
+  const headers = await getHeaders()
+  const { user } = await payload.auth({ headers })
+
+  const bot = await payload.findByID({
+    collection: 'bots',
+    id,
+    select: {
+      authTokenHash: true,
+      serverCount: true,
+      shardCount: true,
+      userCount: true,
+    },
+    user: user ?? undefined,
+    overrideAccess: false,
+  })
 
   return (
-    <PageLayout
-      header={
-        <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-medium">API Documentation</h1>
-          <p className="text-muted-foreground">
-            Learn how to integrate with our API to submit your bot's statistics
-          </p>
-        </div>
-      }
-    >
-      <div className="space-y-8">
-        <ApiEndpointDocs
-          endpoint={`/bots/${id}/stats`}
-          method="POST"
-          description="Submit your bot's statistics to update the counts across all connected platforms."
-          botId={id}
-        />
-      </div>
-    </PageLayout>
+    <BotApiView
+      endpoint={`${env.SITE_URL}/api/bots/${id}/relay`}
+      hasAuthToken={Boolean(bot.authTokenHash)}
+      initialStats={{
+        serverCount: bot.serverCount ?? 1,
+        shardCount: bot.shardCount ?? 1,
+        userCount: bot.userCount ?? 1,
+      }}
+    />
   )
 }
-
-export default BotAPIDashboardPage

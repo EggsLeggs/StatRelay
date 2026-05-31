@@ -1,8 +1,10 @@
+import { headers as getHeaders } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { Where } from 'payload'
-import { Button } from '@/components/ui/button'
-import { BotNav } from '@/components/bot-nav'
-import { getPayloadUser, payloadClient } from '@/lib/payload'
+import { getPayload } from 'payload'
+import config from '@payload-config'
+
+import { BotProvider } from '@/components/bot-context'
+import { RecordRecentBot } from '@/components/record-recent-bot'
 
 export default async function Layout({
   children,
@@ -12,9 +14,9 @@ export default async function Layout({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const payload = payloadClient
-
-  const user = await getPayloadUser()
+  const payload = await getPayload({ config })
+  const headers = await getHeaders()
+  const { user } = await payload.auth({ headers })
 
   let bot
   try {
@@ -30,9 +32,11 @@ export default async function Layout({
   }
 
   return (
-    <div>
-      <BotNav bot={bot} />
-      <div className="p-4">{children}</div>
-    </div>
+    <BotProvider bot={bot}>
+      <div className="flex min-h-0 flex-1 flex-col">
+        <RecordRecentBot bot={bot} />
+        {children}
+      </div>
+    </BotProvider>
   )
 }

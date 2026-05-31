@@ -1,17 +1,32 @@
 import type { CollectionConfig } from 'payload'
-import { admin } from '@/payload/access/admin'
+
+import { canAccessAdminPanel } from '@/payload/access/isAdmin'
+import { isSelfOrAdmin } from '@/payload/access/isSelfOrAdmin'
+import canAccessOwnBilling from './access/field/canAccessOwnBilling'
+import { canReadOwnMaxBots, canUpdateMaxBots } from './access/field/canAccessMaxBots'
+import canAccessOwnPreferences from './access/field/canAccessOwnPreferences'
+import {
+  cancelUserSubscriptionEndpoint,
+  generateUserCouponEndpoint,
+  unlinkStripeCustomerEndpoint,
+} from './endpoints/billing-admin'
+import { revokeDiscordTokensOnLogout } from './hooks/revokeDiscordTokensOnLogout'
 import { handleBanFlag } from './hooks/beforeChange/handleBanFlag'
 import { checkBanStatus } from './hooks/afterLogin/checkBanStatus'
-import ownerOrAdmin from './access/collection/owner'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   access: {
-    admin: admin,
-    create: admin,
-    delete: admin,
-    read: ownerOrAdmin,
-    update: admin,
+    admin: ({ req: { user } }) => canAccessAdminPanel(user),
+    create: () => false,
+    delete: isSelfOrAdmin,
+    read: isSelfOrAdmin,
+    update: isSelfOrAdmin,
+  },
+  admin: {
+    defaultColumns: ['name', 'email', 'maxBots', 'flags'],
+    useAsTitle: 'name',
+    group: 'User Collections',
   },
   auth: {
     disableLocalStrategy: true,
@@ -19,11 +34,7 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeChange: [handleBanFlag],
     afterLogin: [checkBanStatus],
-  },
-  admin: {
-    defaultColumns: ['name', 'email', 'flags'],
-    useAsTitle: 'name',
-    group: 'User Collections',
+    afterLogout: [revokeDiscordTokensOnLogout],
   },
   fields: [
     {
@@ -35,100 +46,116 @@ export const Users: CollectionConfig = {
       type: 'text',
     },
     {
-      name: 'flags',
-      type: 'select',
-      hasMany: true,
-      options: [
+      name: 'preferences',
+      type: 'group',
+      access: {
+        read: canAccessOwnPreferences,
+        update: canAccessOwnPreferences,
+      },
+      fields: [
         {
-          label: 'Banned',
-          value: 'banned',
+          name: 'theme',
+          type: 'select',
+          defaultValue: 'system',
+          options: [
+            { label: 'System', value: 'system' },
+            { label: 'Dark', value: 'dark' },
+            { label: 'Light', value: 'light' },
+          ],
         },
         {
-          label: 'Partner',
-          value: 'partner',
+          name: 'connectionAnimationsPaused',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Pause connection flow animations',
         },
       ],
+    },
+    {
+      name: 'maxBots',
+      type: 'number',
+      defaultValue: 100,
+      min: 1,
+      required: true,
       admin: {
-        position: 'sidebar',
-        description:
-          'Special flags that affect user access and privileges. Banned users cannot log in and have their subscriptions cancelled. Partners bypass payment requirements.',
+        description: 'Maximum number of bots this user can manage.',
+      },
+      access: {
+        read: canReadOwnMaxBots,
+        update: canUpdateMaxBots,
       },
     },
     {
-      name: 'membershipTier',
-      type: 'select',
-      defaultValue: 'free',
-      options: [
+      name: 'billing',
+      type: 'group',
+      access: {
+        read: canAccessOwnBilling,
+        update: () => false,
+      },
+      fields: [
         {
-          label: 'Free',
-          value: 'free',
+          name: 'stripeCustomerId',
+          type: 'text',
+          index: true,
+          admin: {
+            readOnly: true,
+          },
         },
         {
-          label: 'Member',
-          value: 'member',
+          name: 'stripeSubscriptionId',
+          type: 'text',
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'subscriptionStatus',
+          type: 'select',
+          defaultValue: 'none',
+          options: [
+            { label: 'None', value: 'none' },
+            { label: 'Active', value: 'active' },
+            { label: 'Trialing', value: 'trialing' },
+            { label: 'Past due', value: 'past_due' },
+            { label: 'Canceled', value: 'canceled' },
+            { label: 'Incomplete', value: 'incomplete' },
+          ],
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'subscriptionPeriodEnd',
+          type: 'date',
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'subscriptionCancelAtPeriodEnd',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: {
+            readOnly: true,
+          },
+        },
+        {
+          name: 'adminActions',
+          type: 'ui',
+          admin: {
+            components: {
+              Field: 'src/payload/components/user-billing-admin-actions#default',
+            },
+            condition: (_data, _siblingData, { operation }) => operation === 'update',
+          },
         },
       ],
-      admin: {
-        position: 'sidebar',
-        description: 'The membership tier of the user.',
-      },
     },
-    {
-      name: 'paymentStatus',
-      type: 'select',
-      defaultValue: 'inactive',
-      options: [
-        {
-          label: 'Inactive',
-          value: 'inactive',
-        },
-        {
-          label: 'Active',
-          value: 'active',
-        },
-        {
-          label: 'Trial',
-          value: 'trial',
-        },
-      ],
-      admin: {
-        position: 'sidebar',
-        description: 'The payment status of the user.',
-      },
-    },
-    {
-      name: 'stripeSubscriptionId',
-      type: 'text',
-      admin: {
-        position: 'sidebar',
-        description: 'The Stripe Subscription ID associated with the user.',
-        readOnly: true,
-      },
-    },
-    {
-      name: 'subscriptionStartDate',
-      type: 'date',
-      admin: {
-        position: 'sidebar',
-        description: "The date when the user's subscription started.",
-        date: {
-          pickerAppearance: 'dayAndTime',
-        },
-        readOnly: true,
-      },
-    },
-    {
-      name: 'subscriptionEndDate',
-      type: 'date',
-      admin: {
-        position: 'sidebar',
-        description: "The date when the user's subscription ends.",
-        date: {
-          pickerAppearance: 'dayAndTime',
-        },
-        readOnly: true,
-      },
-    },
+  ],
+  endpoints: [
+    cancelUserSubscriptionEndpoint,
+    unlinkStripeCustomerEndpoint,
+    generateUserCouponEndpoint,
   ],
   timestamps: true,
 }
