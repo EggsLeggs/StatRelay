@@ -82,7 +82,7 @@ export const modifyAuthCollection = (
       index: true,
       hidden: true,
       access: {
-        read: canAccessOwnOAuthField,
+        read: () => false,
         create: () => true,
         update: () => false,
       },
