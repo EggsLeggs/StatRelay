@@ -13,6 +13,31 @@ const MAX_REDIRECTS = 5
 
 type RelayFetchInit = Omit<UndiciRequestInit, 'redirect' | 'dispatcher' | 'signal'>
 
+export type RelayFetchResult = {
+  status: number
+  ok: boolean
+  bodyText: string
+}
+
+type UndiciResponse = Awaited<ReturnType<typeof undiciFetch>>
+
+async function readLimitedBody(response: UndiciResponse, maxBytes: number): Promise<string> {
+  try {
+    const text = await response.text()
+    return text.slice(0, maxBytes)
+  } catch {
+    return ''
+  }
+}
+
+async function drainResponseBody(response: UndiciResponse): Promise<void> {
+  try {
+    await response.text()
+  } catch {
+    // ignore body drain errors
+  }
+}
+
 async function resolvePublicRelayAddresses(hostname: string): Promise<string[]> {
   const normalized = normalizeRelayHostname(hostname)
 
@@ -60,7 +85,8 @@ function createPinnedRelayAgent(tlsServername: string, pinnedAddress: string): A
 export async function fetchPublicRelayTarget(
   url: string,
   init: RelayFetchInit = {},
-): Promise<Awaited<ReturnType<typeof undiciFetch>>> {
+  maxBodyBytes = Infinity,
+): Promise<RelayFetchResult> {
   if (!isValidRelayApiBaseUrl(url)) {
     throw new Error('Relay target URL is not allowed.')
   }
@@ -90,8 +116,11 @@ export async function fetchPublicRelayTarget(
           const location = response.headers.get('location')
 
           if (!location) {
-            return response
+            const bodyText = await readLimitedBody(response, maxBodyBytes)
+            return { status: response.status, ok: response.ok, bodyText }
           }
+
+          await drainResponseBody(response)
 
           redirectCount += 1
 
@@ -99,11 +128,18 @@ export async function fetchPublicRelayTarget(
             throw new Error('Relay target exceeded maximum redirects.')
           }
 
-          currentUrl = new URL(location, currentUrl).toString()
+          const nextUrl = new URL(location, currentUrl).toString()
+
+          if (!isValidRelayApiBaseUrl(nextUrl)) {
+            throw new Error('Relay target URL is not allowed.')
+          }
+
+          currentUrl = nextUrl
           continue
         }
 
-        return response
+        const bodyText = await readLimitedBody(response, maxBodyBytes)
+        return { status: response.status, ok: response.ok, bodyText }
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') {
           throw new Error('Relay request timed out.')

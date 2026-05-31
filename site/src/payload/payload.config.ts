@@ -55,6 +55,7 @@ export default buildConfig({
         inputSchema: [
           { name: 'relayLogId', type: 'text', required: true },
           { name: 'connectionId', type: 'text', required: true },
+          { name: 'rateLimitRetries', type: 'number', required: false },
         ],
         handler: relayConnectionTaskHandler,
       },

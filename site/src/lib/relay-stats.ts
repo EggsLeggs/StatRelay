@@ -99,17 +99,9 @@ export async function sendRelayRequest(
       method: 'POST',
       headers,
       body: JSON.stringify(body),
-    })
+    }, RESPONSE_SNIPPET_MAX)
 
-    let responseSnippet: string | undefined
-    try {
-      const text = await response.text()
-      if (text) {
-        responseSnippet = text.slice(0, RESPONSE_SNIPPET_MAX)
-      }
-    } catch {
-      // ignore response body read errors
-    }
+    const responseSnippet = response.bodyText || undefined
 
     return {
       ok: response.ok,

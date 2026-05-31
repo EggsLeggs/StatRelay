@@ -96,8 +96,19 @@ async function updateUserBilling(payload: Payload, userId: string, billing: Bill
   await payload.db.collections.users.updateOne({ _id: userId }, { $set })
 }
 
+function getSubscriptionItemPeriodEnd(subscription: Stripe.Subscription): number | null {
+  for (const item of subscription.items?.data ?? []) {
+    const periodEnd = (item as { current_period_end?: number }).current_period_end
+    if (periodEnd) {
+      return periodEnd
+    }
+  }
+
+  return subscription.cancel_at ?? null
+}
+
 function subscriptionPeriodEnd(subscription: Stripe.Subscription): string | null {
-  const periodEnd = subscription.current_period_end ?? subscription.cancel_at
+  const periodEnd = getSubscriptionItemPeriodEnd(subscription)
 
   if (!periodEnd) {
     return null

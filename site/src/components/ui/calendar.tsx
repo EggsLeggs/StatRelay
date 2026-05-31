@@ -47,7 +47,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground',
         day_today: 'bg-accent text-accent-foreground',
         day_outside:
-          'day-outside !text-muted-foreground/40 hover:!text-muted-foreground/40 aria-selected:bg-muted/50 aria-selected:!text-muted-foreground/40',
+          'day-outside text-muted-foreground/40! hover:text-muted-foreground/40! aria-selected:bg-muted/50 aria-selected:text-muted-foreground/40!',
         day_disabled: 'text-muted-foreground opacity-50',
         day_range_middle: 'aria-selected:bg-muted aria-selected:text-foreground',
         day_hidden: 'invisible',

@@ -355,7 +355,7 @@ export interface RelayLog {
         connection: string | BotConnection;
         integrationName: string;
         status: 'pending' | 'sending' | 'confirmed' | 'failed' | 'skipped';
-        skipReason?: ('disabled' | 'unconfigured' | 'bot_inactive' | 'superseded') | null;
+        skipReason?: ('disabled' | 'unconfigured' | 'bot_inactive' | 'superseded' | 'max_retries_exceeded') | null;
         sentAt?: string | null;
         confirmedAt?: string | null;
         httpStatus?: number | null;
@@ -947,6 +947,7 @@ export interface TaskRelayConnection {
   input: {
     relayLogId: string;
     connectionId: string;
+    rateLimitRetries?: number | null;
   };
   output?: unknown;
 }

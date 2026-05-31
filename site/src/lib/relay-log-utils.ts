@@ -13,28 +13,38 @@ export async function updateRelayLogConnectionEntry(
   relayLogId: string,
   connectionId: string,
   patch: Partial<ConnectionEntry>,
-): Promise<RelayLog> {
-  const relayLog = (await payload.findByID({
-    collection: 'relayLogs',
-    id: relayLogId,
-    depth: 0,
-    overrideAccess: true,
-  })) as RelayLog
+): Promise<void> {
+  const $set: Record<string, unknown> = {
+    updatedAt: new Date().toISOString(),
+  }
 
-  const connections = (relayLog.connections ?? []).map((entry) => {
-    if (getConnectionEntryId(entry) !== connectionId) {
-      return entry
+  for (const [key, value] of Object.entries(patch)) {
+    if (value !== undefined) {
+      $set[`connections.$[entry].${key}`] = value
     }
+  }
 
-    return { ...entry, ...patch }
-  })
+  if (Object.keys($set).length === 1) {
+    return
+  }
 
-  return payload.update({
-    collection: 'relayLogs',
-    id: relayLogId,
-    data: { connections },
-    overrideAccess: true,
-  }) as Promise<RelayLog>
+  const result = await payload.db.collections.relayLogs.updateOne(
+    { _id: relayLogId },
+    { $set },
+    { arrayFilters: [{ 'entry.connection': connectionId }] },
+  )
+
+  if (result.matchedCount === 0) {
+    throw new Error(`Relay log ${relayLogId} not found`)
+  }
+
+  if (result.modifiedCount === 0) {
+    payload.logger.warn({
+      relayLogId,
+      connectionId,
+      msg: 'No matching relay log connection entry updated',
+    })
+  }
 }
 
 export function computeRelayLogStatus(relayLog: RelayLog): RelayLog['status'] {
@@ -74,7 +84,7 @@ export function computeRelayLogStatus(relayLog: RelayLog): RelayLog['status'] {
 export async function finalizeRelayLogStatus(
   payload: Payload,
   relayLogId: string,
-): Promise<RelayLog> {
+): Promise<void> {
   const relayLog = (await payload.findByID({
     collection: 'relayLogs',
     id: relayLogId,
@@ -85,17 +95,24 @@ export async function finalizeRelayLogStatus(
   const status = computeRelayLogStatus(relayLog)
   const isTerminal = status !== 'processing' && status !== 'received'
 
-  return payload.update({
-    collection: 'relayLogs',
-    id: relayLogId,
-    data: {
-      status,
-      ...(isTerminal && !relayLog.completedAt
-        ? { completedAt: new Date().toISOString() }
-        : {}),
-    },
-    overrideAccess: true,
-  }) as Promise<RelayLog>
+  const filter: Record<string, unknown> = { _id: relayLogId }
+
+  if (isTerminal) {
+    filter.status = { $ne: 'rejected' }
+  } else {
+    filter.status = { $in: ['received', 'processing'] }
+  }
+
+  const $set: Record<string, unknown> = {
+    status,
+    updatedAt: new Date().toISOString(),
+  }
+
+  if (isTerminal && !relayLog.completedAt) {
+    $set.completedAt = new Date().toISOString()
+  }
+
+  await payload.db.collections.relayLogs.updateOne(filter, { $set })
 }
 
 export function integrationRelayQueue(integrationId: string): string {

@@ -2,6 +2,17 @@ import { User } from '@/payload/payload-types'
 import { StripeWebhookHandler } from 'node_modules/@payloadcms/plugin-stripe/dist/types'
 import { Stripe } from 'stripe'
 
+function subscriptionPeriodEnd(subscription: Stripe.Subscription): number | null {
+  for (const item of subscription.items?.data ?? []) {
+    const periodEnd = (item as { current_period_end?: number }).current_period_end
+    if (periodEnd) {
+      return periodEnd
+    }
+  }
+
+  return subscription.cancel_at ?? null
+}
+
 export const handleCheckoutSessionCompleted: StripeWebhookHandler<
   Stripe.CheckoutSessionCompletedEvent
 > = async ({ event, stripe, req: { payload } }) => {
@@ -21,6 +32,8 @@ export const handleCheckoutSessionCompleted: StripeWebhookHandler<
 
     const status = subscriptionData.status === 'trialing' ? 'trial' : 'active'
 
+    const periodEnd = subscriptionPeriodEnd(subscriptionData)
+
     const user = await payload.update({
       collection: 'users',
       id: client_reference_id,
@@ -29,7 +42,9 @@ export const handleCheckoutSessionCompleted: StripeWebhookHandler<
         membershipTier: 'member',
         stripeSubscriptionId: subscriptionId,
         subscriptionStartDate: new Date(subscriptionData.start_date * 1000).toISOString(),
-        subscriptionEndDate: new Date(subscriptionData.current_period_end * 1000).toISOString(),
+        ...(periodEnd
+          ? { subscriptionEndDate: new Date(periodEnd * 1000).toISOString() }
+          : {}),
       },
     })
 
@@ -72,12 +87,16 @@ export const handleSubscriptionUpdated: StripeWebhookHandler<
         paymentStatus = 'inactive'
     }
 
+    const periodEnd = subscriptionPeriodEnd(subscription)
+
     await payload.update({
       collection: 'users',
       id: user.id,
       data: {
         paymentStatus,
-        subscriptionEndDate: new Date(subscription.current_period_end * 1000).toISOString(),
+        ...(periodEnd
+          ? { subscriptionEndDate: new Date(periodEnd * 1000).toISOString() }
+          : {}),
       },
     })
 
