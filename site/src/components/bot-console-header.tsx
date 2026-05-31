@@ -8,7 +8,7 @@ import { Braces, ChevronRight, MoreHorizontal, Plug, Trash2 } from 'lucide-react
 
 import { useBot } from '@/components/bot-context'
 import { BotStatusToggle } from '@/components/bot-status-toggle'
-import { removeRecentBot } from '@/lib/recent-bots'
+import { useUserPreferences } from '@/providers/UserPreferences'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -25,6 +25,7 @@ export type BotConsolePage = 'connections' | 'api'
 
 export function BotConsoleHeader({ page = 'connections' }: { page?: BotConsolePage }) {
   const { bot } = useBot()
+  const { removeRecentBot } = useUserPreferences()
   const router = useRouter()
   const basePath = `/dashboard/bot/${bot.id}`
   const [menuOpen, setMenuOpen] = useState(false)

@@ -61,9 +61,9 @@ export const Bots: CollectionConfig = {
   slug: 'bots',
   access: {
     create: () => false, // TODO: Admin only
-    delete: isOwner,
-    read: isOwner, // TODO: Admin only
-    update: isOwner,
+    delete: ownerOrAdmin,
+    read: ownerOrAdmin, // TODO: Admin only
+    update: ownerOrAdmin,
   },
   admin: {
     useAsTitle: 'name',

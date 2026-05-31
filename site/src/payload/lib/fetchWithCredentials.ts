@@ -1,4 +1,4 @@
-import { serverEnv } from '@/env.server'
+import { env } from '@/env'
 import { logoutOperation, PayloadRequest } from 'payload'
 
 const fetchWithCredentials = async (
@@ -6,20 +6,32 @@ const fetchWithCredentials = async (
   req: PayloadRequest,
   options: RequestInit = {},
 ) => {
-  const { user } = req
-
-  if (!user) {
+  if (!req.user) {
     throw new Error('User is not authenticated')
   }
 
+  // Payload strips hidden fields (access_token, refresh_token, access_token_expiry_date)
+  // from req.user after auth strategy runs. Load them directly from DB here.
+  const user = await req.payload.findByID({
+    collection: 'users',
+    id: req.user.id,
+    showHiddenFields: true,
+    overrideAccess: true,
+    req,
+  }) as typeof req.user
+
   const isTokenExpired = () => {
     if (!user.access_token_expiry_date) return true
-    return new Date(user.access_token_expiry_date).getTime() < Date.now()
+    return new Date(user.access_token_expiry_date as string).getTime() < Date.now()
   }
 
   const refreshAccessToken = async () => {
     if (!user.refresh_token) {
-      throw new Error('No refresh token found')
+      await logoutOperation({
+        collection: req.payload.collections.users,
+        req,
+      })
+      throw new Error('No refresh token found — user logged out')
     }
     const refreshResponse = await fetch('https://discord.com/api/v10/oauth2/token', {
       method: 'POST',
@@ -27,10 +39,10 @@ const fetchWithCredentials = async (
         'Content-Type': 'application/x-www-form-urlencoded',
       },
       body: new URLSearchParams({
-        refresh_token: user.refresh_token,
+        refresh_token: user.refresh_token as string,
         grant_type: 'refresh_token',
-        client_id: serverEnv.DISCORD_CLIENT_ID,
-        client_secret: serverEnv.DISCORD_CLIENT_SECRET,
+        client_id: env.DISCORD_CLIENT_ID,
+        client_secret: env.DISCORD_CLIENT_SECRET,
       }),
     })
 

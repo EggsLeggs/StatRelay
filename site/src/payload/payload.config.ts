@@ -38,12 +38,12 @@ export default buildConfig({
   collections: [Users, Media, SupportedConnections, ConnectionRequests, Bots, BotConnections, RelayLogs],
   globals: [DocsGlobal, TermsGlobal, PrivacyPolicyGlobal],
   editor: lexicalEditor(),
-  secret: serverEnv.PAYLOAD_SECRET,
+  secret: env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
-    url: serverEnv.MONGODB_URI,
+    url: env.MONGODB_URI,
   }),
   sharp,
   jobs: {
@@ -65,10 +65,6 @@ export default buildConfig({
     stripeBillingPlugin,
   ],
   onInit: async (payload) => {
-    if (typeof window === 'undefined') {
-      await loadSecrets()
-      console.info('🔐 ⤳ ✅ Secrets loaded during Payload initialization')
-    }
     await ensureBotIndexes()
     payload.logger.info('Payload initialized successfully! 🚀')
   },

@@ -4,16 +4,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Bot, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
 
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
-import {
-  getRecentBots,
-  RECENT_BOTS_UPDATED_EVENT,
-  removeRecentBot,
-  type RecentBot,
-} from '@/lib/recent-bots'
+import type { RecentBot } from '@/lib/recent-bots'
+import { useUserPreferences } from '@/providers/UserPreferences'
 
 type Props = {
   collapsed: boolean
@@ -76,21 +71,8 @@ function BotNavItem({
 
 export function RecentBotsNav({ collapsed }: Props) {
   const pathname = usePathname()
-  const [recentBots, setRecentBots] = useState<RecentBot[]>([])
-
-  useEffect(() => {
-    function refresh() {
-      setRecentBots(getRecentBots())
-    }
-
-    refresh()
-    window.addEventListener(RECENT_BOTS_UPDATED_EVENT, refresh)
-    window.addEventListener('storage', refresh)
-    return () => {
-      window.removeEventListener(RECENT_BOTS_UPDATED_EVENT, refresh)
-      window.removeEventListener('storage', refresh)
-    }
-  }, [])
+  const { preferences, removeRecentBot } = useUserPreferences()
+  const recentBots = preferences.recentBots
 
   if (recentBots.length === 0) {
     return null

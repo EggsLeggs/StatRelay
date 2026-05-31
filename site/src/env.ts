@@ -18,6 +18,7 @@ export const env = createEnv({
   },
   client: {
     NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY: z.string().optional(),
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().min(1),
   },
   runtimeEnv: {
     MONGODB_URI: process.env.MONGODB_URI,
@@ -33,5 +34,6 @@ export const env = createEnv({
     CRON_SECRET: process.env.CRON_SECRET,
     BOT_TOKEN_PEPPER: process.env.BOT_TOKEN_PEPPER,
     NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY: process.env.NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY,
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
   },
 })

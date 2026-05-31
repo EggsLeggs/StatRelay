@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 
-import { recordRecentBot } from '@/lib/recent-bots'
+import { useUserPreferences } from '@/providers/UserPreferences'
 
 type Props = {
   bot: {
@@ -13,13 +13,15 @@ type Props = {
 }
 
 export function RecordRecentBot({ bot }: Props) {
+  const { recordRecentBot } = useUserPreferences()
+
   useEffect(() => {
     recordRecentBot({
       id: bot.id,
       name: bot.name ?? 'Untitled bot',
       avatar: bot.avatar ?? null,
     })
-  }, [bot.id, bot.name, bot.avatar])
+  }, [bot.id, bot.name, bot.avatar, recordRecentBot])
 
   return null
 }

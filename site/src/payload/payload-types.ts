@@ -251,6 +251,17 @@ export interface User {
   preferences?: {
     theme?: ('system' | 'dark' | 'light') | null;
     connectionAnimationsPaused?: boolean | null;
+    /**
+     * Recently accessed bots shown in the sidebar.
+     */
+    recentBots?:
+      | {
+          id: string;
+          name: string;
+          avatar?: string | null;
+          accessedAt: number;
+        }[]
+      | null;
   };
   /**
    * Maximum number of bots this user can manage.
@@ -268,8 +279,6 @@ export interface User {
   access_token_expiry_date?: string | null;
   refresh_token?: string | null;
   email: string;
-  stripeID?: string | null;
-  skipSync?: boolean | null;
   updatedAt: string;
   createdAt: string;
   collection: 'users';
@@ -281,8 +290,8 @@ export interface User {
 export interface Bot {
   id: string;
   botId?: string | null;
-  name?: string | null;
-  avatar?: string | null;
+  name: string;
+  avatar: string;
   active?: boolean | null;
   owner?: (string | null) | User;
   /**
@@ -466,23 +475,6 @@ export interface PayloadJob {
   processing?: boolean | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-kv".
- */
-export interface PayloadKv {
-  id: string;
-  key: string;
-  data:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -722,6 +714,14 @@ export interface UsersSelect<T extends boolean = true> {
     | {
         theme?: T;
         connectionAnimationsPaused?: T;
+        recentBots?:
+          | T
+          | {
+              id?: T;
+              name?: T;
+              avatar?: T;
+              accessedAt?: T;
+            };
       };
   maxBots?: T;
   billing?:
@@ -738,8 +738,6 @@ export interface UsersSelect<T extends boolean = true> {
   access_token_expiry_date?: T;
   refresh_token?: T;
   email?: T;
-  stripeID?: T;
-  skipSync?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -951,26 +949,6 @@ export interface TaskRelayConnection {
     connectionId: string;
   };
   output?: unknown;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stripe".
- */
-export interface Stripe {
-  id: string;
-  stripeMembershipPriceId: string;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "stripe_select".
- */
-export interface StripeSelect<T extends boolean = true> {
-  stripeMembershipPriceId?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

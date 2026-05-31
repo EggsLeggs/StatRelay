@@ -55,6 +55,7 @@ export const createAuthStrategy = (
           const usersQuery = await payload.find({
             collection: userCollection,
             where: { email: { equals: jwtUser.email } },
+            overrideAccess: true,
           })
           if (usersQuery.docs.length === 0) {
             return { user: null }
@@ -71,6 +72,7 @@ export const createAuthStrategy = (
           const usersQuery = await payload.find({
             collection: userCollection,
             where: { [subFieldName]: { equals: jwtUser[subFieldName] } },
+            overrideAccess: true,
           })
           if (usersQuery.docs.length === 0) {
             return { user: null }
