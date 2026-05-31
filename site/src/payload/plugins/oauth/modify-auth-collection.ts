@@ -106,6 +106,10 @@ export const modifyAuthCollection = (
         required: true,
         unique: true,
         index: true,
+        access: {
+          read: canAccessOwnOAuthField,
+          update: () => false,
+        },
       })
     }
   }

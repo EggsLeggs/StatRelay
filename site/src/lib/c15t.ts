@@ -38,7 +38,7 @@ function createC15tInstance(mongoClient: MongoClient): C15tInstance {
     appName: 'statrelay',
     basePath: '/api/c15t',
     tablePrefix: 'c15t_',
-    trustedOrigins: parseC15tTrustedOrigins(process.env.C15T_TRUSTED_ORIGINS, env.SITE_URL),
+    trustedOrigins: parseC15tTrustedOrigins(env.C15T_TRUSTED_ORIGINS, env.SITE_URL),
     adapter: mongoAdapter({ client: mongoClient }),
   })
   patchFirestoreMongoTransactions(instance.$context.db)
