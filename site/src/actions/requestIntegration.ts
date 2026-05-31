@@ -80,13 +80,12 @@ export const requestIntegration = async (
 export async function deleteIntegrationRequest(id: string): Promise<ActionResult> {
   try {
     const { payload, user } = await getAuthenticatedPayload()
-    const admin = isAdminUser(user)
 
     await payload.delete({
       collection: 'connectionRequests',
       id,
       user,
-      overrideAccess: admin,
+      overrideAccess: false,
     })
 
     revalidatePath('/dashboard/integration-request')

@@ -28,6 +28,25 @@ async function assertBotOwnership(
   }
 }
 
+async function getBotIdForConnection(
+  payload: Awaited<ReturnType<typeof getPayload>>,
+  connectionId: string,
+): Promise<string> {
+  const existing = await payload.findByID({
+    collection: 'botConnections',
+    id: connectionId,
+    depth: 0,
+    overrideAccess: true,
+  })
+
+  const botId = typeof existing.bot === 'string' ? existing.bot : existing.bot?.id
+  if (!botId) {
+    throw new Error('Connection not found')
+  }
+
+  return botId
+}
+
 export async function createBotConnection(
   botId: string,
   integrationId: string,
@@ -62,6 +81,8 @@ export async function updateBotConnection(
 ): Promise<ActionResult> {
   try {
     const { payload, user } = await getAuthenticatedPayload()
+    const botId = await getBotIdForConnection(payload, id)
+    await assertBotOwnership(payload, botId, user)
 
     await payload.update({
       collection: 'botConnections',
@@ -82,12 +103,14 @@ export async function updateBotConnection(
 export async function deleteBotConnection(id: string): Promise<ActionResult> {
   try {
     const { payload, user } = await getAuthenticatedPayload()
+    const botId = await getBotIdForConnection(payload, id)
+    await assertBotOwnership(payload, botId, user)
 
     await payload.delete({
       collection: 'botConnections',
       id,
       user,
-      overrideAccess: false,
+      overrideAccess: true,
     })
 
     return { error: null }
