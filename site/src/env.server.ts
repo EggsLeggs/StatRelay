@@ -17,7 +17,6 @@ export const serverEnv = createEnv({
     GCP_POST_STATS_CLOUD_FUNCTION_URL: z.string().url(),
     MONGODB_URI: z.string().url(),
     PAYLOAD_SECRET: z.string(),
-    PAYLOAD_ADMIN_DISCORD_ID: z.string(),
     DISCORD_CLIENT_ID: z.string(),
     DISCORD_CLIENT_SECRET: z.string(),
     SITE_URL: z.string().url(),
@@ -36,7 +35,6 @@ export const serverEnv = createEnv({
     GCP_POST_STATS_CLOUD_TASKS_LOCATION: process.env.GCP_POST_STATS_CLOUD_TASKS_LOCATION,
     GCP_POST_STATS_CLOUD_FUNCTION_URL: process.env.GCP_POST_STATS_CLOUD_FUNCTION_URL,
     SITE_URL: process.env.SITE_URL,
-    PAYLOAD_ADMIN_DISCORD_ID: process.env.PAYLOAD_ADMIN_DISCORD_ID,
     DISCORD_CLIENT_ID: process.env.DISCORD_CLIENT_ID,
 
     // Values that can come from Secret Manager or environment variables

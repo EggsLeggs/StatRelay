@@ -1,5 +1,6 @@
+import { headers as getHeaders } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getPayload, Where } from 'payload'
+import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { BotProvider } from '@/components/bot-context'
@@ -29,27 +30,6 @@ export default async function Layout({
     console.error('🤖 ⤳ ⚠️ Error fetching bot (user may not have access):', error)
     return redirect('/dashboard')
   }
-
-  const bots = await payload.find({
-    collection: 'bots',
-    where,
-    limit: 1,
-    overrideAccess: false,
-    user,
-    select: {
-      botId: true,
-      name: true,
-      avatar: true,
-      active: true,
-      owner: true,
-      updatedAt: true,
-      createdAt: true,
-    },
-  })
-
-  if (bots.totalDocs === 0) return redirect('/dashboard')
-
-  const bot = bots.docs[0]
 
   return (
     <BotProvider bot={bot}>

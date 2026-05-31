@@ -50,6 +50,11 @@ export function UserMenu({ userName, userEmail, userAvatar, collapsed }: Props) 
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={
+          collapsed ? `User menu${userName ? `: ${userName}` : ''}` : undefined
+        }
         className={`flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-sidebar-accent ${
           collapsed ? 'justify-center' : ''
         }`}

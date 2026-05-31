@@ -1,5 +1,5 @@
 import { serverEnv } from '@/env.server'
-import { PayloadRequest } from 'payload'
+import { logoutOperation, PayloadRequest } from 'payload'
 
 const fetchWithCredentials = async (
   path: string,
@@ -35,7 +35,10 @@ const fetchWithCredentials = async (
     })
 
     if (!refreshResponse.ok) {
-      await fetch('/api/users/logout', { method: 'POST', credentials: 'include' })
+      await logoutOperation({
+        collection: req.payload.collections.users,
+        req,
+      })
       throw new Error('Failed to refresh access token')
     }
 

@@ -4,8 +4,8 @@ import { SheetContent, SheetHeader, SheetTitle, Sheet } from '@/components/ui/sh
 import { NewBotForm } from './new-bot-form'
 
 type Props = {
-  open?: boolean
-  onOpenChange?: (open: boolean) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }
 
 export function NewBotSheet({ open, onOpenChange }: Props) {

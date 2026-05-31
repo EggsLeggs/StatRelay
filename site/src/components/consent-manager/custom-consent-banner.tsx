@@ -10,6 +10,7 @@ const ACTION_LABEL_ROW = "whitespace-nowrap";
 
 const OPTIONAL_OFF: AllConsentNames[] = [
   "experience",
+  "functionality",
   "measurement",
   "marketing",
 ];
@@ -36,7 +37,6 @@ function EssentialsAndPreferencesButton({
       style={style}
       onClick={() => {
         setSelectedConsent("necessary", true);
-        setSelectedConsent("functionality", true);
         for (const name of OPTIONAL_OFF) {
           setSelectedConsent(name, false);
         }

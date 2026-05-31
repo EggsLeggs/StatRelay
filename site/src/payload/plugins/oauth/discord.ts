@@ -46,11 +46,11 @@ export const discordOAuth = OAuth2Plugin({
    * Leave this blank should you wish to use the default getToken function
    */
   getTokenData: async (code: string, _req: PayloadRequest) => {
-    const redirectUri = `${env.SITE_URL}/api/users/oauth/discord/callback`
+    const redirectUri = `${serverEnv.SITE_URL}/api/users/oauth/discord/callback`
     return defaultGetTokenData(
       'https://discord.com/api/oauth2/token',
-      env.DISCORD_CLIENT_ID,
-      env.DISCORD_CLIENT_SECRET,
+      serverEnv.DISCORD_CLIENT_ID,
+      serverEnv.DISCORD_CLIENT_SECRET,
       redirectUri,
       code,
       scopes,

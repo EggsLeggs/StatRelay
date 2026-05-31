@@ -11,6 +11,8 @@ import {
   unlinkStripeCustomerEndpoint,
 } from './endpoints/billing-admin'
 import { revokeDiscordTokensOnLogout } from './hooks/revokeDiscordTokensOnLogout'
+import { handleBanFlag } from './hooks/beforeChange/handleBanFlag'
+import { checkBanStatus } from './hooks/afterLogin/checkBanStatus'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -22,8 +24,9 @@ export const Users: CollectionConfig = {
     update: isSelfOrAdmin,
   },
   admin: {
-    defaultColumns: ['name', 'email', 'maxBots'],
+    defaultColumns: ['name', 'email', 'maxBots', 'flags'],
     useAsTitle: 'name',
+    group: 'User Collections',
   },
   auth: {
     disableLocalStrategy: true,
@@ -31,11 +34,7 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeChange: [handleBanFlag],
     afterLogin: [checkBanStatus],
-  },
-  admin: {
-    defaultColumns: ['name', 'email', 'flags'],
-    useAsTitle: 'name',
-    group: 'User Collections',
+    afterLogout: [revokeDiscordTokensOnLogout],
   },
   fields: [
     {
@@ -158,8 +157,5 @@ export const Users: CollectionConfig = {
     unlinkStripeCustomerEndpoint,
     generateUserCouponEndpoint,
   ],
-  hooks: {
-    afterLogout: [revokeDiscordTokensOnLogout],
-  },
   timestamps: true,
 }

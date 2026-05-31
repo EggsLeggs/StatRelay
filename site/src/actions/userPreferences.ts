@@ -34,8 +34,9 @@ export async function updateUserPreferences(
 
     return { error: null, preferences }
   } catch (err) {
+    console.error('Error saving user preferences:', err)
     return {
-      error: err instanceof Error ? err.message : 'Failed to save preferences',
+      error: 'Failed to save preferences',
     }
   }
 }

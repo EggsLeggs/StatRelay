@@ -11,7 +11,17 @@ export async function PUT(
   try {
     const { id } = await params
     const { payload, user } = await getAuthenticatedPayload()
-    const body = (await request.json()) as { layout?: unknown }
+
+    let body: { layout?: unknown }
+    try {
+      body = (await request.json()) as { layout?: unknown }
+    } catch (parseErr) {
+      if (parseErr instanceof SyntaxError) {
+        return NextResponse.json({ error: 'Request body must be valid JSON' }, { status: 400 })
+      }
+      throw parseErr
+    }
+
     const layout =
       body.layout === null || body.layout === undefined
         ? null

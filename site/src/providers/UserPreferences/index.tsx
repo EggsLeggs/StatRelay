@@ -58,6 +58,13 @@ export function UserPreferencesProvider({ children }: Props) {
 
     const fromUser = user.preferences
     if (fromUser == null) {
+      const normalized = DEFAULT_USER_PREFERENCES
+      const key = `${user.id}:${normalized.theme}:${normalized.connectionAnimationsPaused}`
+      if (appliedKeyRef.current === key) {
+        return
+      }
+      appliedKeyRef.current = key
+      applyPreferences(normalized)
       return
     }
 
