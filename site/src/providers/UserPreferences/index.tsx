@@ -32,7 +32,7 @@ type ContextValue = {
   setThemePreference: (theme: UserTheme) => void
   setConnectionAnimationsPaused: (paused: boolean) => void
   recordRecentBot: (bot: Omit<RecentBot, 'accessedAt'>) => void
-  removeRecentBot: (id: string) => void
+  removeRecentBot: (id: string) => Promise<void>
 }
 
 const Context = createContext<ContextValue | null>(null)
@@ -155,13 +155,13 @@ export function UserPreferencesProvider({ children }: Props) {
   )
 
   const removeRecentBot = useCallback(
-    (id: string) => {
+    async (id: string) => {
       const recentBots = removeRecentBotFromList(preferences.recentBots, id)
       if (recentBotsAreEqual(recentBots, preferences.recentBots)) {
         return
       }
 
-      void persistPatch({ recentBots })
+      await persistPatch({ recentBots })
     },
     [preferences.recentBots, persistPatch],
   )

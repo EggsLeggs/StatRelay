@@ -38,6 +38,13 @@ const nextConfig = {
         pathname: '/avatars/**',
         search: '',
       },
+      {
+        protocol: 'https',
+        hostname: 'cdn.discordapp.com',
+        port: '',
+        pathname: '/app-icons/**',
+        search: '',
+      },
     ],
   },
   experimental: {

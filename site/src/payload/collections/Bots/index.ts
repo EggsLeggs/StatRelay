@@ -8,6 +8,7 @@ import {
 } from '@/lib/bot-mutation-lock'
 import type { Bot, User } from '@/payload/payload-types'
 
+import canCreate from './access/collection/canCreate'
 import ownerOrAdmin from './access/collection/owner'
 import { getNewBotInfo, postNewBotInfo } from './endpoints/details'
 import { postBotRelay } from './endpoints/relay'
@@ -60,7 +61,7 @@ async function runBotLimitChecksWithLock(
 export const Bots: CollectionConfig = {
   slug: 'bots',
   access: {
-    create: () => false, // TODO: Admin only
+    create: canCreate,
     delete: ownerOrAdmin,
     read: ownerOrAdmin, // TODO: Admin only
     update: ownerOrAdmin,
@@ -86,7 +87,6 @@ export const Bots: CollectionConfig = {
     {
       name: 'avatar',
       type: 'text',
-      required: true,
     },
     {
       name: 'active',
@@ -197,13 +197,13 @@ export const Bots: CollectionConfig = {
               const activeCheck = canSetBotActive(owner, ownerBots, null, true)
 
               if (!activeCheck.allowed) {
-                throw new APIError(activeCheck.reason ?? 'Cannot activate bot.', 403)
+                data.active = false
               }
             }
           })
         }
 
-        if (data.active === true) {
+        if (data.active === true && operation !== 'create') {
           await runBotLimitChecksWithLock(req, ownerId, async () => {
             const owner = await getOwnerUser(req, ownerId)
             const ownerBots = await getOwnerBots(req, ownerId)

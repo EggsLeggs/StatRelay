@@ -60,8 +60,19 @@ export function isPrivateIp(ip: string): boolean {
   return false
 }
 
+/** Strip IPv6 literal brackets from `URL.hostname` (e.g. `[::1]` → `::1`). */
+export function normalizeRelayHostname(hostname: string): string {
+  const lower = hostname.toLowerCase()
+
+  if (lower.startsWith('[') && lower.endsWith(']')) {
+    return lower.slice(1, -1)
+  }
+
+  return lower
+}
+
 function isBlockedRelayHostname(hostname: string): boolean {
-  const normalized = hostname.toLowerCase().replace(/\.$/, '')
+  const normalized = normalizeRelayHostname(hostname).replace(/\.$/, '')
 
   if (BLOCKED_RELAY_HOSTNAMES.has(normalized)) {
     return true
@@ -87,7 +98,7 @@ export function isValidRelayApiBaseUrl(value: string | URL): boolean {
     return false
   }
 
-  const hostname = url.hostname.toLowerCase()
+  const hostname = normalizeRelayHostname(url.hostname)
 
   if (isBlockedRelayHostname(hostname)) {
     return false
@@ -117,9 +128,12 @@ export async function assertPublicRelayTarget(url: string): Promise<void> {
     throw new Error('Relay target URL is not allowed.')
   }
 
-  const hostname = new URL(url).hostname
+  const hostname = normalizeRelayHostname(new URL(url).hostname)
 
   if (isIP(hostname)) {
+    if (isPrivateIp(hostname)) {
+      throw new Error('Relay target URL is not allowed.')
+    }
     return
   }
 

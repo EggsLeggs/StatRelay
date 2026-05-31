@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { useUserPreferences } from '@/providers/UserPreferences'
 
@@ -14,14 +14,16 @@ type Props = {
 
 export function RecordRecentBot({ bot }: Props) {
   const { recordRecentBot } = useUserPreferences()
+  const recordRecentBotRef = useRef(recordRecentBot)
+  recordRecentBotRef.current = recordRecentBot
 
   useEffect(() => {
-    recordRecentBot({
+    recordRecentBotRef.current({
       id: bot.id,
       name: bot.name ?? 'Untitled bot',
       avatar: bot.avatar ?? null,
     })
-  }, [bot.id, bot.name, bot.avatar, recordRecentBot])
+  }, [bot.id, bot.name, bot.avatar])
 
   return null
 }

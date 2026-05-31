@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { Braces, ChevronRight, MoreHorizontal, Plug, Trash2 } from 'lucide-react'
 
 import { useBot } from '@/components/bot-context'
@@ -26,7 +25,6 @@ export type BotConsolePage = 'connections' | 'api'
 export function BotConsoleHeader({ page = 'connections' }: { page?: BotConsolePage }) {
   const { bot } = useBot()
   const { removeRecentBot } = useUserPreferences()
-  const router = useRouter()
   const basePath = `/dashboard/bot/${bot.id}`
   const [menuOpen, setMenuOpen] = useState(false)
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false)
@@ -55,10 +53,8 @@ export function BotConsoleHeader({ page = 'connections' }: { page?: BotConsolePa
         setDeleteError('Failed to delete bot')
         return
       }
-      removeRecentBot(bot.id)
-      setRemoveDialogOpen(false)
-      router.push('/dashboard')
-      router.refresh()
+      await removeRecentBot(bot.id)
+      window.location.replace('/dashboard')
     } catch {
       setDeleteError('Something went wrong. Please try again.')
     } finally {

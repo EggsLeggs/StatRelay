@@ -9,11 +9,16 @@ import { CircleNotch } from '@phosphor-icons/react/dist/csr/CircleNotch'
 import { X } from '@phosphor-icons/react/dist/csr/X'
 import { Card, CardDescription, CardTitle } from './ui/card'
 import Image from 'next/image'
+import { discordAppIconUrl } from '@/lib/discord-cdn'
 
 async function readErrorMessage(res: Response) {
   try {
     const data = await res.json()
     if (typeof data?.message === 'string') return data.message
+    const errors = data?.errors
+    if (Array.isArray(errors) && typeof errors[0]?.message === 'string') {
+      return errors[0].message
+    }
   } catch {
     // Fall back to status text when the response is not JSON.
   }
@@ -36,7 +41,7 @@ export function NewBotForm() {
   // const { message, error, formFields } = state
 
   const [isPending, setIsPending] = useState(false)
-  const [botDetails, setBotDetails] = useState<{ id: string; icon: string; name: string }>()
+  const [botDetails, setBotDetails] = useState<{ id: string; icon?: string | null; name: string }>()
   const [findBotError, setFindBotError] = useState<string | null>(null)
 
   // TODO: Make this a server side action maybe?
@@ -81,6 +86,10 @@ export function NewBotForm() {
     setIsPending(false)
   }
 
+  const previewIconUrl = botDetails
+    ? discordAppIconUrl(botDetails.id, botDetails.icon)
+    : null
+
   return (
     <div>
       <h3 className="font-semibold mb-2">Provide Your Bot&apos;s Application ID</h3>
@@ -93,16 +102,22 @@ export function NewBotForm() {
           <Card className="bg-muted text-muted-foreground p-4 gap-2 mt-4">
             <CardDescription className="items-center justify-between flex">
               <div className="flex gap-4 items-center">
-                <Image
-                  src={`https://cdn.discordapp.com/avatars/${botDetails.id}/${botDetails.icon}.png`}
-                  alt="Bot Icon"
-                  width={32}
-                  height={32}
-                  className="rounded-full"
-                />
+                {previewIconUrl ? (
+                  <Image
+                    src={previewIconUrl}
+                    alt="Bot Icon"
+                    width={32}
+                    height={32}
+                    className="rounded-full"
+                  />
+                ) : (
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background text-xs text-muted-foreground">
+                    ?
+                  </div>
+                )}
                 <div>
                   <p className="font-semibold">{botDetails.name}</p>
-                  <p className="text-sm">{botDetails.icon}</p>
+                  <p className="text-sm font-mono text-muted-foreground">{botDetails.id}</p>
                 </div>
               </div>
               <X className="cursor-pointer" weight="regular" onClick={() => setBotDetails(undefined)} />

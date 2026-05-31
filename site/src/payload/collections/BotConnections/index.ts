@@ -5,7 +5,10 @@ import {
   encryptConnectionApiToken,
   isEncryptedConnectionApiToken,
 } from '@/lib/connection-api-token'
+import { mapBotConnectionError } from '@/lib/bot-connection-errors'
 import isBotOwner from './access/isBotOwner'
+
+const DUPLICATE_CONNECTION_MESSAGE = 'This bot is already connected to that integration.'
 
 export const BotConnections: CollectionConfig = {
   slug: 'botConnections',
@@ -124,10 +127,27 @@ export const BotConnections: CollectionConfig = {
         })
 
         if (existing.totalDocs > 0) {
-          throw new Error('This bot is already connected to that integration.')
+          throw new Error(DUPLICATE_CONNECTION_MESSAGE)
         }
 
         return data
+      },
+    ],
+    afterError: [
+      ({ error, result }) => {
+        const mapped = mapBotConnectionError(error)
+
+        if (!mapped) {
+          return
+        }
+
+        return {
+          response: {
+            ...result,
+            errors: [{ message: mapped }],
+          },
+          status: 409,
+        }
       },
     ],
   },
