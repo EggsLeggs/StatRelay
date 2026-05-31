@@ -21,8 +21,7 @@ export async function AppShell({ children, contentClassName }: Props) {
   if (!user) {
     const query = qs.stringify(
       {
-        title: 'Welcome back',
-        description: 'Please log back into your account to visit the dashboard.',
+        reason: 'session-expired',
         redirect: '/dashboard',
       },
       { addQueryPrefix: true },

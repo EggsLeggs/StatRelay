@@ -9,6 +9,18 @@ jiti('./src/env')
 const nextConfig = {
   // Your Next.js config here
   output: 'standalone',
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ]
+  },
   transpilePackages: ['@t3-oss/env-nextjs', '@t3-oss/env-core'],
   images: {
     remotePatterns: [

@@ -1,0 +1,19 @@
+export const LOGIN_MESSAGE_REASONS = {
+  'session-expired': {
+    title: 'Welcome back',
+    description: 'Please log back into your account to visit the dashboard.',
+  },
+} as const
+
+export type LoginMessageReason = keyof typeof LOGIN_MESSAGE_REASONS
+
+export function getLoginMessage(reason: string | null): {
+  title?: string
+  description?: string
+} {
+  if (!reason || !(reason in LOGIN_MESSAGE_REASONS)) {
+    return {}
+  }
+
+  return LOGIN_MESSAGE_REASONS[reason as LoginMessageReason]
+}

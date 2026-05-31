@@ -6,12 +6,12 @@ import { Atom } from 'lucide-react'
 
 import { PatternedBackground } from '@/components/patterned-background'
 import { Button } from '@/components/ui/button'
+import { getLoginMessage } from '@/lib/login-messages'
 import { useAuth } from '@/providers/Auth'
 
 function LoginContent() {
   const searchParams = useSearchParams()
-  const title = searchParams.get('title')
-  const description = searchParams.get('description')
+  const { title, description } = getLoginMessage(searchParams.get('reason'))
   const redirect = searchParams.get('redirect')
 
   const { login } = useAuth()
