@@ -14,6 +14,7 @@ async function reconnectPayloadDb(): Promise<void> {
   if (typeof payload.db.connect === 'function') {
     await payload.db.connect({ hotReload: true })
   }
+  await ensurePayloadDbReady(payload)
 }
 
 async function getAuthenticatedPayloadContext(): Promise<AuthenticatedPayloadContext> {
@@ -28,7 +29,7 @@ async function getAuthenticatedPayloadContext(): Promise<AuthenticatedPayloadCon
 }
 
 export async function getAuthenticatedPayload(): Promise<AuthenticatedPayloadContext> {
-  return getAuthenticatedPayloadContext()
+  return withMongoRetry(() => getAuthenticatedPayloadContext(), reconnectPayloadDb)
 }
 
 export async function withAuthenticatedPayload<T>(

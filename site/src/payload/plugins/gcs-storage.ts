@@ -3,6 +3,7 @@ import type { Plugin } from 'payload'
 import type { StorageOptions } from '@google-cloud/storage'
 
 import { env } from '@/env'
+import { CONNECTION_ICONS_MEDIA_PREFIX } from '@/lib/media-url'
 import { createGcsAuthClient, isGcsWorkloadIdentityConfigured } from '@/lib/gcs-auth'
 
 function parseGcsCredentials(): StorageOptions['credentials'] | undefined {
@@ -65,7 +66,7 @@ export function gcsStoragePlugin(): Plugin | null {
   return gcsStorage({
     collections: {
       media: {
-        prefix: 'connection-icons',
+        prefix: CONNECTION_ICONS_MEDIA_PREFIX,
       },
     },
     bucket: env.GCS_BUCKET,

@@ -17,9 +17,10 @@ function firestoreConnectOptions(): ConnectOptions {
     // Keep pools small on serverless; Firestore closes idle sockets aggressively.
     maxPoolSize: 5,
     minPoolSize: 0,
-    maxIdleTimeMS: 30_000,
+    maxIdleTimeMS: 15_000,
     serverSelectionTimeoutMS: 10_000,
     socketTimeoutMS: 45_000,
+    heartbeatFrequencyMS: 10_000,
     retryWrites: false,
   }
 }

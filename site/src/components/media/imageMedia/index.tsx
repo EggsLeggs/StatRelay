@@ -8,6 +8,7 @@ import React from 'react'
 import type { Props as MediaProps } from '../types'
 
 import { cssVariables } from '@/cssVariables'
+import { resolveMediaUrl } from '@/lib/media-url'
 import { cn } from '@/lib/utils'
 
 const { breakpoints } = cssVariables
@@ -36,9 +37,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   if (!src && resource && typeof resource === 'object') {
     const {
       alt: altFromResource,
-      filename: fullFilename,
       height: fullHeight,
-      url,
       width: fullWidth,
     } = resource
 
@@ -46,7 +45,14 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
     height = fullHeight!
     alt = altFromResource || ''
 
-    src = `${url}`
+    const resolved = resolveMediaUrl(resource)
+    if (resolved) {
+      src = resolved
+    }
+  }
+
+  if (!src) {
+    return null
   }
 
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
