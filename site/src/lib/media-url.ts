@@ -3,8 +3,6 @@ import type { Media } from '@/payload/payload-types'
 /** GCS object prefix for integration icons — must match `gcs-storage.ts`. */
 export const CONNECTION_ICONS_MEDIA_PREFIX = 'connection-icons'
 
-type MediaResource = Media | string | number | null | undefined
-
 function ensurePrefixQuery(path: string, prefix: string): string {
   if (path.includes('prefix=')) return path
   const separator = path.includes('?') ? '&' : '?'
@@ -23,8 +21,9 @@ function buildPayloadMediaPath(filename: string, prefix?: string | null): string
  * With GCS, icons are proxied through Payload (`/api/media/file/...?prefix=...`); the bucket
  * is server-only. Append `prefix` only when present on the media doc (set by the GCS plugin).
  */
-export function resolveMediaUrl(resource: MediaResource): string | null {
-  if (!resource || typeof resource !== 'object') return null
+/** Populated Payload `media` document only (unpopulated relation IDs are handled by `<Media>`). */
+export function resolveMediaUrl(resource: Media | null | undefined): string | null {
+  if (!resource) return null
 
   const { filename, prefix, url } = resource
 
