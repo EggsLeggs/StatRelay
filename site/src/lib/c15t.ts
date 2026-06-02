@@ -4,6 +4,7 @@ import { MongoClient } from 'mongodb'
 
 import { env } from '@/env'
 import { parseC15tTrustedOrigins } from '@/lib/c15t-trusted-origins'
+import { usesFirestoreMongoCompat } from '@/lib/mongodb-compat'
 
 type C15tInstance = ReturnType<typeof c15tInstance>
 type C15tDb = C15tInstance['$context']['db']
@@ -15,10 +16,6 @@ let connectPromise: Promise<MongoClient> | null = null
 let _c15t: C15tInstance | null = null
 
 const patchedTransactionDbs = new WeakSet<C15tDb>()
-
-function usesFirestoreMongoCompat(uri: string): boolean {
-  return uri.includes('firestore.goog') || uri.includes('loadBalanced=true')
-}
 
 function isFirestoreTransactionError(error: unknown): boolean {
   if (!(error instanceof Error)) return false

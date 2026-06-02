@@ -2,8 +2,9 @@
 
 import { revalidatePath } from 'next/cache'
 
+import { toActionErrorMessage } from '@/lib/action-errors'
 import { isValidHttpUrl } from '@/lib/isValidUrl'
-import { getAuthenticatedPayload } from '@/lib/payload-auth'
+import { withAuthenticatedPayload } from '@/lib/payload-auth'
 import { isAdminUser } from '@/payload/access/isAdmin'
 
 type ActionResult = { error: string | null }
@@ -46,19 +47,19 @@ export const requestIntegration = async (
   }
 
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-
-    await payload.create({
-      collection: 'connectionRequests',
-      draft: false,
-      data: {
-        connectionName: name as string,
-        siteUrl: urlString,
-        requestDescription: description as string,
-        status: 'pending',
-      },
-      user,
-      overrideAccess: false,
+    await withAuthenticatedPayload(async ({ payload, user }) => {
+      await payload.create({
+        collection: 'connectionRequests',
+        draft: false,
+        data: {
+          connectionName: name as string,
+          siteUrl: urlString,
+          requestDescription: description as string,
+          status: 'pending',
+        },
+        user,
+        overrideAccess: false,
+      })
     })
 
     revalidatePath('/dashboard/integration-request')
@@ -70,7 +71,7 @@ export const requestIntegration = async (
     }
   } catch (err) {
     return {
-      error: err instanceof Error ? err.message : 'Failed to submit integration request',
+      error: toActionErrorMessage(err, 'Failed to submit integration request. Please try again.'),
       message: null,
       formFields,
     }
@@ -79,13 +80,13 @@ export const requestIntegration = async (
 
 export async function deleteIntegrationRequest(id: string): Promise<ActionResult> {
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-
-    await payload.delete({
-      collection: 'connectionRequests',
-      id,
-      user,
-      overrideAccess: false,
+    await withAuthenticatedPayload(async ({ payload, user }) => {
+      await payload.delete({
+        collection: 'connectionRequests',
+        id,
+        user,
+        overrideAccess: false,
+      })
     })
 
     revalidatePath('/dashboard/integration-request')
@@ -94,7 +95,7 @@ export async function deleteIntegrationRequest(id: string): Promise<ActionResult
     return { error: null }
   } catch (err) {
     return {
-      error: err instanceof Error ? err.message : 'Failed to delete integration request',
+      error: toActionErrorMessage(err, 'Failed to delete integration request. Please try again.'),
     }
   }
 }
@@ -122,24 +123,24 @@ export async function updateIntegrationRequest(
   }
 
   try {
-    const { payload, user } = await getAuthenticatedPayload()
+    await withAuthenticatedPayload(async ({ payload, user }) => {
+      if (!isAdminUser(user)) {
+        throw new Error('You do not have permission to edit this request')
+      }
 
-    if (!isAdminUser(user)) {
-      return { error: 'You do not have permission to edit this request' }
-    }
-
-    await payload.update({
-      collection: 'connectionRequests',
-      id,
-      data: {
-        connectionName: connectionName.trim(),
-        siteUrl: siteUrl.trim(),
-        requestDescription: requestDescription.trim(),
-        status,
-        statusMessage: statusMessage?.trim() || null,
-      },
-      user,
-      overrideAccess: false,
+      await payload.update({
+        collection: 'connectionRequests',
+        id,
+        data: {
+          connectionName: connectionName.trim(),
+          siteUrl: siteUrl.trim(),
+          requestDescription: requestDescription.trim(),
+          status,
+          statusMessage: statusMessage?.trim() || null,
+        },
+        user,
+        overrideAccess: false,
+      })
     })
 
     revalidatePath('/dashboard/integration-request')
@@ -148,7 +149,7 @@ export async function updateIntegrationRequest(
     return { error: null }
   } catch (err) {
     return {
-      error: err instanceof Error ? err.message : 'Failed to update integration request',
+      error: toActionErrorMessage(err, 'Failed to update integration request. Please try again.'),
     }
   }
 }
