@@ -62,6 +62,21 @@ stripe listen --forward-to localhost:3000/api/stripe/webhooks
 
 Copy the webhook signing secret printed by the CLI into `STRIPE_WEBHOOKS_ENDPOINT_SECRET` in `.env`, then restart the dev server.
 
+### GCS (optional, local dev)
+
+By default, omit `GCS_BUCKET` in `site/.env` and Payload stores uploads under `site/media/`.
+
+To use a real bucket from your machine (without Vercel workload identity or service account keys), set only `GCS_BUCKET` and `GCS_PROJECT_ID` in `.env` — do **not** set the `GCP_*` workload identity vars locally (those are for Vercel). Authenticate with Application Default Credentials:
+
+```sh
+gcloud auth application-default login
+gcloud config set project YOUR_PROJECT_ID
+```
+
+Your Google account needs permission on the bucket (for example Storage Object Admin). Then run `bun dev` as usual. Client-side GCS uploads are disabled locally (they need Vercel OIDC or a service account key to sign URLs). Do not add `allUsers` as Storage Object Viewer if your org enforces domain-restricted sharing — use the private-bucket + Payload URL flow above instead.
+
+To mirror production auth (Vercel OIDC + workload identity), use `vercel dev` in `site/` with env pulled from the Vercel project instead of `bun dev`.
+
 ## Deployment
 
 ### Vercel (primary)
@@ -75,6 +90,12 @@ The app is configured for Vercel with standalone Next.js output. Set all variabl
 - **Vercel Pro ($20/seat/mo):** Add to `vercel.json`: `"crons": [{ "path": "/api/cron/relay-jobs", "schedule": "*/5 * * * *" }]`. Required for commercial use anyway (Stripe billing).
 
 **Plan note:** Hobby prohibits commercial use and limits Vercel cron to once/day. Use MongoDB Atlas **M0 (free)** for low-traffic starts.
+
+### Connection icons (GCS)
+
+Integration logos use Payload `media` with the official [`@payloadcms/storage-gcs`](https://github.com/payloadcms/payload/tree/main/packages/storage-gcs) plugin when `GCS_BUCKET` is set. Files are stored under the `connection-icons/` prefix in a **private** bucket. Browsers load images via Payload (`/api/media/file/...`), which streams from GCS using your Vercel SA or local ADC — you do **not** need `allUsers` on the bucket (and many orgs block that via **Domain Restricted Sharing**). Grant **Storage Object Admin** only to your Vercel service account(s) and trusted human principals in allowed domains. Local dev uploads go through the server (`gcloud` ADC); Vercel uses `clientUploads` (configure bucket **CORS** for `PUT` from your `SITE_URL`, separate from IAM). Without `GCS_BUCKET`, uploads fall back to local `site/media/` (dev only).
+
+On Vercel, GCS auth uses workload identity (`GCP_PROJECT_NUMBER`, `GCP_SERVICE_ACCOUNT_EMAIL`, pool/provider IDs) — see `site/.env.example`. Do not use `GCS_CREDENTIALS` (service account keys) if your org blocks key creation. For local bucket access, see [GCS (optional, local dev)](#gcs-optional-local-dev) above.
 
 ### Docker
 

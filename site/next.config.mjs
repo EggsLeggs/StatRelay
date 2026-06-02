@@ -45,6 +45,11 @@ const nextConfig = {
         pathname: '/app-icons/**',
         search: '',
       },
+      {
+        protocol: 'https',
+        hostname: 'storage.googleapis.com',
+        pathname: '/**',
+      },
     ],
   },
   experimental: {

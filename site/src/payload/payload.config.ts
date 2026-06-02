@@ -1,4 +1,3 @@
-// storage-adapter-import-placeholder
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
@@ -18,6 +17,7 @@ import { BotConnections } from '@/payload/collections/BotConnections'
 import { RelayLogs } from '@/payload/collections/RelayLogs'
 import { relayConnectionTaskHandler } from '@/lib/relay-connection-job'
 import { ensureBotIndexes } from '@/lib/ensure-bot-indexes'
+import { gcsStoragePlugin } from '@/payload/plugins/gcs-storage'
 import { DocsGlobal } from '@/payload/globals/Docs'
 import { TermsGlobal } from '@/payload/globals/Terms'
 import { PrivacyPolicyGlobal } from '@/payload/globals/PrivacyPolicy'
@@ -61,10 +61,9 @@ export default buildConfig({
       },
     ],
   },
-  plugins: [
-    discordOAuth,
-    stripeBillingPlugin,
-  ],
+  plugins: [discordOAuth, stripeBillingPlugin, gcsStoragePlugin()].filter(
+    (plugin): plugin is NonNullable<typeof plugin> => plugin !== null,
+  ),
   onInit: async (payload) => {
     await ensureBotIndexes()
     payload.logger.info('Payload initialized successfully! 🚀')
