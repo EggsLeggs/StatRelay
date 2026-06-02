@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { isTransientMongoNetworkError } from '@/lib/mongodb-compat'
 import type { RelayLog, SupportedConnection, User } from '@/payload/payload-types'
 
 export type IntegrationBrandingByName = Record<
@@ -67,7 +68,10 @@ export async function getRelayLogForUser(
       overrideAccess: false,
       user,
     })) as RelayLog
-  } catch {
+  } catch (error) {
+    if (isTransientMongoNetworkError(error)) {
+      throw error
+    }
     return null
   }
 }

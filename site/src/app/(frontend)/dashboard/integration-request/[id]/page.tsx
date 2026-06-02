@@ -2,6 +2,7 @@ import { headers as getHeaders } from 'next/headers'
 import { notFound } from 'next/navigation'
 
 import { IntegrationRequestDetailView } from '@/components/integration-request-detail-view'
+import { isTransientMongoNetworkError } from '@/lib/mongodb-compat'
 import { withPayloadRetry } from '@/lib/payload'
 import { isAdminUser } from '@/payload/access/isAdmin'
 
@@ -29,7 +30,10 @@ export default async function IntegrationRequestDetailPage({ params }: Props) {
         overrideAccess: false,
         user,
       })
-    } catch {
+    } catch (error) {
+      if (isTransientMongoNetworkError(error)) {
+        throw error
+      }
       notFound()
     }
 

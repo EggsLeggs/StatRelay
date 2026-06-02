@@ -20,7 +20,12 @@ export async function getSiteContentGlobal(
   user?: User | null,
 ) {
   return withPayloadRetry(async (payload) => {
-    const resolvedUser = user === undefined ? await getRequestUser() : user
+    let resolvedUser = user
+    if (resolvedUser === undefined) {
+      const headers = await getHeaders()
+      const { user: authUser } = await payload.auth({ headers })
+      resolvedUser = authUser ?? null
+    }
 
     return payload.findGlobal({
       slug,
