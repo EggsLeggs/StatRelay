@@ -5,10 +5,6 @@ export const CONNECTION_ICONS_MEDIA_PREFIX = 'connection-icons'
 
 type MediaResource = Media | string | number | null | undefined
 
-function isGcsMediaEnabled(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_GCS_BUCKET)
-}
-
 function ensurePrefixQuery(path: string, prefix: string): string {
   if (path.includes('prefix=')) return path
   const separator = path.includes('?') ? '&' : '?'
@@ -17,16 +13,15 @@ function ensurePrefixQuery(path: string, prefix: string): string {
 
 function buildPayloadMediaPath(filename: string, prefix?: string | null): string {
   const path = `/api/media/file/${encodeURIComponent(filename)}`
-  const effectivePrefix =
-    prefix?.trim() || (isGcsMediaEnabled() ? CONNECTION_ICONS_MEDIA_PREFIX : '')
+  const effectivePrefix = prefix?.trim()
   return effectivePrefix ? ensurePrefixQuery(path, effectivePrefix) : path
 }
 
 /**
  * Resolves a Payload media document to a browser-loadable URL.
  *
- * With GCS + private bucket, icons are served via Payload (`/api/media/file/...?prefix=...`),
- * not direct `storage.googleapis.com` URLs. Stale DB `url` values are ignored when `filename` is present.
+ * With GCS, icons are proxied through Payload (`/api/media/file/...?prefix=...`); the bucket
+ * is server-only. Append `prefix` only when present on the media doc (set by the GCS plugin).
  */
 export function resolveMediaUrl(resource: MediaResource): string | null {
   if (!resource || typeof resource !== 'object') return null
@@ -42,7 +37,6 @@ export function resolveMediaUrl(resource: MediaResource): string | null {
   if (url?.startsWith('/api/media/file/')) {
     if (url.includes('prefix=')) return url
     if (prefix?.trim()) return ensurePrefixQuery(url, prefix.trim())
-    if (isGcsMediaEnabled()) return ensurePrefixQuery(url, CONNECTION_ICONS_MEDIA_PREFIX)
     return url
   }
 
