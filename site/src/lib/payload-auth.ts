@@ -35,8 +35,9 @@ export async function getAuthenticatedPayload(): Promise<AuthenticatedPayloadCon
 export async function withAuthenticatedPayload<T>(
   fn: (ctx: AuthenticatedPayloadContext) => Promise<T>,
 ): Promise<T> {
-  return withMongoRetry(async () => {
-    const ctx = await getAuthenticatedPayloadContext()
-    return fn(ctx)
-  }, reconnectPayloadDb)
+  const ctx = await withMongoRetry(
+    () => getAuthenticatedPayloadContext(),
+    reconnectPayloadDb,
+  )
+  return fn(ctx)
 }
