@@ -1,4 +1,5 @@
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { getMongooseAdapterArgs } from '@/lib/mongodb-compat'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -43,9 +44,7 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: mongooseAdapter({
-    url: env.MONGODB_URI,
-  }),
+  db: mongooseAdapter(getMongooseAdapterArgs(env.MONGODB_URI)),
   sharp,
   jobs: {
     // Serverless: relay POST triggers jobs via waitUntil; /api/cron/relay-jobs drains retries every 5 min.
