@@ -1,6 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "bun install",
   "buildCommand": "bun run build",
+  "git": {
+    "deploymentEnabled": {
+      "main": true,
+      "staging": true,
+      "cursor/*": false,
+      "feature/*": false,
+      "fix/*": false,
+      "chore/*": false
+    }
+  },
+  "ignoreCommand": "if [ \"$VERCEL_GIT_COMMIT_REF\" = \"main\" ] || [ \"$VERCEL_GIT_COMMIT_REF\" = \"staging\" ]; then exit 1; else exit 0; fi",
   "functions": {
     "src/app/api/cron/relay-jobs/route.ts": {
       "maxDuration": 60
