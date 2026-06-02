@@ -86,9 +86,7 @@ export const createCallbackEndpoint = (pluginOptions: PluginTypes): Endpoint[] =
           .string()
           .transform((scopeString) => scopeString.split(' '))
           .refine(
-            (scopeArray) =>
-              pluginOptions.scopes.every((scope) => scopeArray.includes(scope)) &&
-              scopeArray.length === pluginOptions.scopes.length,
+            (scopeArray) => pluginOptions.scopes.every((scope) => scopeArray.includes(scope)),
             { message: 'Scopes do not match' },
           ),
       })

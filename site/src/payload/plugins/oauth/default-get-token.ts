@@ -23,9 +23,7 @@ export const defaultGetTokenData = async (
       .string()
       .transform((scopeString) => scopeString.split(' '))
       .refine(
-        (scopeArray) =>
-          scopes.every((scope) => scopeArray.includes(scope)) &&
-          scopeArray.length === scopes.length,
+        (scopeArray) => scopes.every((scope) => scopeArray.includes(scope)),
         { message: 'Scopes do not match' },
       ),
   })

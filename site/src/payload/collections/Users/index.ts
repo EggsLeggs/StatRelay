@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { env } from '@/env'
 import { canAccessAdminPanel } from '@/payload/access/isAdmin'
 import { isSelfOrAdmin } from '@/payload/access/isSelfOrAdmin'
 import canAccessOwnBilling from './access/field/canAccessOwnBilling'
@@ -30,6 +31,10 @@ export const Users: CollectionConfig = {
   },
   auth: {
     disableLocalStrategy: true,
+    cookies: {
+      secure: env.SITE_URL.startsWith('https://'),
+      sameSite: 'Lax',
+    },
   },
   hooks: {
     beforeChange: [handleBanFlag],

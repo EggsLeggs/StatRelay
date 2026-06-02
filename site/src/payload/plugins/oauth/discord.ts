@@ -60,15 +60,14 @@ export const discordOAuth = OAuth2Plugin({
     const searchParams = req.query
     const state = typeof searchParams.state === 'string' && qs.parse(searchParams.state)
     if (state) {
-      if (
-        state.redirect &&
-        isSafeRedirect(state.redirect as string, env.SITE_URL)
-      ) {
-        return state.redirect as string
+      if (state.adminPanel === 'true') {
+        return '/auth/complete?next=/admin'
       }
-      if (state.adminPanel === 'true') return '/admin'
+      if (state.redirect && isSafeRedirect(state.redirect as string, env.SITE_URL)) {
+        return `/auth/complete?next=${encodeURIComponent(state.redirect as string)}`
+      }
     }
-    return '/dashboard'
+    return '/auth/complete'
   },
   failureRedirect: (req, err) => {
     req.payload.logger.error(err)
