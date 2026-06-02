@@ -69,8 +69,8 @@ export function gcsStoragePlugin(): Plugin | null {
       },
     },
     bucket: env.GCS_BUCKET,
-    // Private bucket: reads go through Payload (/api/media/file/...), not public object ACLs or allUsers IAM.
-    clientUploads: process.env.VERCEL === '1',
+    // Server-side uploads only (icons are small; avoids iam.serviceAccounts.signBlob for signed URLs on WIF).
+    clientUploads: false,
     options: buildStorageOptions(),
   })
 }
