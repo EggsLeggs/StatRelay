@@ -1,25 +1,16 @@
 import { headers as getHeaders } from 'next/headers'
-import { getPayload, type Payload, type TypedUser } from 'payload'
-import config from '@payload-config'
+import type { Payload, TypedUser } from 'payload'
 
-import { ensurePayloadDbReady, withMongoRetry } from '@/lib/mongodb-compat'
+import { withMongoRetry } from '@/lib/mongodb-compat'
+import { getReadyPayload, reconnectReadyPayload } from '@/lib/payload'
 
 type AuthenticatedPayloadContext = {
   payload: Payload
   user: TypedUser
 }
 
-async function reconnectPayloadDb(): Promise<void> {
-  const payload = await getPayload({ config })
-  if (typeof payload.db.connect === 'function') {
-    await payload.db.connect({ hotReload: true })
-  }
-  await ensurePayloadDbReady(payload)
-}
-
 async function getAuthenticatedPayloadContext(): Promise<AuthenticatedPayloadContext> {
-  const payload = await getPayload({ config })
-  await ensurePayloadDbReady(payload)
+  const payload = await getReadyPayload()
   const headers = await getHeaders()
   const { user } = await payload.auth({ headers })
   if (!user) {
@@ -29,7 +20,7 @@ async function getAuthenticatedPayloadContext(): Promise<AuthenticatedPayloadCon
 }
 
 export async function getAuthenticatedPayload(): Promise<AuthenticatedPayloadContext> {
-  return withMongoRetry(() => getAuthenticatedPayloadContext(), reconnectPayloadDb)
+  return withMongoRetry(() => getAuthenticatedPayloadContext(), reconnectReadyPayload)
 }
 
 export async function withAuthenticatedPayload<T>(
@@ -37,7 +28,7 @@ export async function withAuthenticatedPayload<T>(
 ): Promise<T> {
   const ctx = await withMongoRetry(
     () => getAuthenticatedPayloadContext(),
-    reconnectPayloadDb,
+    reconnectReadyPayload,
   )
   return fn(ctx)
 }
