@@ -29,6 +29,7 @@ export default async function BotIntegrationsPage({
     payload.find({
       collection: 'supportedConnections',
       draft: false,
+      depth: 1,
       limit: 1000,
       pagination: false,
       select: integrationSelect,

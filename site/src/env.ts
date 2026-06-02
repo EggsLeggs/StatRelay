@@ -26,6 +26,8 @@ export const env = createEnv({
   client: {
     NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY: z.string().optional(),
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().min(1),
+    /** Set when using GCS for media so the UI can append the object prefix to Payload media URLs. */
+    NEXT_PUBLIC_GCS_BUCKET: z.string().min(1).optional(),
   },
   runtimeEnv: {
     MONGODB_URI: process.env.MONGODB_URI,
@@ -51,5 +53,9 @@ export const env = createEnv({
       process.env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID ?? 'vercel',
     NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY: process.env.NEXT_PUBLIC_CONSENT_OVERRIDE_COUNTRY,
     NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_GCS_BUCKET:
+      process.env.NEXT_PUBLIC_GCS_BUCKET ??
+      process.env.GCS_BUCKET ??
+      process.env.GCP_PAYLOAD_STORAGE_BUCKET,
   },
 })
