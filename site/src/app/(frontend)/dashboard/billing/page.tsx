@@ -30,7 +30,14 @@ export default async function BillingPage({ searchParams }: Props) {
   const payload = await getReadyPayload()
 
   if (currentUser.billing?.stripeCustomerId) {
-    currentUser = await syncBillingFromStripe(payload, currentUser)
+    try {
+      currentUser = await syncBillingFromStripe(payload, currentUser)
+    } catch (error) {
+      payload.logger.error({
+        err: error,
+        msg: 'Stripe billing sync failed; rendering page with cached billing state',
+      })
+    }
   }
 
   return withPayloadRetry(async (payload) => {
