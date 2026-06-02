@@ -4,7 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 import { generateBotAuthToken, hashBotAuthToken } from '@/lib/bot-auth-token'
-import { getAuthenticatedPayload } from '@/lib/payload-auth'
+import { withAuthenticatedPayload } from '@/lib/payload-auth'
 
 type ActionResult = { error: string | null; token?: string }
 
@@ -31,31 +31,32 @@ async function assertBotOwnership(
 
 export async function generateBotAuthTokenAction(botId: string): Promise<ActionResult> {
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-    await assertBotOwnership(payload, botId, user)
+    return await withAuthenticatedPayload(async ({ payload, user }) => {
+      await assertBotOwnership(payload, botId, user)
 
-    const existing = await payload.findByID({
-      collection: 'bots',
-      id: botId,
-      select: { authTokenHash: true },
-      overrideAccess: true,
+      const existing = await payload.findByID({
+        collection: 'bots',
+        id: botId,
+        select: { authTokenHash: true },
+        overrideAccess: true,
+      })
+
+      if (existing.authTokenHash) {
+        return { error: 'This bot already has an auth token. Roll it instead.' }
+      }
+
+      const token = generateBotAuthToken()
+
+      await payload.update({
+        collection: 'bots',
+        id: botId,
+        data: { authTokenHash: hashBotAuthToken(token) },
+        user,
+        overrideAccess: false,
+      })
+
+      return { error: null, token }
     })
-
-    if (existing.authTokenHash) {
-      return { error: 'This bot already has an auth token. Roll it instead.' }
-    }
-
-    const token = generateBotAuthToken()
-
-    await payload.update({
-      collection: 'bots',
-      id: botId,
-      data: { authTokenHash: hashBotAuthToken(token) },
-      user,
-      overrideAccess: false,
-    })
-
-    return { error: null, token }
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : 'Failed to generate auth token',
@@ -65,20 +66,21 @@ export async function generateBotAuthTokenAction(botId: string): Promise<ActionR
 
 export async function rollBotAuthTokenAction(botId: string): Promise<ActionResult> {
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-    await assertBotOwnership(payload, botId, user)
+    return await withAuthenticatedPayload(async ({ payload, user }) => {
+      await assertBotOwnership(payload, botId, user)
 
-    const token = generateBotAuthToken()
+      const token = generateBotAuthToken()
 
-    await payload.update({
-      collection: 'bots',
-      id: botId,
-      data: { authTokenHash: hashBotAuthToken(token) },
-      user,
-      overrideAccess: false,
+      await payload.update({
+        collection: 'bots',
+        id: botId,
+        data: { authTokenHash: hashBotAuthToken(token) },
+        user,
+        overrideAccess: false,
+      })
+
+      return { error: null, token }
     })
-
-    return { error: null, token }
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : 'Failed to roll auth token',

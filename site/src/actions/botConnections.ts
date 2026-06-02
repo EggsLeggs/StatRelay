@@ -3,7 +3,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-import { getAuthenticatedPayload } from '@/lib/payload-auth'
+import { withAuthenticatedPayload } from '@/lib/payload-auth'
 import { mapBotConnectionError } from '@/lib/bot-connection-errors'
 
 type ActionResult = { error: string | null }
@@ -53,22 +53,23 @@ export async function createBotConnection(
   integrationId: string,
 ): Promise<ActionResult & { id?: string }> {
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-    await assertBotOwnership(payload, botId, user)
+    return await withAuthenticatedPayload(async ({ payload, user }) => {
+      await assertBotOwnership(payload, botId, user)
 
-    const doc = await payload.create({
-      collection: 'botConnections',
-      data: {
-        bot: botId,
-        integration: integrationId,
-        enabled: true,
-        relaying: false,
-      },
-      user,
-      overrideAccess: false,
+      const doc = await payload.create({
+        collection: 'botConnections',
+        data: {
+          bot: botId,
+          integration: integrationId,
+          enabled: true,
+          relaying: false,
+        },
+        user,
+        overrideAccess: false,
+      })
+
+      return { error: null, id: doc.id }
     })
-
-    return { error: null, id: doc.id }
   } catch (err) {
     return {
       error: mapBotConnectionError(err) ?? (err instanceof Error ? err.message : 'Failed to create connection'),
@@ -81,16 +82,17 @@ export async function updateBotConnection(
   data: { enabled?: boolean; relaying?: boolean; apiToken?: string | null },
 ): Promise<ActionResult> {
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-    const botId = await getBotIdForConnection(payload, id)
-    await assertBotOwnership(payload, botId, user)
+    await withAuthenticatedPayload(async ({ payload, user }) => {
+      const botId = await getBotIdForConnection(payload, id)
+      await assertBotOwnership(payload, botId, user)
 
-    await payload.update({
-      collection: 'botConnections',
-      id,
-      data,
-      user,
-      overrideAccess: false,
+      await payload.update({
+        collection: 'botConnections',
+        id,
+        data,
+        user,
+        overrideAccess: false,
+      })
     })
 
     return { error: null }
@@ -103,15 +105,16 @@ export async function updateBotConnection(
 
 export async function deleteBotConnection(id: string): Promise<ActionResult> {
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-    const botId = await getBotIdForConnection(payload, id)
-    await assertBotOwnership(payload, botId, user)
+    await withAuthenticatedPayload(async ({ payload, user }) => {
+      const botId = await getBotIdForConnection(payload, id)
+      await assertBotOwnership(payload, botId, user)
 
-    await payload.delete({
-      collection: 'botConnections',
-      id,
-      user,
-      overrideAccess: false,
+      await payload.delete({
+        collection: 'botConnections',
+        id,
+        user,
+        overrideAccess: false,
+      })
     })
 
     return { error: null }

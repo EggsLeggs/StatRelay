@@ -27,6 +27,12 @@ const nextConfig = {
   },
   transpilePackages: ['@t3-oss/env-nextjs', '@t3-oss/env-core'],
   images: {
+    localPatterns: [
+      {
+        // Payload GCS proxy: /api/media/file/{filename}?prefix=connection-icons
+        pathname: '/api/media/file/**',
+      },
+    ],
     remotePatterns: [
       {
         hostname: 'localhost',
