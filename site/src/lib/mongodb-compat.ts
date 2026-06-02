@@ -110,7 +110,11 @@ export async function withMongoRetry<T>(
       }
 
       if (reconnect) {
-        await reconnect()
+        try {
+          await reconnect()
+        } catch (reconnectError) {
+          lastError = reconnectError
+        }
       }
 
       await sleep(100 * (attempt + 1))
