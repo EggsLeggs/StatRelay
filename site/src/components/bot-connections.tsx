@@ -1,4 +1,6 @@
-import { getPayloadUser, payloadClient } from '@/lib/payload'
+import { headers as getHeaders } from 'next/headers'
+
+import { withPayloadRetry } from '@/lib/payload'
 import { BotConnectionsList } from './bot-connections-list'
 
 interface BotConnectionsProps {
@@ -6,26 +8,28 @@ interface BotConnectionsProps {
 }
 
 export async function BotConnections({ botId }: BotConnectionsProps) {
-  const payload = payloadClient
-  const user = await getPayloadUser()
+  return withPayloadRetry(async (payload) => {
+    const headers = await getHeaders()
+    const { user } = await payload.auth({ headers })
 
-  const connections = await payload.find({
-    collection: 'botConnections',
-    where: {
-      bot: { equals: botId },
-    },
-    depth: 2,
-    limit: 100,
-    pagination: false,
-    overrideAccess: false,
-    user,
+    const connections = await payload.find({
+      collection: 'botConnections',
+      where: {
+        bot: { equals: botId },
+      },
+      depth: 2,
+      limit: 100,
+      pagination: false,
+      overrideAccess: false,
+      user,
+    })
+
+    return (
+      <BotConnectionsList
+        connections={connections.docs}
+        botId={botId}
+        isEditable={true}
+      />
+    )
   })
-
-  return (
-    <BotConnectionsList
-      connections={connections.docs}
-      botId={botId}
-      isEditable={true}
-    />
-  )
 }

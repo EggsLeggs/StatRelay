@@ -1,13 +1,10 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
-
 import {
   acquireUserBotMutationLock,
   releaseUserBotMutationLock,
 } from '@/lib/bot-mutation-lock'
-import { getPayloadUser } from '@/lib/payload'
+import { getPayloadUser, getReadyPayload } from '@/lib/payload'
 
 export const removeConnection = async (
   _state: { error: string | null; message: string | null },
@@ -41,7 +38,7 @@ export const removeConnection = async (
     }
   }
 
-  const payload = await getPayload({ config })
+  const payload = await getReadyPayload()
 
   try {
     await acquireUserBotMutationLock(payload, user.id)

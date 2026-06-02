@@ -1,12 +1,11 @@
 import type { Payload } from 'payload'
-import { getPayload } from 'payload'
 
-import config from '@payload-config'
+import { getReadyPayload } from '@/lib/payload'
 
 export const RELAY_JOBS_BATCH_LIMIT = 100
 
 export async function runRelayJobs(payload?: Payload) {
-  const activePayload = payload ?? (await getPayload({ config }))
+  const activePayload = payload ?? (await getReadyPayload())
 
   return activePayload.jobs.run({
     allQueues: true,
