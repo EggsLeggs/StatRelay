@@ -1,7 +1,7 @@
 import { headers as getHeaders } from 'next/headers'
 import type { Payload, TypedUser } from 'payload'
 
-import { ensurePayloadDbReady, withMongoRetry } from '@/lib/mongodb-compat'
+import { withMongoRetry } from '@/lib/mongodb-compat'
 import { getReadyPayload, reconnectReadyPayload } from '@/lib/payload'
 
 type AuthenticatedPayloadContext = {
@@ -30,6 +30,5 @@ export async function withAuthenticatedPayload<T>(
     () => getAuthenticatedPayloadContext(),
     reconnectReadyPayload,
   )
-  await ensurePayloadDbReady(ctx.payload)
   return fn(ctx)
 }

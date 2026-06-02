@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 
 import { BillingView } from '@/components/billing-view'
 import { getBillingSummary, getMaxBots } from '@/lib/billing'
-import { withPayloadRetry } from '@/lib/payload'
+import { getReadyPayload, withPayloadRetry } from '@/lib/payload'
 import { syncBillingFromStripe } from '@/lib/stripe-sync'
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
 export default async function BillingPage({ searchParams }: Props) {
   const params = await searchParams
 
-  return withPayloadRetry(async (payload) => {
+  let currentUser = await withPayloadRetry(async (payload) => {
     const headers = await getHeaders()
     const { user } = await payload.auth({ headers })
 
@@ -24,12 +24,16 @@ export default async function BillingPage({ searchParams }: Props) {
       redirect('/login')
     }
 
-    let currentUser = user
+    return user
+  })
 
-    if (currentUser.billing?.stripeCustomerId) {
-      currentUser = await syncBillingFromStripe(payload, user)
-    }
+  const payload = await getReadyPayload()
 
+  if (currentUser.billing?.stripeCustomerId) {
+    currentUser = await syncBillingFromStripe(payload, currentUser)
+  }
+
+  return withPayloadRetry(async (payload) => {
     const maxBots = getMaxBots(currentUser)
 
     const bots = await payload.find({
