@@ -3,7 +3,7 @@
 import { headers as getHeaders } from 'next/headers.js'
 
 import { env } from '@/env'
-import { getPayloadUser, payloadClient } from '@/lib/payload'
+import { getPayloadUser, getReadyPayload } from '@/lib/payload'
 import { resolveStripeCustomerId } from '@/lib/stripe-customer'
 import { getStripeClient } from '@/lib/stripe-client'
 
@@ -17,7 +17,8 @@ export async function fetchClientSecret() {
   }
 
   const stripe = getStripeClient()
-  const stripeCustomerId = await resolveStripeCustomerId(stripe, payloadClient, user)
+  const payload = await getReadyPayload()
+  const stripeCustomerId = await resolveStripeCustomerId(stripe, payload, user)
 
   const session = await stripe.checkout.sessions.create({
     ui_mode: 'embedded',

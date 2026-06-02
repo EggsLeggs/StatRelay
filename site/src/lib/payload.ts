@@ -35,8 +35,6 @@ export async function withPayloadRetry<T>(
   return withMongoRetry(async () => fn(await getReadyPayload()), reconnectReadyPayload)
 }
 
-export const payloadClient = await getReadyPayload()
-
 export const getPayloadUser = async (headers?: Headers) => {
   return withPayloadRetry(async (payload) => {
     const resolvedHeaders = headers ?? (await getHeaders())
