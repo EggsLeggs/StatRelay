@@ -18,7 +18,6 @@ export async function BotConnections({ botId }: BotConnectionsProps) {
         bot: { equals: botId },
       },
       depth: 2,
-      limit: 100,
       pagination: false,
       overrideAccess: false,
       user,
