@@ -1,14 +1,11 @@
 'use server'
 
-import { getPayload } from 'payload'
-import config from '@payload-config'
-
 import {
   acquireUserBotMutationLock,
   releaseUserBotMutationLock,
 } from '@/lib/bot-mutation-lock'
 import { mapBotConnectionError } from '@/lib/bot-connection-errors'
-import { getPayloadUser } from '@/lib/payload'
+import { getPayloadUser, getReadyPayload } from '@/lib/payload'
 
 export const addConnection = async (
   _state: { error: string | null; message: string | null },
@@ -50,7 +47,7 @@ export const addConnection = async (
     }
   }
 
-  const payload = await getPayload({ config })
+  const payload = await getReadyPayload()
 
   try {
     await acquireUserBotMutationLock(payload, user.id)
