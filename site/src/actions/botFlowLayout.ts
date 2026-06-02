@@ -1,6 +1,6 @@
 'use server'
 
-import { getAuthenticatedPayload } from '@/lib/payload-auth'
+import { withAuthenticatedPayload } from '@/lib/payload-auth'
 import { persistBotConnectionsFlowLayout } from '@/lib/bot-connections-flow-layout.server'
 import type { FlowLayoutPosition } from '@/lib/connections-flow-layout'
 
@@ -11,8 +11,9 @@ export async function updateBotConnectionsFlowLayout(
   layout: FlowLayoutPosition[] | null,
 ): Promise<ActionResult> {
   try {
-    const { payload, user } = await getAuthenticatedPayload()
-    await persistBotConnectionsFlowLayout(payload, user, botId, layout)
+    await withAuthenticatedPayload(async ({ payload, user }) => {
+      await persistBotConnectionsFlowLayout(payload, user, botId, layout)
+    })
     return { error: null }
   } catch (err) {
     return {

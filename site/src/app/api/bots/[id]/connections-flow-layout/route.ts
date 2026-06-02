@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 
 import { normalizeFlowLayout } from '@/lib/connections-flow-layout'
 import { persistBotConnectionsFlowLayout } from '@/lib/bot-connections-flow-layout.server'
-import { getAuthenticatedPayload } from '@/lib/payload-auth'
+import { withAuthenticatedPayload } from '@/lib/payload-auth'
 
 export async function PUT(
   request: Request,
@@ -10,7 +10,6 @@ export async function PUT(
 ) {
   try {
     const { id } = await params
-    const { payload, user } = await getAuthenticatedPayload()
 
     let body: { layout?: unknown }
     try {
@@ -31,7 +30,9 @@ export async function PUT(
       return NextResponse.json({ error: 'Invalid flow layout' }, { status: 400 })
     }
 
-    await persistBotConnectionsFlowLayout(payload, user, id, layout)
+    await withAuthenticatedPayload(async ({ payload, user }) => {
+      await persistBotConnectionsFlowLayout(payload, user, id, layout)
+    })
 
     return NextResponse.json({ ok: true })
   } catch (err) {
