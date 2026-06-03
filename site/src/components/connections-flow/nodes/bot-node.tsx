@@ -36,7 +36,7 @@ function BotNodeComponent({ data }: NodeProps) {
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{name || 'Untitled bot'}</p>
             <p className="truncate font-mono text-xs text-muted-foreground">
-              {copied ? 'Copied!' : (botId ?? '—')}
+              {copied ? 'Copied!' : (botId ?? 'None')}
             </p>
           </div>
         </div>

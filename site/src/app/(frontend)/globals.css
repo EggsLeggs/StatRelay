@@ -125,6 +125,10 @@
 }
 
 @layer components {
+  .site-container {
+    @apply mx-auto w-full max-w-[1100px] px-6;
+  }
+
   .btn-primary {
     @apply rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90 disabled:opacity-50;
   }
@@ -145,8 +149,13 @@
     margin: 0;
   }
 
-  .react-flow__edge.animated .react-flow__edge-path {
+  .react-flow__edge.animated .react-flow__edge-path,
+  .home-hero-flow .react-flow__edge.animated .react-flow__edge-path {
     animation-duration: 2.75s;
+  }
+
+  .home-hero-flow .react-flow__pane {
+    cursor: default;
   }
 
   .docs-prose,

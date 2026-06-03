@@ -1,15 +1,14 @@
 'use client'
+
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
-import { Atom } from 'lucide-react'
 
-import { PatternedBackground } from '@/components/patterned-background'
 import { Button } from '@/components/ui/button'
 import { getLoginMessage } from '@/lib/login-messages'
 import { useAuth } from '@/providers/Auth'
 
-function LoginContent() {
+function LoginFormInner() {
   const searchParams = useSearchParams()
   const { title, description } = getLoginMessage(searchParams.get('reason'))
   const redirect = searchParams.get('redirect')
@@ -18,10 +17,6 @@ function LoginContent() {
 
   return (
     <div className="flex w-full max-w-md flex-col items-center">
-      <h1 className="mb-6 flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
-        <Atom className="h-5 w-5" />
-        StatRelay
-      </h1>
       <p className="mb-10 text-center text-3xl font-bold tracking-tight text-balance text-foreground">
         Sign in to your account to manage your bots
       </p>
@@ -70,30 +65,12 @@ function LoginContent() {
   )
 }
 
-export default function LoginPage() {
+export function LoginForm() {
   return (
-    <main className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-start px-4 pt-20 sm:justify-center sm:pt-0">
-        <Suspense
-          fallback={<p className="text-center text-sm text-muted-foreground">Loading…</p>}
-        >
-          <LoginContent />
-        </Suspense>
-      </div>
-      <footer className="relative z-10 w-full border-t border-border/50 py-4">
-        <div className="flex w-full flex-col items-center gap-4 px-6 text-sm text-muted-foreground sm:flex-row sm:justify-between">
-          <p className="text-center">&copy; 2026 StatRelay. All rights reserved.</p>
-          <nav className="flex gap-4">
-            <Link href="/terms" className="hover:underline">
-              Terms
-            </Link>
-            <Link href="/privacy" className="hover:underline">
-              Privacy
-            </Link>
-          </nav>
-        </div>
-      </footer>
-      <PatternedBackground className="opacity-50" />
-    </main>
+    <Suspense
+      fallback={<p className="text-center text-sm text-muted-foreground">Loading…</p>}
+    >
+      <LoginFormInner />
+    </Suspense>
   )
 }

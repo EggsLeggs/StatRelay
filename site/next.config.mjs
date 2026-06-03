@@ -32,6 +32,9 @@ const nextConfig = {
         // Payload GCS proxy: /api/media/file/{filename}?prefix=connection-icons
         pathname: '/api/media/file/**',
       },
+      {
+        pathname: '/marketing/**',
+      },
     ],
     remotePatterns: [
       {
