@@ -175,7 +175,7 @@ const stepStateLabels: Record<StepState, string> = {
 }
 
 function getRelayStepTooltip(label: string, state: StepState, progress: RelayTimelineProgress) {
-  const base = `${label} — ${stepStateLabels[state]}`
+  const base = `${label}: ${stepStateLabels[state]}`
 
   if (label === 'Sending') {
     const parts: string[] = [base]
@@ -201,7 +201,7 @@ function getRelayStepTooltip(label: string, state: StepState, progress: RelayTim
 }
 
 function getStepTooltip(label: string, state: StepState) {
-  return `${label} — ${stepStateLabels[state]}`
+  return `${label}: ${stepStateLabels[state]}`
 }
 
 export function LogTimeline(props: Props) {

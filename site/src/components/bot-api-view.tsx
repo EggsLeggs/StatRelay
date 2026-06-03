@@ -373,7 +373,7 @@ export function BotApiView({ endpoint, hasAuthToken: initialHasAuthToken, initia
           <div className="space-y-2">
             <Label>Auth token</Label>
             <p className="text-xs text-muted-foreground">
-              Bearer token used to authenticate stat updates. Copy it when generated or rolled — it
+              Bearer token used to authenticate stat updates. Copy it when generated or rolled. It
               won&apos;t be shown again.
             </p>
 

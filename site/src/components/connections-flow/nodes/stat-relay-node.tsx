@@ -5,8 +5,13 @@ import { Atom, CircleCheck, CircleOff, Plus } from 'lucide-react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 
 import type { StatRelayNodeData } from '@/lib/connections-flow-layout'
-import { FlowNodeCard } from '@/components/connections-flow/nodes/flow-node-card'
+import {
+  FlowNodeCard,
+  flowAddConnectionControlClassName,
+  statRelayIconClassName,
+} from '@/components/connections-flow/nodes/flow-node-card'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 function StatRelayNodeComponent({ data }: NodeProps) {
   const { active, internalId, onAddConnection } = data as StatRelayNodeData
@@ -30,7 +35,7 @@ function StatRelayNodeComponent({ data }: NodeProps) {
           onClick={() => void handleCopy()}
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <div className={statRelayIconClassName}>
               <Atom className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -60,7 +65,10 @@ function StatRelayNodeComponent({ data }: NodeProps) {
           type="button"
           size="icon"
           variant="outline"
-          className="absolute -right-3 top-1/2 z-10 h-7 w-7 -translate-y-1/2 rounded-full border-border bg-background shadow-sm nodrag nopan"
+          className={cn(
+            'absolute -right-3 top-1/2 z-10 h-7 w-7 -translate-y-1/2 nodrag nopan',
+            flowAddConnectionControlClassName,
+          )}
           aria-label="Add connection"
           onClick={(e) => {
             e.stopPropagation()

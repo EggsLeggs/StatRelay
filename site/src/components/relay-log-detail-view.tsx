@@ -205,22 +205,22 @@ export function RelayLogDetailView({ relayLog, integrationBrandingByName }: Prop
                           <ConnectionStatusBadge status={entry.status} />
                         </TableCell>
                         <TableCell className="text-muted-foreground">
-                          {entry.httpStatus ?? '—'}
+                          {entry.httpStatus ?? 'None'}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {entry.sentAt
                             ? format(new Date(entry.sentAt), 'h:mm:ss a')
-                            : '—'}
+                            : 'None'}
                         </TableCell>
                         <TableCell className="text-muted-foreground">
                           {entry.confirmedAt
                             ? format(new Date(entry.confirmedAt), 'h:mm:ss a')
-                            : '—'}
+                            : 'None'}
                         </TableCell>
                         <TableCell className="max-w-xs text-sm text-muted-foreground">
                           {entry.skipReason
                             ? `Skipped (${entry.skipReason.replace('_', ' ')})`
-                            : entry.error ?? entry.responseSnippet ?? '—'}
+                            : entry.error ?? entry.responseSnippet ?? 'None'}
                         </TableCell>
                       </TableRow>
                     ))}

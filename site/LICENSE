@@ -1,0 +1,48 @@
+StatRelay License 1.0
+
+Copyright (c) 2026 ThinkHuman Ltd
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to use, copy,
+modify, merge, and distribute the Software, subject to the conditions below.
+
+## 1. Permitted uses
+
+You may:
+
+- Use and modify the Software.
+- Self-host the Software on infrastructure you control.
+- Run a deployment solely to relay statistics for Discord bots that you own,
+  develop, or operate (including bots you monetize through Discord itself).
+
+## 2. Restrictions on commercialization
+
+You may not, and may not permit others to:
+
+- Offer the Software (or a derivative work) to third parties as a hosted
+  stat-relay platform or software-as-a-service, whether for a fee or otherwise,
+  except as described in section 1 for bots you own, develop, or operate.
+- Charge third parties for access to your deployment when those parties are
+  using it primarily to relay statistics for Discord bots they own, develop, or
+  operate (i.e. you may not operate StatRelay as a multi-tenant commercial
+  product for other developers).
+- Sell, license, or sublicense the Software as a standalone commercial product
+  whose primary value is providing stat-relay hosting to others.
+- Remove or alter copyright and license notices in distributed copies.
+
+Nothing in this license prevents you from earning revenue from your own Discord
+bots while using a self-hosted deployment for those bots.
+
+## 3. Contributions
+
+Unless you specify otherwise, any contribution intentionally submitted for
+inclusion in the Software shall be licensed under this license on the same terms.
+
+## 4. Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

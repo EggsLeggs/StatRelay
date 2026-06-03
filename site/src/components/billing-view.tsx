@@ -211,7 +211,7 @@ export function BillingView({
                 </Button>
               ) : (
                 <Button disabled={isPending} onClick={() => void handleSubscribe()}>
-                  Subscribe — £10/year
+                  Subscribe (£10/year)
                 </Button>
               )}
             </div>

@@ -149,9 +149,9 @@ export function LogsView({ logs, bots, integrationBrandingByName }: Props) {
     }
     const sameYear = dateRange.from.getFullYear() === dateRange.to.getFullYear()
     if (sameYear) {
-      return `${format(dateRange.from, 'MMM d')} – ${format(dateRange.to, 'MMM d, yyyy')}`
+      return `${format(dateRange.from, 'MMM d')} to ${format(dateRange.to, 'MMM d, yyyy')}`
     }
-    return `${format(dateRange.from, 'MMM d, yyyy')} – ${format(dateRange.to, 'MMM d, yyyy')}`
+    return `${format(dateRange.from, 'MMM d, yyyy')} to ${format(dateRange.to, 'MMM d, yyyy')}`
   })()
 
   const hasActiveFilters =

@@ -4,8 +4,8 @@ export const LOGIN_MESSAGE_REASONS = {
     description: 'Please log back into your account to visit the dashboard.',
   },
   auth_failed: {
-    title: 'Sign-in failed',
-    description: 'Discord sign-in did not complete. Please try again.',
+    title: 'Sign in failed',
+    description: 'Discord sign in did not complete. Please try again.',
   },
 } as const
 

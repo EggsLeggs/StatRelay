@@ -1,9 +1,60 @@
 <h1 align="center">StatRelay</h1>
 <p align="center">A stat dissemination platform for Discord bots.</p>
 
+<p align="center">
+  <a href="LICENSE">License</a>
+  ·
+  <a href="#self-hosting">Self-hosting</a>
+  ·
+  <a href="#development">Development</a>
+</p>
+
+<p align="center">
+  StatRelay is maintained by <a href="https://thinkhuman.dev">ThinkHuman Ltd</a>.
+</p>
+
 ## Introduction
 
 StatRelay lets Discord bot developers send statistics to a single endpoint, which are then relayed to configured bot listing sites. Users manage bots, connections, and billing from a Next.js dashboard; Payload CMS handles auth, data, and background relay jobs.
+
+You can run the hosted product or **self-host** this repository on your own infrastructure.
+
+## License
+
+This project is open source under the **[StatRelay License 1.0](LICENSE)** (not OSI-approved).
+
+In short:
+
+- **Allowed:** clone, modify, and self-host; use your deployment for Discord bots you own, develop, or operate (including monetized bots).
+- **Not allowed:** operating StatRelay as a commercial or public multi-tenant stat-relay service for other developers, or selling hosted access to third parties for their bots.
+
+See [LICENSE](LICENSE) for the full legal text.
+
+## Self-hosting
+
+All application code lives in `site/`. Minimum setup:
+
+1. [MongoDB](https://www.mongodb.com/) (local or Atlas).
+2. A [Discord application](https://discord.com/developers/applications) for OAuth (`DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`).
+3. Secrets from `site/.env.example` (`PAYLOAD_SECRET`, `CRON_SECRET`, `BOT_TOKEN_PEPPER`, etc.).
+
+**Optional integrations:**
+
+| Feature | Required? |
+| --- | --- |
+| Stripe billing | Only if you enable paid tiers (`STRIPE_*` in `.env`) |
+| Google Cloud Storage | Only for production connection icons (`GCS_*`) |
+| External cron ping | Recommended on free hosting tiers to drain relay retries |
+
+### Docker Compose
+
+From the repository root, with `site/.env` configured:
+
+```sh
+docker compose -f docker-compose.prod.yml up --build
+```
+
+The app listens on port `3000`. See [Deployment](#deployment) for Vercel, cron, and GCS details.
 
 ## Tech Stack
 
@@ -20,15 +71,16 @@ StatRelay lets Discord bot developers send statistics to a single endpoint, whic
 
 ## Repository Layout
 
-All application code lives in `site/`:
-
 ```
-site/
-├── src/app/          # Next.js routes (frontend dashboard, Payload admin, API)
-├── src/payload/      # Payload collections, plugins, access control
-├── src/lib/          # Shared server utilities (billing, relay jobs, auth tokens)
-├── .env.example      # Required environment variables
-└── vercel.json       # Vercel cron schedule for relay jobs
+.
+├── LICENSE
+├── docker-compose.prod.yml
+└── site/
+    ├── src/app/          # Next.js routes (frontend dashboard, Payload admin, API)
+    ├── src/payload/      # Payload collections, plugins, access control
+    ├── src/lib/          # Shared server utilities (billing, relay jobs, auth tokens)
+    ├── .env.example      # Required environment variables
+    └── vercel.json       # Vercel cron schedule for relay jobs
 ```
 
 ## Development
@@ -99,7 +151,7 @@ On Vercel, GCS auth uses workload identity (`GCP_PROJECT_NUMBER`, `GCP_SERVICE_A
 
 ### Docker
 
-A standalone Dockerfile is provided at `site/Dockerfile` for self-hosted deployments. Build from the `site/` directory after setting environment variables at runtime.
+A standalone Dockerfile is provided at `site/Dockerfile` for self-hosted deployments. Build from the `site/` directory after setting environment variables at runtime, or use `docker-compose.prod.yml` at the repo root.
 
 ## Security Model (summary)
 
@@ -114,3 +166,13 @@ Generate secrets with:
 ```sh
 openssl rand -hex 32
 ```
+
+## Contributing
+
+StatRelay is copyright [ThinkHuman Ltd](https://thinkhuman.dev). Contributions are welcome via pull request. By contributing, you agree that your contributions will be licensed under the [StatRelay License 1.0](LICENSE).
+
+Please do not commit secrets (`.env`, API keys, or webhook signing secrets). Use `site/.env.example` as the reference for required configuration.
+
+## Disclaimer
+
+This software is provided without warranty. Self-hosters are responsible for their own deployments, compliance with third-party APIs (Discord, listing sites, Stripe), and securing secrets and user data.
