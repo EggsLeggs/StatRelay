@@ -6,7 +6,11 @@ import { formatDistanceToNow } from 'date-fns'
 import { Atom, Circle, CircleCheck, CircleOff, Plus } from 'lucide-react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 
-import { FlowNodeCard } from '@/components/connections-flow/nodes/flow-node-card'
+import {
+  FlowNodeCard,
+  flowAddConnectionControlClassName,
+  statRelayIconClassName,
+} from '@/components/connections-flow/nodes/flow-node-card'
 import type { ConnectionNodeData } from '@/lib/connections-flow-layout'
 import { cn } from '@/lib/utils'
 
@@ -62,7 +66,7 @@ function HeroStatRelayNodeComponent({ data }: NodeProps) {
       <div className="relative">
         <FlowNodeCard className="w-[244px] pr-5">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <div className={statRelayIconClassName}>
               <Atom className="h-4 w-4" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
@@ -75,10 +79,13 @@ function HeroStatRelayNodeComponent({ data }: NodeProps) {
           </div>
         </FlowNodeCard>
         <span
-          className="absolute -right-3 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background shadow-sm"
+          className={cn(
+            'absolute -right-3 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center',
+            flowAddConnectionControlClassName,
+          )}
           aria-hidden
         >
-          <Plus className="h-3.5 w-3.5 text-muted-foreground" />
+          <Plus className="h-3.5 w-3.5" />
         </span>
       </div>
       <Handle type="source" position={Position.Right} className="!right-0" />
@@ -133,7 +140,10 @@ function HeroConnectionNodeComponent({ data }: NodeProps) {
       <FlowNodeCard className={cn(!nodeData.enabled && 'opacity-70')}>
         <div className="flex items-center gap-2.5">
           <div
-            className="relative h-8 w-8 shrink-0 overflow-hidden rounded-md"
+            className={cn(
+              'relative h-8 w-8 shrink-0 overflow-hidden rounded-md',
+              logoFillsContainer && 'bg-white',
+            )}
             style={
               logoFillsContainer ? undefined : { backgroundColor: nodeData.logoBackgroundColor }
             }
