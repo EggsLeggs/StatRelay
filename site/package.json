@@ -2,7 +2,7 @@
   "name": "stat-relay",
   "version": "1.0.0",
   "description": "Stat dissemination platform for Discord bots",
-  "license": "SEE LICENSE IN ../LICENSE",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "build": "NODE_OPTIONS=--no-deprecation next build",

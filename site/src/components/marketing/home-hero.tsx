@@ -5,15 +5,13 @@ import Link from 'next/link'
 import { HomeHeroFlow } from '@/components/marketing/home-hero-flow'
 import { PatternedBackground } from '@/components/patterned-background'
 import { Button } from '@/components/ui/button'
-import type { User } from '@/payload/payload-types'
-
 type Props = {
-  user: User | null
+  isAuthenticated: boolean
 }
 
-export function HomeHero({ user }: Props) {
-  const primaryHref = user ? '/dashboard' : '/login'
-  const primaryLabel = user ? 'Open dashboard' : 'Get started free'
+export function HomeHero({ isAuthenticated }: Props) {
+  const primaryHref = isAuthenticated ? '/dashboard' : '/login'
+  const primaryLabel = isAuthenticated ? 'Open dashboard' : 'Get started free'
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">

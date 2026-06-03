@@ -71,8 +71,10 @@ export function SiteFooter({ className }: Props) {
           <p>&copy; 2026 StatRelay. All rights reserved.</p>
         </div>
 
-        <nav className="flex flex-col gap-3 text-sm">
-          <p className="font-medium text-foreground">Company</p>
+        <nav className="flex flex-col gap-3 text-sm" aria-labelledby="company-nav-label">
+          <p id="company-nav-label" className="font-medium text-foreground">
+            Company
+          </p>
           <div className="flex flex-col gap-2 text-muted-foreground">
             <a
               href={siteLinks.discord}
@@ -101,8 +103,10 @@ export function SiteFooter({ className }: Props) {
           </div>
         </nav>
 
-        <nav className="flex flex-col gap-3 text-sm">
-          <p className="font-medium text-foreground">Legal</p>
+        <nav className="flex flex-col gap-3 text-sm" aria-labelledby="legal-nav-label">
+          <p id="legal-nav-label" className="font-medium text-foreground">
+            Legal
+          </p>
           <div className="flex flex-col gap-2 text-muted-foreground">
             <Link href="/terms" className="hover:text-foreground hover:underline">
               Terms

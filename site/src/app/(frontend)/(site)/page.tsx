@@ -9,7 +9,7 @@ export default async function HomePage() {
   return (
     <div className="-my-12 flex flex-col md:-my-16">
       <section id="hero" className="py-10 md:py-14 lg:py-16">
-        <HomeHero user={user} />
+        <HomeHero isAuthenticated={user != null} />
       </section>
       <HomeFaq />
       <HomeCta user={user} />

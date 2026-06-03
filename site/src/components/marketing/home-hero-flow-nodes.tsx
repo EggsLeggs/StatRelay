@@ -2,7 +2,6 @@
 
 import { memo } from 'react'
 import Image from 'next/image'
-import { formatDistanceToNow } from 'date-fns'
 import { Atom, Circle, CircleCheck, CircleOff, Plus } from 'lucide-react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 
@@ -116,7 +115,7 @@ function HeroConnectionStatus({ data }: { data: HeroConnectionNodeData }) {
     return (
       <p className="flex items-center gap-1 text-xs text-foreground">
         <Circle className="h-3 w-3 shrink-0 fill-emerald-500 text-emerald-500" aria-hidden />
-        Last updated {formatDistanceToNow(new Date(data.lastRelayAt), { addSuffix: false })}
+        Updated recently
       </p>
     )
   }
