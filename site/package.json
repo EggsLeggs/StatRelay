@@ -20,7 +20,7 @@
     "@c15t/nextjs": "^2.0.4",
     "@payloadcms/db-mongodb": "3.85.0",
     "@payloadcms/next": "3.85.0",
-    "@payloadcms/payload-cloud": "3.85.0",
+    "@payloadcms/payload-cloud": "3.88.0",
     "@payloadcms/plugin-stripe": "3.85.0",
     "@payloadcms/richtext-lexical": "3.85.0",
     "@payloadcms/storage-gcs": "3.85.0",
